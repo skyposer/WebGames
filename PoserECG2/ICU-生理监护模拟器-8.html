@@ -51,17 +51,31 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);co
 .tile.alarmL{box-shadow:inset 0 0 0 2px var(--warn);animation:pulse .8s infinite alternate}
 .tile.alarmH{box-shadow:inset 0 0 0 2px var(--crit);animation:pulse .45s infinite alternate}
 .tile.off{opacity:.4}
-.spark{position:absolute;right:4px;bottom:3px;width:52px;height:16px;opacity:.85;pointer-events:none}
+.spark{position:absolute;right:4px;bottom:3px;width:44px;height:15px;opacity:.85;pointer-events:none}
+/* 迷你波形占住右下角,副行文字要让开,否则会压在波形上 */
+.tile.has-spark .sub{padding-right:50px}
 
 .wavewrap{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  /* 网格分两个刻度,和真实监护仪一致:
+     · 横向 = 时间刻度:小格恒为 0.04 s,大格恒为 0.2 s。
+       无论纸速是 25 还是 50 mm/s、扫描倍速是多少,横向一格永远是 0.2 秒,
+       「两个 QRS 峰之间几格」就能直接读出心率。
+     · 纵向 = 电压刻度:小格恒为 1 mV,大格恒为 5 mV。
+       纵向本来就没有时间含义,画时间格是错的;改成电压格之后,
+       波形的「高度几格」直接就是几 mV,室扑要占两个大格就能数出来。
+     像素尺寸由 JS 按当前量程算好后写入 --gm1/--gm5(横)/--gmv/--gmv5(纵)。 */
+  --gm1:20px; --gm5:100px; --gmv:44px; --gmv5:220px;
   background:
-    repeating-linear-gradient(90deg,transparent 0 19px,rgba(60,90,80,.13) 19px 20px),
-    repeating-linear-gradient(0deg,transparent 0 19px,rgba(60,90,80,.13) 19px 20px),
-    repeating-linear-gradient(90deg,transparent 0 99px,rgba(80,140,120,.3) 99px 100px),
-    repeating-linear-gradient(0deg,transparent 0 99px,rgba(80,140,120,.22) 99px 100px),
+    repeating-linear-gradient(90deg,transparent 0 calc(var(--gm1) - 1px),rgba(60,90,80,.13) calc(var(--gm1) - 1px) var(--gm1)),
+    repeating-linear-gradient(0deg,transparent 0 calc(var(--gmv) - 1px),rgba(60,90,80,.13) calc(var(--gmv) - 1px) var(--gmv)),
+    repeating-linear-gradient(90deg,transparent 0 calc(var(--gm5) - 1px),rgba(80,140,120,.3) calc(var(--gm5) - 1px) var(--gm5)),
+    repeating-linear-gradient(0deg,transparent 0 calc(var(--gmv5) - 1px),rgba(80,140,120,.3) calc(var(--gmv5) - 1px) var(--gmv5)),
     var(--bg);
   grid-row:0;grid-column:0}
-.row{position:relative;height:var(--rh,74px);border-bottom:1px solid rgba(40,60,72,.5);background:rgba(5,7,10,.55)}
+.row{position:relative;height:var(--rh,74px);border-bottom:1px solid rgba(40,60,72,.5);
+  /* 背景必须透明,否则会把 .wavewrap 上的时间网格整片盖掉 ——
+     看不到格子就没法「数格子读心率」,室扑(峰距一大格)更是无从核对 */
+  background:transparent}
 .row canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .row .lb{position:absolute;left:4px;top:2px;font-size:10.5px;font-weight:700;letter-spacing:.4px;z-index:2;text-shadow:0 0 6px #000,0 0 3px #000}
 .row .rt{position:absolute;right:4px;top:2px;font-size:10px;color:var(--dim);z-index:2;font-variant-numeric:tabular-nums;text-shadow:0 0 6px #000}
@@ -174,6 +188,55 @@ select,input[type=number],input[type=text]{background:#111821;border:1px solid v
 .meas .critx{color:var(--crit)}
 .meas div{display:flex;gap:8px}
 
+/* ══ 主界面(首页)══ */
+#pgHome{position:fixed;inset:0;z-index:8000;background:#fff;display:flex;align-items:center;justify-content:center;
+  overflow:auto;overscroll-behavior:contain}
+#pgHome.off{display:none}
+.homeBg{position:absolute;inset:0;overflow:hidden;background:#fff}
+.homeBg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center}
+.homeBg img.hide{display:none}
+.homeShade{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 40%,rgba(0,0,0,.20),rgba(0,0,0,.58))}
+.homeInner{position:relative;z-index:2;width:100%;max-width:780px;padding:26px 22px;
+  display:flex;flex-direction:column;align-items:center;gap:20px}
+.homeTitle h1{margin:0 0 8px;font-size:31px;font-weight:700;letter-spacing:1.5px;color:#eef4fa;
+  text-shadow:0 2px 16px rgba(0,0,0,.6)}
+.homeTitle p{margin:0;font-size:13px;color:#c6d3de;letter-spacing:.4px;text-shadow:0 1px 9px rgba(0,0,0,.55)}
+.homeBtns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.hb{min-width:158px;padding:13px 28px;border-radius:11px;border:1px solid rgba(255,255,255,.22);
+  background:rgba(16,22,30,.70);color:#eaf2f8;font-size:15px;font-weight:600;cursor:pointer;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .15s,transform .08s}
+.hb:hover{background:rgba(30,40,52,.86)}
+.hb:active{transform:translateY(1px)}
+.hb.primary{background:linear-gradient(180deg,#2fbf6a,#1e9a52);border-color:rgba(255,255,255,.32);color:#fff;
+  box-shadow:0 6px 20px rgba(31,161,83,.28)}
+.hb.primary:hover{background:linear-gradient(180deg,#37d479,#24a85b)}
+.homeFoot{font-size:12px;color:#b9c7d4;letter-spacing:3px;text-shadow:0 1px 7px rgba(0,0,0,.65)}
+/* 没有背景图时:浅色底 + 深色字,保证可读 */
+#pgHome.nobg{background:#f3f6f8}
+#pgHome.nobg .homeTitle h1{color:#16202b;text-shadow:none}
+#pgHome.nobg .homeTitle p{color:#4c5c6c;text-shadow:none}
+#pgHome.nobg .homeFoot{color:#6d7d8d;text-shadow:none}
+#pgHome.nobg .hb{background:#fff;color:#16202b;border-color:#d4dbe2;box-shadow:0 2px 12px rgba(20,40,60,.09)}
+#pgHome.nobg .hb:hover{background:#f2f6f9}
+#pgHome.nobg .hb.primary{background:linear-gradient(180deg,#2fbf6a,#1e9a52);color:#fff;border-color:#1e9a52}
+/* 手机端:比例与桌面端不同(单列按钮、字号收窄) */
+@media (max-width:819px){
+  .homeInner{max-width:100%;padding:20px 16px;gap:16px}
+  .homeTitle h1{font-size:21px;letter-spacing:.5px;margin-bottom:6px}
+  .homeTitle p{font-size:11.5px;letter-spacing:0}
+  .homeBtns{flex-direction:column;width:100%;max-width:340px;gap:11px}
+  .hb{width:100%;min-width:0;padding:14px 20px;font-size:15px}
+  .homeFoot{font-size:11px;letter-spacing:2px}
+}
+@media (min-width:820px) and (max-height:640px){
+  .homeTitle h1{font-size:23px}
+  .homeInner{gap:14px}
+  .hb{padding:10px 22px}
+}
+/* 主界面隐藏时,监护仪不接收键盘快捷键 */
+body.atHome #app{pointer-events:none}
+
 .toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:rgba(13,19,27,.97);
   border:1px solid var(--line);border-radius:20px;padding:9px 18px;font-size:12px;z-index:99;opacity:0;
   transition:opacity .2s,transform .2s;pointer-events:none;max-width:86vw;text-align:center}
@@ -184,9 +247,30 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:14px 0}
 </style>
 </head>
 <body>
+<!-- ══ 主界面(首页)══ -->
+<div id="pgHome">
+  <div class="homeBg">
+    <img id="bgDesk" class="hide" alt="">
+    <img id="bgMob"  class="hide" alt="">
+    <div class="homeShade"></div>
+  </div>
+  <div class="homeInner">
+    <div class="homeTitle">
+      <h1>ICU 生理监护模拟器</h1>
+      <p>床旁心电 · 血流动力学 · 呼吸与血气 · 12 导联分析</p>
+    </div>
+    <div class="homeBtns">
+      <button class="hb primary" id="btnEnter">▶ 进入监护</button>
+      <button class="hb" id="btnSet">⚙ 设置</button>
+    </div>
+    <div class="homeFoot">作者 · POSER</div>
+  </div>
+</div>
+
 <div id="app">
   <header class="topbar">
     <button class="mb" id="menuBtn">☰</button>
+    <button class="mb" id="homeBtn" title="返回主界面">🏠</button>
     <div class="pt"><b id="ptName">BED 01 · 张××</b><span id="ptMeta">男 68y 70kg</span></div>
     <div class="tb"><b id="clock">--:--</b><br><span id="batt">⚡100%</span></div>
   </header>
@@ -278,10 +362,19 @@ const bufCO2  =new Float32Array(BUFSZ);
 let gIdx=0;                                  // 全局样本游标
 const BEATS=[];                              // 最近的心搏描述符(波形按需重算)
 // 确定性伪随机:同一样本索引永远得到同一噪声 → 波形滚动时噪声不闪烁、不残留
+/* 雪崩充分的 32 位哈希(splitmix32 finalizer)。
+   旧版只有一次 xor-shift + 一次 imul,雪崩不够:
+   输入按等差数列递增时(如逐拍抽签的 beatIndex*7919),
+   高位之间会残留很强的相关性 —— 实测「相邻两拍抽签结果相同」的比例
+   高达 86%(独立时应约 50%),会让本该独立的随机事件成簇出现
+   (例如 VT 峰顶劈裂连着几拍一起出现/一起消失),看上去很不自然。
+   现在换成两轮乘法 + 三轮 xor-shift,高位与低位充分混合。*/
 function hashNoise(i,seed){
-  let x=Math.imul(i|0,374761393)+Math.imul(seed|0,668265263);
-  x=Math.imul(x^(x>>>13),1274126177);
-  return (((x^(x>>>16))>>>0)/2147483648)-1;    // -1 ~ +1
+  let x=(i|0)+Math.imul(seed|0,0x9E3779B1);
+  x=Math.imul(x^(x>>>16),0x85EBCA6B);
+  x=Math.imul(x^(x>>>13),0xC2B2AE35);
+  x=x^(x>>>16);
+  return ((x>>>0)/4294967296)*2-1;            // -1 ~ +1
 }
 const gmod=(i)=>((i%BUFSZ)+BUFSZ)%BUFSZ;
 function samp(buf,t){                        // 按秒取样(线性插值)
@@ -304,27 +397,36 @@ const S={
   // 波形地形
   land:{ ant:0, inf:0, lat:0, lbbb:0, rbbb:0, qwave:0, lvh:0, rv5:0 },
   // 显示
-  view:{ leads:['I','II','III'], rows:100, scanSpeed:2, speed:25, gain:10, grid:true, cal:true,
+  view:{ leads:['I','II','III','PLTH'], rows:100, scanSpeed:2, speed:25, gain:10, grid:true, cal:true,
          rowsOrder:[], trend:true, bigNum:true, traceColor:'channel' },
   alarm:{ hrHi:120, hrLo:50, spo2Lo:90, sbpHi:160, sbpLo:90, dbpHi:100, mapLo:65, rrLo:8, rrHi:25 },
   cheat:{ god:false, infEnergy:false, alwaysROSC:false, forceShock:false,
           lockHR:0, lockSpO2:0, lockMAP:0 },
   // 实时
   rhythm:'sinus', rhythmForce:null, rhythmTimer:0,
-  nextBeat:0, hr:72, pulse:72, rr:0.8, beatCount:0, lastRR:0.8, rrHist:[],
+  nextBeat:0, hr:72, hrShow:72, pulse:72, rr:0.8, beatCount:0, lastRR:0.8, rrHist:[], rrAll:[],
+  shockArt:null, shockPauseUntil:0,
+  /* 心律时间线:每次心律切换记一段 {t, rk, from, dur}。
+     evalLead 按「采样时刻」查这段,而不是取「当前」心律 ——
+     否则一切到室颤/室扑,整段历史都会被重画成新心律,画面像被整体替换。*/
+  rhyTL:[{t:0,rk:'sinus',from:null,dur:0}],
+  trans:null,   // 过渡段:{fromB,t0,t1,fromRR,toRR,fromHR}
   prInt:0.16, qtInt:0.36, qrsInt:0.09, pulsePresent:true,
   // 血流动力学
   contract:1, svr:16, vol:100, sv:70, co:5.0, map:90, sbp:120, dbp:75, pp:45, cvp:5,
   spo2:98, pao2:95, paco2:40, sao2:98, svo2:75, do2x:5.2, vo2:250, lactate:0.8, ph:7.40, baseExc:0,
-  rrInt:14, apnea:false, inspPhase:0, temp:36.8,
+  rrInt:14, apnea:false, inspPhase:0, temp:36.8, rsaAmp:0.042,
   // 设备
-  nibp:{st:'idle',cuff:0,t:0,amp:0,peak:0,peakCuff:0,hist:[],sbpx:0,dbpx:0,mapx:0,inflate:30,deflate:9},
+  nibp:{st:'idle',cuff:0,t:0,amp:0,peak:0,peakCuff:0,hist:[],sbpx:0,dbpx:0,mapx:0,inflate:30,deflate:9,auto:0,last:0},
   art:{y:0,dy:0,peak:0,trough:0,level:0,lastBeatT:0},
   defib:{e:150,st:'idle',ch:0,max:360,sync:false,charged:false,batt:100},
-  cpr:{active:false,rate:110,depth:5,lastT:0,ratio:30},
+  /* revive = 心室电活动恢复进度(0~1);pressT = 连续有效按压累计秒数;
+     vfToVt = 室颤在按压下自行组织成室速的概率(每秒,默认 1%) */
+  cpr:{active:false,rate:110,depth:5,lastT:0,ratio:30,revive:0,pressT:0,vfToVt:0.01},
   drugs:[], medLog:[], qrsHist:[], prevBeatT:0, rPeak:-1, pvcPause:0, tmplEnd:undefined, actualRR:undefined,
   motion:0, artNoise:0, etco2:0, perfIdx:3, stun:1, stunT:0, tremor:0,
   hrLock:0, spo2Lock:0, mapLock:0, mechVent:false, rrLock:0, sound:true, qrsSound:false,
+  spo2Disp:96, spo2Lag:8, fwaveT:0,
   paddle:false, hand:false, mapLocked:0, artLine:true,
   mains:0, tremor:0, sigDirty:false, sigDirtyAt:0, motionAmt:0.30,
   // 自然病程:持续性室性心律 → 循环崩溃 → 室颤 → 细颤 → 停搏
@@ -339,14 +441,40 @@ const S={
     grid:true,     // 心电图纸 1mm/5mm 网格
     label:true,    // 每个波形前的小导联名
   },
+  vent:{ tdpCycle:10, tdpRate:200,   // TdP:每周期拍数 / 基础频率
+         salt:(Math.random()*1e6)|0, // 抽签随机盐:打散「固定拍号必中」的哈希模式
+         capture:0.02,               // 夺获波概率(纯窦性窄 QRS 插入宽 QRS 串)
+         fusion:0.02,                // 融合波概率(窦性+室性同时激动,形态居中)
+         roscAfter:0.25,             // 夺获波后转复为窦性的概率
+         vpSharp:0.62,              // 室扑峰顶圆滑度(越大越圆)
+         vpAmp:1.00,                // 室扑高度倍率:1 = 正好两个大格
+         /* 室扑高度调制:随机起伏由 ventJitAt(t) 纯函数给出;
+            vpPerf 是血压反馈得到的组织化程度(0 完全散乱 ~ 1 完全组织化);
+            pxPerMv 记录纵向 1 mV 对应多少像素 */
+         vpPerf:1, pxPerMv:0,
+         pvcRate:2.5,              // 偶发室早频率:次/分
+         vtNotch:0.075,            // 单形性 VT 每拍 QRS 峰顶劈裂(r 波切迹)的概率
+         rvotMix:0.35,             // 偶发早搏里「右室流出道型」(窄 QRS、左偏轴)的占比
+         rvotTdpP:0.15,            // 室早诱发尖端扭转的概率
+         pvcLastT:-1,              // 上一次偶发早搏的时刻
+         pvcCoupling:0,            // 上一次早搏的联律间期(秒)
+         pvcQTExt:0,               // 早搏造成的 QT 延长(秒):复极离散度增加
+         rvotTriggered:false,     // 当前这段 TdP 是不是室早诱发的(自限性)
+         smoothNow:0 },             // 单形性 VT 的去组织化进度
   elec:{K:4.0,Mg:2.0,Ca:2.25},            // mmol/L
   ecgDrug:{dig:0,amio:0,proc:0},           // 心电图药物效应强度 0~1
   isch:{on:0,sev:0},                      // 缺血:静息/应激
   hrv:{sdnn:0,rmssd:0,rr:0},
   abg:null, rass:0, waterLoss:1,
   lesion:{pe:0, tamp:0, tension:0},        // 急性肺栓塞 / 心包填塞 / 张力性气胸
-  vfEnergy:1, vfAmp:1.30,
+  vfEnergy:1, vfAmp:1.30, vfT:0,
+  /* 循环失代偿:0 = 正常,1 = 已完全失去组织性。
+     decompMode:null=未失代偿,'vf'=突然瓦解成室颤,'slow'=缓慢失代偿。*/
+  decomp:0, decompMode:null, decompT:0, peaAmpBase:1.55, peaFade:0,
   pulseFade:0, fadeT0:0, fadeMAP:0, fadePP:0, fadeHR:0, cprPrev:undefined, cprPP:undefined,
+  mapTau:0.4,             // 血压一阶滞后时间常数(秒);心律切换/复苏后会临时拉长
+  gasp:0,                 // 濒死喘息程度(循环骤停后的又慢又深的自主呼吸)
+  lastPerfMAP:90,         // 最后一次有脉时的平均动脉压(用作循环状态的基准)
   leadOff:{RA:false,LA:false,LL:false,RL:false,V1:false,V2:false,V3:false,V4:false,V5:false,V6:false},
   log:[], alarms:{}, silenced:false, silenceUntil:0, activeAlarms:[],
   arrestAt:-1, rosC:false, deathT:-1,
@@ -368,8 +496,18 @@ function pruneDrugs(){ S.drugs=S.drugs.filter(d=>S.t-d.t<d.half*8); }
 /* ============================================================
    1. 心电向量环合成 → 12导联
    ============================================================ */
+/* 把一个分量对在两个平面上同时旋转(矢量转动的完整实现) */
+function rotComp(c,R){
+  const ca=Math.cos(R),sa=Math.sin(R);
+  let x=c.vx,y=c.vy; c.vx=x*ca-y*sa; c.vy=x*sa+y*ca;
+  x=c.zh; y=c.xh; c.zh=x*ca-y*sa; c.xh=x*sa+y*ca;
+}
 function baseComp(beat){
-  const w=S.wave, a=S.axisUsed||0, aH=(S.axisHUsed||0);
+  /* 轴必须按「心搏」存储,不能用全局 S.axisUsed ——
+     baseComp 是延迟计算的,混拍(夺获/室性交替)时全局轴会被后一拍覆盖,
+     导致 QRS 形态串扰。 */
+  const w=S.wave, a=(beat.axisUsed!==undefined?beat.axisUsed:(S.axisUsed||0)),
+        aH=(beat.axisHUsed!==undefined?beat.axisHUsed:(S.axisHUsed||0));
   const ka=1+0.15*w.qrsAmp, kb=1+0.15*w.qrsAmp;
   let c1,c2,c3,kind=beat.qrsKind;
   if(kind==='lbbb'){
@@ -385,8 +523,7 @@ function baseComp(beat){
     c2=comp(1.16*ka,1.32*kb,52+a,-25+aH);
     c3=comp(0.30*ka,0.34*kb,-72+a,-48+aH);
   }
-  if(beat.rot){ const R=beat.rot*DEG,ca=Math.cos(R),sa=Math.sin(R);
-    [c1,c2,c3].forEach(c=>{const x=c.vx,y=c.vy;c.vx=x*ca-y*sa;c.vy=x*sa+y*ca;}); }
+  if(beat.rot) [c1,c2,c3].forEach(c=>rotComp(c,beat.rot*DEG));
   const lvh=1+0.9*S.land.lvh;
   if(S.land.lvh>0){ c2=comp(1.16*ka*(1+0.55*S.land.lvh),1.32*kb*(1+0.7*S.land.lvh),50+a,-22+aH); }
   if(S.land.rv5>0){ c2=comp(1.16*ka*(1+0.35*S.land.rv5),1.32*kb*(1-0.30*S.land.rv5),112+a,-62+aH); }
@@ -421,8 +558,11 @@ function waveList(B,C){
   const w=S.wave, ws=B.qrsWidth, L=[];
   if(B.pAmp>0.01&&M.pAmpMul>0.05){
     const pm=M.pAmpMul;
+    /* 起搏的心房激动产生的是「窄而尖」的 P 波(电极紧贴心房,波形紧凑),
+       与窦性 P 波的圆顶形不同 —— 这是认出「这是起搏节律」的重要线索。*/
+    const pw=B.pacerP?0.52:1;
     L.push([comp(B.pAmp*0.15*w.pAmp*pm*(B.pInv?-1:1), B.pAmp*0.08*w.pAmp*pm*(B.pInv?-1:1), B.pAxisF||45, B.pAxisH||35),
-            -B.pr, 0.024*w.pWidth*(1+ (1-pm)*1.6), 0.030*w.pWidth*(1+(1-pm)*1.6)]);
+            -B.pr, 0.024*w.pWidth*pw*(1+ (1-pm)*1.6), 0.030*w.pWidth*pw*(1+(1-pm)*1.6)]);
   }
   const tilt=1+0.55*S.land.lvh*(S.tiltInv?1:0);
   if(B.pOnly) return L;                       // 脱漏 P 波:仅心房除极,心室未下传
@@ -431,10 +571,63 @@ function waveList(B,C){
   L.push([scaleC(C.c1,gm), -0.026*wq, 0.008*wq, 0.010*wq]);
   L.push([scaleC(C.c2,gm), 0.004,     0.009*wq,0.016*wq]);
   L.push([scaleC(C.c3,gm), 0.038*wq,  0.010*wq,0.013*wq]);
+  /* 单形性 VT 的 QRS 峰顶偶发「劈成两半」(r 波切迹):
+     心室内一部分传导延迟 → 激动分两批到达 → 峰顶裂开。
+     形态学属性,不改变 QRS 的轴与宽度,仍属「单形」;
+     每拍独立掷骰子(种子用拍号,重算历史结果一致)。*/
+  if(B.vtNotch){
+    /* QRS 峰顶「掰成两半」(r 波切迹 / RSr′ 形态):
+       心室内一部分传导延迟 → 激动分两批到达 → 峰顶被劈开一个缺口。
+       做法:在主峰(c2)的峰顶处插一个**窄的反向分量**,把谷底中间抬起一点,
+       整体呈 W 形底,像「一根粗笔画的两个尖」。
+
+       三条硬约束(否则会把 QRS 画坏):
+       ① 不撑宽 QRS —— 分叉必须在 QRS 主体的时窗之内结束。
+          主 QRS 的时间跨度约 0.061*wq(c3 结束处),分叉结束于 0.004+0.021*wq,
+          远在主体之内 → QRS 总宽度不变(实测宽度与无劈裂时一致)。
+       ② 只插一个分叉 —— 两个同向分量只会让谷更深,劈不开;
+          之前的实现用了「反向 + 同向」两个分量,总跨度拖到 0.124 s,
+          比 QRS 主体还长,那才是真正把 QRS 撑宽的原因。
+       ③ 不要太高 —— 分叉幅度只有主峰的 38%,是个小缺口而非第二个深谷。 */
+    /* 分叉要落在「谷底正中」才像掰成两半。
+       主谷(c2)的峰就在它自己的时相 0.004 处(gauss 在 d=0 取最大),
+       所以分叉的时相也取 0.004 —— 与主谷同刻叠加,
+       波形就从「一个深谷」变成「谷底一个小缺口」(W 形底 / RSr′)。
+       之前取 0.004+0.012*wq 会把缺口推到左肩上,看起来像毛刺而不是劈裂。*/
+    L.push([scaleC(C.c2,gm*(-0.30)), 0.004,  0.003*wq, 0.004*wq]);
+  }
   const qt=(B.qt||0.3)+M.qtAdd;
   let tA=B.tAmp*(B.tInv?-1:1)*tilt*Math.max(0.15,M.tAmpMul);
-  L.push([comp(tA*0.32*w.tAmp, tA*0.22*w.tAmp, 48+(B.tAxisF||0)-M.tAxis, -28+(B.tAxisH||0)),
-          qt, 0.046*M.tWidthMul, 0.052*M.tWidthMul]);
+  /* T 波宽度可按心搏加宽(B.tWideMul):室性心律的 T 是宽而钝的 */
+  const tw=B.tWideMul||1;
+  /* T 波的位置也可按心搏指定(B.tPos)。
+     室性心律必须指定:宽 QRS 有 200 ms,如果 T 仍按窦性的 QT 位置放,
+     就会整个埋在 QRS 里 —— 屏幕上看起来就是「T 波消失/变窄」。*/
+  const tPos=(B.tPos!==undefined)?B.tPos:qt;
+  /* T 波的轴:矢面角默认 48°(与 QRS 的 52° 接近 → 同向)。
+     室性心律的 T 要「朝上」,就得落在 II/III 导联的正面:
+     II(60°) 投影 cos(θ−60),III(120°) 投影 cos(θ−120),
+     两者都为正需要 θ ∈ (30°, 90°);取 60° 让 II 最饱满、III 为半幅。*/
+  /* T 波的矢面轴:48°(与 QRS 的 52° 接近 → 同向,这是原来的取值)。
+     三个肢体导联相隔 60°,单个二维矢量不可能同时最大:
+       轴 48° → I 0.67 / II 0.98 / III 0.31
+       轴 60° → I 0.50 / II 1.00 / III 0.50
+     保持 48° 让 I 导联维持原样;III 导联的 T 波幅度靠「加宽波形本身」来补。*/
+  const tAxisF=(B.tAxisF!==undefined)?B.tAxisF:(48+(B.ventT?0:0))-M.tAxis;
+  /* 起搏脉冲:宽度 <1 ms、幅度 2~3.4 mV 的极窄高尖。
+     它不是心脏产生的电向量,而是电极附近的电流 → 所以不能走矢面投影,
+     所有导联都一样大(直加分量)。屏幕上是 ECG 纸上那种细而高的起搏标记。*/
+  if(B.pacerSpikes){
+    for(const sp of B.pacerSpikes){
+      /* 直接构造直加分量:幅值放在 vy,标记 direct 让 evalBeat 跳过矢面投影。
+         (不能用 comp() —— 它的幅值是 A/B 两组,这里要的是「与导联无关的标量」) */
+      L.push([{vx:0, vy:sp.amp, zh:0, xh:0, direct:true}, sp.at, 0.00030, 0.00055]);
+    }
+  }
+  const tc=comp(tA*0.32*w.tAmp, tA*0.22*w.tAmp, tAxisF, -28+(B.tAxisH||0));
+  if(B.rot) rotComp(tc,B.rot*DEG);       // T 波跟随 QRS 一起旋转
+  tc.isT=true;                            // 标记:这是 T 波分量(见 vtTComp)
+  L.push([tc, tPos, 0.058*M.tWidthMul*tw, 0.066*M.tWidthMul*tw]);
   // U 波:低钾时 QT 末端出现第二个小波(真实且可辨)
   if(M.pAmpMul<0.99&&S.elec.K<3.9){
     L.push([comp(tA*0.10,-tA*0.06,42,-24), qt+0.075, 0.028, 0.034]);
@@ -444,74 +637,62 @@ function waveList(B,C){
   B.qtEff=qt; B.qrsW=wq;
   return L;
 }
-/* ══ 室性异位波形生成器 ══
-   三种宽 QRS 心动过速的形态必须一眼可辨,而不是同一张脸换角度:
-     单形性 VT — 每次心搏完全同形:宽大、切迹、深 S、宽而钝的 T(与 QRS 同向)
-     多形性 VT — 每搏振幅/极性/切迹随机跳变,基线粗乱,无可辨 T 波
-     尖端扭转 TdP — 振幅呈正弦包络,包络过零时极性翻转(绕基线旋转),QRS-T 融合
-   三者都写进描述符 B.vshape,保证整段历史可回溯重算。
-*/
-function ventShape(kind,T){
-  const rh=curRhythm();
-  if(kind==='mono'){
-    // 单形性:形态逐拍完全一致 —— 固定的轴(f=矢面 / h=额面)、固定的切迹、宽钝 T
-    return { c:[{w:1.00,off:-0.030},{w:0.34,off:0.006},{w:-0.62,off:0.040}],
-             f:134, h:-56,                     // 起源在左后上方 → V1/V2 负向、II/III 负向
-             notch:0.26, notchAt:0.026, tAmp:0.34, tInv:false, tWide:1.62, axis:0 };
-  }
-  if(kind==='poly'){
-    // 多形性:逐拍重新抽签。用 T 的低频位保证同一次抽签对各导联一致(整体极性翻转)
-    const r=hashNoise(Math.floor(T*FS),0), r2=hashNoise(Math.floor(T*FS)+77,0);
-    const r3=hashNoise(Math.floor(T*FS)+311,0);
-    const flip=(r<0.42)?-1:1;                       // 整拍极性(正/负 QRS)
-    const shapeSel=r2;                                // 0..1 选形态
-    let c;
-    if(shapeSel<0.34)      c=[{w:1.00,off:-0.028},{w:0.40,off:0.006},{w:-0.30,off:0.042}];   // RS 型
-    else if(shapeSel<0.67) c=[{w:0.78,off:-0.022},{w:-0.86,off:0.014},{w:0.30,off:0.048}];  // QR 型
-    else                   c=[{w:0.52,off:-0.034},{w:-0.48,off:-0.006},{w:1.00,off:0.052}]; // qR 型
-    const amp=0.72+0.55*r3;                           // 每拍振幅不同
-    // 轴也逐拍乱跳(0..360° 全周随机)—— 这是「多形」的本质
-    const af=(r3*360), ah=((r2*2-1)*150);
-    return { c, amp:amp*flip, notch:0.10+0.26*Math.abs(Math.sin(T*7.3)), notchAt:0.020+0.016*r2,
-             f:af, h:ah, tAmp:0, tInv:false, tWide:1, axis:0 };
-  }
-  // 尖端扭转:轴沿基线连续旋转 —— 每个 QRS 中心的轴向随时间走过一个正弦周期
-  const env=Math.cos((T-0.0)*(TAU*0.62));           // 约 1.6 s 一个完整翻转周期
-  const axis=env*168;                                // ±168° 旋转
-  const ampJ=0.86+0.22*Math.sin(T*3.1);              // 包络轻微起伏(不是纯正弦)
-  const inv=env<0;                                   // 过零后整体反相
-  const c=[{w:1.00,off:-0.026},{w:0.46,off:0.008},{w:-0.56,off:0.044}];
-  // 轴连续绕基线旋转:从「向左前」(+120° 矢面)扫到「向右后」(-120°)
-  return { c, amp:ampJ, notch:0.20+0.10*Math.abs(env), notchAt:0.024,
-           f:env*118, h:axis, tAmp:0, tInv:false, tWide:1, axis:0, inv };
+/* 室性心律的 T 波在各导联之间的幅度分配。
+   三个肢体导联相隔 60°,单个二维矢量不可能同时最大:
+     T 轴 48° → I 0.67 / II 0.98 / III 0.31
+   III 导的 T 波因此只剩 0.12 mV(而 I 导 0.22、II 导 0.33),
+   在屏幕上几乎看不见 —— 「II、III 导的 T 波不行」。
+   三个导联的 T 波来自同一个高斯分量,形状本来就一致,缺的只是幅度,
+   所以这里只把 III 导的幅度补到与 I 导相同,其余导联一律不动
+   (aVR 的倒置 T 波、aVL/aVF 的自然投影都不受影响)。*/
+function vtTComp(c,L2){
+  if(L2!==2) return 1;                    // 只有 III 导(II 导本来就最饱满)
+  const pI=projLead(c,LEADS[0]), pIII=projLead(c,LEADS[2]);
+  if(Math.abs(pIII)<1e-6) return 1;
+  return pI/pIII;                         // 带符号:III 若为倒置,符号自动跟随
 }
-
-/* 室性 QRS 的实际形态求值(替换窄 QRS 的分量求值) */
-/* 室性起源的 QRS 分量:沿「矢面 fDeg / 额面 hDeg」两个轴分解,
-   结构与 baseComp 的 comp() 完全一致,因此 projLead() 可直接投影到 12 导联。
-   室性起源默认落在左后方(偏后 + 偏左),这正是 VT 在 V1 呈 QS/负向的原因。 */
-function ventComp(a,fDeg,hDeg){
-  const F=fDeg*DEG,H=hDeg*DEG;
-  return {vx:a*Math.cos(F), vy:a*Math.sin(F), zh:a*Math.cos(H), xh:a*Math.sin(H)};
+/* 除颤伪差:放电瞬间全身各导联同时出现巨大电位差 ——
+   心电图上是一条垂直的高幅偏置(远超纸面量程,监护仪上直接冲出屏幕),
+   随后电极-皮肤界面的极化电位缓慢泄放,基线平缓落回,
+   再叠一段高频毛刺(电极恢复期的碎裂)。
+   这是「一次性事件」,与任何形态参数无关,所以必须固化进缓冲区 ——
+   否则重算历史时这次除颤会凭空消失。*/
+function defibArtifact(t){
+  const A=S.shockArt;
+  if(!A) return 0;
+  const dt=t-A.t0;
+  if(dt<0||dt>A.dur) return 0;
+  const rise=Math.min(1,dt/0.005);              // 5 ms 内冲到峰值
+  const env=A.amp*Math.exp(-dt/A.tau);          // 极化电位缓慢泄放
+  if(env<0.03) return 0;
+  /* 泄放早期的电极恢复毛刺(50 Hz 工频 + 更高频的碎裂) */
+  const burr=(0.20*Math.sin(dt*TAU*50)+0.11*Math.sin(dt*TAU*137))*Math.exp(-dt*4.5);
+  return rise*env*(1+burr);
 }
-function evalVentBeat(V,tr,L2,baseAmp){
-  const ld=LEADS[L2], wq=V.ws;
-  let v=0;
-  // 三段宽 QRS 分量:主波 R、切迹后回落、深 S(全部沿同一主轴,故各拍形态一致)
-  v+=projLead(ventComp(V.c[0].w, V.f,   V.h),ld)*gauss(tr-V.c[0].off, 0.030*wq);
-  v+=projLead(ventComp(V.c[1].w, V.f+9, V.h+7),ld)*gauss(tr-V.c[1].off, 0.032*wq);
-  v+=projLead(ventComp(V.c[2].w, V.f-14,V.h-11),ld)*gauss(tr-V.c[2].off, 0.040*wq);
-  // QRS 顶部切迹(VT 的标志性形态)
-  if(V.notch>0.02) v-=V.notch*gauss(tr-V.notchAt, 0.015*wq)*0.85;
-  // 宽而钝的 T 波(仅单形性 VT 保留可辨 T;多形/TdP 的 T 与 QRS 融合)
-  if(V.tAmp>0.01){
-    const ctr=V.qt, up=0.050*V.tWide*wq, dn=0.092*V.tWide*wq;
-    v+=projLead(ventComp(V.tAmp*(V.tInv?-1:1), V.f+V.axis, V.h+V.axis*0.6),ld)
-       *(tr<ctr?gauss(tr-ctr,up):gauss(tr-ctr,dn));
+/* 呼吸波形形状(阻抗法)
+   真实自主呼吸不是正弦波,而是「吸气快、呼气慢」的:
+     · 成人安静呼吸 吸 1.0~1.5 s / 呼 1.5~2.5 s → 吸气约占 1/3
+     · 吸气流速峰靠前,呼气是拖长的回落
+     · 呼气末胸腔回到静止位,阻抗有一个小折返(切迹)
+   正弦波一眼就假 —— 这是波形区里最「数学」的一段。*/
+const RESP_INSP=0.38;                        // 吸气相位占比(≈真实安静呼吸 1/3~0.4)
+function respShape(ph){
+  /* 双向波形:围绕基线上下摆动,不能只有单极 ——
+     旧版 sin+二次谐波虽然双向,但吸呼等长、峰顶居中,一眼就是正弦。*/
+  if(ph<RESP_INSP){
+    const u=ph/RESP_INSP;
+    /* 吸气正相:0 → 峰 → 0。
+       用 smooth() 而不是 u^0.8 —— 幂函数在 u=0 处导数发散,
+       波形起点会有一个数学上的尖点(采样点之间跳一大截)。*/
+    return Math.sin(Math.PI*smooth(u));
   }
-  return v*baseAmp;
+  const u=(ph-RESP_INSP)/(1-RESP_INSP);
+  /* 呼气负相:0 → 谷 → 0(回落拖长) */
+  let v=-Math.sin(Math.PI*smooth(u));
+  /* 呼气末切迹:胸腔回到静止位,阻抗有一个小折返 */
+  if(u>0.86){ const k=(u-0.86)/0.14; v-=0.15*Math.sin(Math.PI*k); }
+  return v;
 }
-
 // 平台形分量(ST 段)
 function plateau(tr,ctr,w,p){ const e=w*0.30; let v=0;
   if(tr>ctr-e&&tr<ctr+w+e) v=p*smooth((tr-(ctr-e))/e)*smooth(((ctr+w+e)-tr)/e); return v; }
@@ -524,13 +705,14 @@ const TMPL_PRE=0.32;                          // R 峰之前的回填窗
 function evalBeat(B,tr,L2){
   const ld=LEADS[L2];
   const ws=B.qrsWidth, C=B.C||(B.C=baseComp(B)), L=B.L||(B.L=waveList(B,C));
-  // 宽 QRS 室性心搏:形态完全由 ventShape 决定,不经过窄 QRS 分量表
-  if(B.ventWide&&B.vshape) return evalVentBeat(B.vshape,tr,L2,B.amp||1.85)*(B.vshape.inv?-1:1);
   let v=0;
   for(let k=0;k<L.length;k++){
     const wc=L[k], d=tr-wc[1];
     if(d<-0.22||d>0.42) continue;
-    v+=projLead(wc[0],ld)*(d<0?gauss(d,wc[2]):gauss(d,wc[3]));
+    if(wc[0].direct){ v+=wc[0].vy*(d<0?gauss(d,wc[2]):gauss(d,wc[3])); continue; }
+    let pr=projLead(wc[0],ld);
+    if(B.tTmpl&&wc[0].isT) pr*=vtTComp(wc[0],L2);
+    v+=pr*(d<0?gauss(d,wc[2]):gauss(d,wc[3]));
   }
   // 病理性 Q 波
   const qw=S.land.qwave;
@@ -558,6 +740,12 @@ function evalBeat(B,tr,L2){
     }
     const qt=B.qtEff||B.qt||0.3;
     v+=plateau(tr,0.052,qt*0.62-e,e*smooth((tr-0.030)/0.03));
+    /* J 点下垂:真实 ST 段改变是「J 点先下移,再回升到平台」两段,
+       只有平台下移的话,「J 点低、ST 段平」那种缺血形态就画不出来。
+       J 点在 QRS 末端(窦性约 88 ms,宽 QRS 随 QRS 宽度后移),
+       比 ST 平台再低 0.5|e|。位置必须跟着 QRS 宽度走 ——
+       落在 QRS 下降支里就完全被 QRS 淹没了。*/
+    if(e!==0) v+=e*0.5*Math.exp(-Math.pow((tr-0.088*B.qrsWidth)/0.020,2));
     // 洋地黄效应:ST 段特征性「鱼钩样」下斜(aVR、V5 最典型)
     if(M.dig>0.02){
       const tiltD=tr-0.05;
@@ -572,18 +760,60 @@ function evalBeat(B,tr,L2){
 }
 function beatSpan(B){ return 0.34+Math.min(0.55,(B.qt||0.3)+0.12); }
 // 某一绝对时刻 t 的第 L2 导联纯净形态值
-function evalLead(t,L2){
-  const _r=curRhythm();
+/* 按指定心律取某个时刻的波形 */
+function evalRh(rk,t,L2){
+  const _r=RHY[rk]||RHY.sinus;
   if(_r.vf) return vfSample(t,L2);
   if(_r.flutterV) return vflSample(t,L2);
-  let v=atrialNoise(t,L2);
+  /* 房扑的 F 波:规则锯齿,300/min,II 导最明显、aVR 反向,V1 很弱。
+     真实房扑的基线没有等电位线 —— 少了这个 F 波,房扑看上去
+     就只是一串规整的窄 QRS,完全认不出来。*/
+  let fOff=0;                                     // 房扑的 F 波偏移(叠加在 QRS 之上)
+  if(_r.flutter){
+    const per=0.2;                                // 300/min
+    const fph=(((t-(S.fwaveT||0))/per)%1+1)%1;
+    /* 锯齿:快速上升、缓慢下降(心房去极化后缓慢复极) */
+    const saw=(fph<0.30)?(fph/0.30*2-1):(1-(fph-0.30)/0.70*2);
+    const fw=(L2===1)?1.0:(L2===3?-0.62:(L2===0?0.32:(L2===2?0.45:(L2===5?0.62:0.18))));
+    fOff=saw*0.20*fw;
+  }
+  /* 心室停搏:没有可辨认的搏动,只有基线 + 极小噪声(CPR 复苏中的细颤也在这里)。
+     必须与写缓冲时走同一条路,否则重算历史会把停搏段抹平。*/
+  if(_r.asys&&!_r.org) return flatSample(t,L2);
+  let v=atrialNoise(t,L2,_r);
   const bt=BEATS;
   for(let k=bt.length-1;k>=0;k--){
     const b=bt[k];
+    /* 只累加属于本心律的拍。心电图的 P 波比 QRS 早 0.34 s 出现,
+       所以「还没发出的那一拍」已经会影响它之前的历史 ——
+       若切换时把它丢掉,历史里就会凭空少一个 P 波(画面出现缺口)。
+       按心律归位后,旧心律的最后一拍留在旧段,历史分毫不差。*/
+    if(b.B.rk&&b.B.rk!==rk) continue;
     if(t>b.t+0.02 && t-b.t>beatSpan(b.B)) break;      // 更早的心搏已超出窗口
     if(t>=b.t-0.34&&t<=b.t+beatSpan(b.B)) v+=evalBeat(b.B,t-b.t,L2);
   }
-  return v;
+  return v+fOff;
+}
+/* 某一采样时刻属于哪一段心律 */
+function rhySegAt(t){
+  const TL=S.rhyTL; let seg=TL[0];
+  for(let i=0;i<TL.length;i++){ if(TL[i].t<=t+1e-9) seg=TL[i]; else break; }
+  return seg;
+}
+function evalLead(t,L2){
+  const seg=rhySegAt(t);
+  const rh=RHY[seg.rk]||RHY.sinus;
+  if(seg.from&&seg.dur>0&&t<seg.t+seg.dur){
+    const u=(t-seg.t)/seg.dur, a=u*u*(3-2*u);        // smoothstep
+    const fr=RHY[seg.from]||RHY.sinus;
+    /* 室颤/室扑/停搏这类「函数式」心律之间:直接混合波形 ——
+       它们本来就是连续的正弦/噪声,混合出来自然。
+       有搏动的心律之间不用波形混合:两个 QRS 会错位叠加,不像话;
+       那一段交给「过渡拍」的参数插值(见 makeBeatDesc 的 morph)。*/
+    if(fr.vf||fr.flutterV||fr.asys||rh.vf||rh.flutterV||rh.asys)
+      return lerp(evalRh(seg.from,t,L2), evalRh(seg.rk,t,L2), a);
+  }
+  return evalRh(seg.rk,t,L2);
 }
 // 用心搏描述符重建整个环形缓冲区(启动 / 参数改变后调用)
 function renderBuf(span){
@@ -605,30 +835,59 @@ function markDirty(){
    2. 心律引擎
    ============================================================ */
 const RHY={
- sinus:{n:'窦性心律',rate:1.0,p:true,pr:.16,qrs:.09,qw:1.0,t:1.0,arr:0,alias:'sinus'},
+ /* arr = 逐搏 RR 的相对变异幅度(×0.5 后使用)。
+    真实窦性心律的 SDNN 约 30–50 ms(HR 70 时 RR≈857 ms,即 ±3.5–6%),
+    绝不是一条等距的机器正弦 —— 这是「像不像真监护仪」最容易被看出来的细节。*/
+ sinus:{n:'窦性心律',rate:1.0,p:true,pr:.16,qrs:.09,qw:1.0,t:1.0,arr:.09,alias:'sinus'},
  // 窦速 / 窦缓 不再是独立心律,而是窦性心律下的 HR 档位(见 SINUS_TIER)
- sinusT:{n:'窦性心动过速',rate:1.9,p:true,pr:.14,qrs:.09,qw:1.0,t:.8,arr:.03,alias:'sinus'},
- sinusB:{n:'窦性心动过缓',rate:.62,p:true,pr:.20,qrs:.10,qw:1.0,t:1.3,arr:.02,alias:'sinus'},
+ sinusT:{n:'窦性心动过速',rate:1.9,p:true,pr:.14,qrs:.09,qw:1.0,t:.8,arr:.05,alias:'sinus'},
+ sinusB:{n:'窦性心动过缓',rate:.62,p:true,pr:.20,qrs:.10,qw:1.0,t:1.3,arr:.045,alias:'sinus'},
  rsa:{n:'呼吸性窦性心律不齐',rate:1.0,p:true,pr:.17,qrs:.09,qw:1.0,t:1.0,arr:.28},
  af:{n:'心房颤动',rate:1.0,p:false,pr:0,qrs:.09,qw:.95,t:1.0,arr:.35,fibA:true},
- afl:{n:'心房扑动(2:1)',rate:1.9,p:false,pr:.16,qrs:.09,qw:.95,t:1.0,arr:.06,flutter:true},
+ afl:{n:'心房扑动(2:1)',rate:2.14,p:false,pr:.16,qrs:.09,qw:.95,t:1.0,arr:0,flutter:true},
  svt:{n:'阵发性室上速',rate:2.8,p:false,pr:.10,qrs:.08,qw:.9,t:.7,arr:.02,retro:true},
  // 单形性室速:形态完全一致的宽大 QRS,每个心动周期同形,轴固定
- vt:{n:'单形性室速',rate:4.4,p:false,pr:0,qrs:.17,qw:0,t:.62,arr:.03,wide:true,rot:1,pulse:true,hrMax:230},
+ vt:{n:'单形性室速',rate:2.92,p:false,pr:0,qrs:.20,qw:0,t:1.05,arr:.03,wide:true,rot:1,pulse:true,hrMax:230,setHz:0},
  // 多形性室速:每搏 QRS 形态/振幅/轴都变,无规律周期 → 没有可辨认的 T 波
- vtn:{n:'多形性室速',rate:4.6,p:false,pr:0,qrs:.17,qw:0,t:0,arr:.55,wide:true,poly:true,pulse:true,hrMax:240},
+ vtn:{n:'多形性室速',rate:2.80,p:false,pr:0,qrs:.19,qw:0,t:.45,arr:.55,wide:true,poly:true,pulse:true,hrMax:240,setHz:0},
  // 尖端扭转型室速:宽 QRS 振幅与极性沿基线周期性翻转(轴绕基线旋转),T 波与 QRS 融合
- tdp:{n:'尖端扭转型室速',rate:4.2,p:false,pr:0,qrs:.17,qw:0,t:0,arr:.22,wide:true,twist:true,pulse:true,hrMax:220},
+ tdp:{n:'尖端扭转型室速',rate:2.60,p:false,pr:0,qrs:.19,qw:0,t:.45,arr:.22,wide:true,twist:true,pulse:true,hrMax:220,setHz:0},
  pvc:{n:'频发室性早搏',rate:1.05,p:true,pr:.17,qrs:.09,qw:1.0,t:1.0,arr:0,pvc:.28},
+ /* ── 永久起搏器 ──
+    AAI:心房起搏 → 人工 P 波(尖而小)→ 房室结正常传导 → 自身窄 QRS
+        (用于窦房结功能障碍、房室结正常者)
+    VVI:心室起搏 → 宽大畸形 QRS(右室起源 → 左束支阻滞样)→ 无有效 P 波
+        (用于房颤合并缓慢心室率;最老式也最常见)
+    DDD:房室顺序起搏 → 心房尖峰 → 起搏 P 波 → AV 延迟 → 心室尖峰 → 宽 QRS
+        (双腔起搏,现在最常见;能保住房室同步,改善心输出量)
+    体表 ECG 上起搏脉冲是宽度 <1 ms、幅度 2~5 mV 的极窄高尖,
+    所有导联形态相同 —— 电流就在电极附近,不经心脏向量投影。*/
+ pacerAAI:{n:'心房起搏 (AAI)',rate:1.0,p:true,pr:.19,qrs:.09,qw:1.0,t:1.0,arr:.02,pacer:'aai',pulse:true},
+ pacerVVI:{n:'心室起搏 (VVI)',rate:.72,p:false,pr:0,qrs:.21,qw:0,t:1.05,arr:.02,pacer:'vvi',wide:true,rot:1,pulse:true,hrMax:100},
+ pacerDDD:{n:'房室顺序起搏 (DDD)',rate:.88,p:true,pr:.20,qrs:.21,qw:0,t:1.05,arr:.02,pacer:'ddd',wide:true,rot:1,pulse:true,hrMax:120},
+ /* 右室流出道室早(RVOT):激动起源于右室流出道,经左束支下传 →
+    QRS 呈左束支阻滞样但相对窄(束支内激动),电轴左偏。
+    临床上它是最常见的「良性」室早,却也是最常见的尖端扭转触发者:
+    早搏落在前一搏的 T 波上 → 代偿间歇 → 再来一次早搏落在延长的 T 波上,
+    即「短-长-短」现象,诱发 TdP。*/
  avb1:{n:'Ⅰ度房室传导阻滞',rate:1.0,p:true,pr:.30,qrs:.10,qw:1.0,t:1.1,arr:.03},
  avb2:{n:'Ⅱ度房室传导阻滞',rate:1.3,p:true,pr:.22,qrs:.10,qw:1.0,t:1.1,arr:.05,drop:true,conduct:0.55},
- avb3:{n:'Ⅲ度房室传导阻滞',rate:1.0,p:true,pr:0,qrs:.14,qw:1.0,t:1.2,arr:.02,junc:true,complete:true},
+ avb3:{n:'Ⅲ度房室传导阻滞',rate:1.0,p:true,pr:0,qrs:.14,qw:1.0,t:1.2,arr:.03,junc:true,complete:true},
  ag:{n:'心室停搏',rate:0,p:false,pr:0,qrs:0,qw:0,t:0,arr:0,asys:true},
  // 室扑:介于单形性 VT 与 VF 之间 —— 正弦样连续波,无基线、无可辨 QRS-T
- vfl:{n:'心室扑动',rate:4.0,p:false,pr:0,qrs:0,qw:0,t:0,arr:.30,flutterV:true,pulse:true,hrMax:300},
- pea:{n:'无脉性电活动',rate:.85,p:false,pr:0,qrs:.17,qw:0,t:0,arr:.25,wide:true,rot:1,asys:true,org:true},
+ /* 室扑:心室以 300 bpm 同步激动,几乎没有有效射血 —— 临床上绝大多数室扑是
+    「无脉」的(有脉室扑极罕见)。所以按无脉处理:血压走残余血压期后消失,
+    但监护仪仍显示心室率 300(脉率才是 0)。 */
+ vfl:{n:'心室扑动',rate:4.167,p:false,pr:0,qrs:0,qw:0,t:0,arr:.30,flutterV:true,pulse:false,hrMax:300,setHz:5.0,nowob:true},
+ /* 无脉性电活动:有缓慢、宽大畸形的逸搏(20~40 bpm),但没有有效射血。
+    心率很慢 —— 这是它与「有组织的快速心律」最直观的区别。*/
+ pea:{n:'无脉性电活动',rate:.42,p:false,pr:0,qrs:.17,qw:0,t:0,arr:.25,wide:true,rot:1,asys:true,org:true},
  vf:{n:'心室颤动',rate:0,p:false,pr:0,qrs:0,qw:0,t:0,arr:0,vf:true},
 };
+/* 室性心律的 QRS 轴(度):使 I/II/III 的 QRS 全部朝下 */
+const VENT_AXIS=188;
+/* 多形性室速:每拍有一定概率整个波形极性翻转(形态学属性,非用户可调) */
+const POLY_FLIP=0.42;
 function curRhythm(){ const R=RHY[S.rhythmForce||S.rhythm]||RHY.sinus;
   // 窦速/窦缓:心律本身仍是窦性,形态细节由当前心率所在的档位决定
   if(R.alias==='sinus'){ const T=sinusTierOf(S.hr);
@@ -647,8 +906,11 @@ function sinusTierOf(hr){ const h=hr||S.hr||70;
   return h>100?SINUS_TIER[1]:(h<60?SINUS_TIER[2]:SINUS_TIER[0]); }
 
 /* 房性电活动(AF/AFL 底噪) */
-function atrialNoise(t,L2){
-  const rh=curRhythm();
+/* 心房噪声也要按「采样时刻所属的心律」取 ——
+   否则一切到房颤/房扑,整段历史的基线噪声都会被换成新的,
+   画面看起来就像被整体重画了一遍。*/
+function atrialNoise(t,L2,rhIn){
+  const rh=rhIn||curRhythm();
   let v=0;
   if(rh.fibA){ v=(Math.sin(t*11.3+L2)*0.5+Math.sin(t*7.1+L2*2)*0.3+Math.sin(t*17.7)*0.2)*0.028
               +(Math.sin(t*23)+Math.sin(t*31))*0.008; }
@@ -670,29 +932,161 @@ function stepRhythm(){
   S.nextBeat+=gap;
 }
 
-function makeBeatDesc(T){
+function makeBeatDesc(T,rvotFlag,morph){
   const rh=curRhythm(), w=S.wave;
   T=(T===undefined)?S.nextBeat:T;
+  /* 房扑的 F 波时钟:300/min,与 QRS 严格 2:1 锁相。
+     锚点取这一拍的**实际**时刻 → 之后每拍自然对齐(RR 恰为 F 波周期的两倍),
+     F 波与 QRS 的相对位置恒定,不会出现「F 波相对 QRS 漂移」。*/
+  if(rh.flutter) S.fwaveT=T;
   S.axisUsed=S.wave.axis; S.axisHUsed=0;
-  const isPVC=(rh.pvc&&Math.random()<rh.pvc);
-  const B={ t:T, pr:rh.pr||0.14, qrsWidth:((rh.qrs||0.09)/0.09)*w.qrsWidth,
+  const isPVC=(rvotFlag===true)||(rh.pvc&&Math.random()<rh.pvc);
+  /* 这次的早搏是不是「右室流出道型」?
+     RVOT 型是束支内激动 → QRS 比普通 PVC 窄(像 LBBB)、电轴左偏、T 波与 QRS 反向。
+     它不单列成一种心律,而是作为「普通早搏」里的一种形态出现,
+     占比由 rvotMix 控制 —— 临床上 RVOT 型本就是最常见的室早形态。*/
+  const isRvot=isPVC&&(Math.random()<(S.vent.rvotMix===undefined?0.35:S.vent.rvotMix));
+  /* 轴按心搏存储:baseComp 是延迟计算的,混拍(夺获/室性交替)时
+     读全局轴会被后一拍覆盖,导致 QRS 形态串扰。*/
+  const beatAxis=S.wave.axis, beatAxisH=0;
+  const B={ t:T, rk:(S.rhythmForce||S.rhythm),   // 属于哪个心律 —— 切换时按心律归位
+            pr:rh.pr||0.14, qrsWidth:((rh.qrs||0.09)/0.09)*w.qrsWidth,
             qt:0, pAmp:rh.p?1:0, tAmp:rh.t===0?0:(rh.t||1),
             tInv:false, qrsKind:(S.land.lbbb>0.5?'lbbb':(S.land.rbbb>0.5?'rbbb':null)),
-            rot:0, dur:0 };
+            rot:0, dur:0, axisUsed:beatAxis, axisHUsed:beatAxisH };
   if(isPVC||rh.wide){
+    /* ══ 室性心律:完全走原来的宽 QRS 路径 ══
+       (baseComp + waveList,与窦性 QRS 同一套分量,只是 QRS 更宽)
+       形态差异全部用原有参数表达,不再另建波形骨架:
+         qrsWidth — QRS 宽度(去组织化时越来越宽 → 越来越圆滑)
+         tAmp      — T 波幅度(去组织化时 T 逐渐并入 QRS → 失去 QRS-T 分界)
+         tWideMul  — T 波宽度倍率(室性 T 宽而钝)
+         rot       — 整个 QRS-T 复合波的旋转(多形性乱转 / 尖端扭转连续转)
+         amp       — 整拍振幅(尖端扭转的包络演变)
+       这样三型 VT 的波形都来自同一套标准分量,形态统一、不会画出怪东西。*/
+    const wideW=isRvot?1.45:(isPVC?Math.max(1.7,(rh.qrs||0.16)/0.09):((rh.qrs||0.16)/0.09));
+    B.qrsWidth=wideW;
     B.pAmp=0;
-    B.qrsWidth=isPVC?Math.max(1.7,(rh.qrs||0.16)/0.09):((rh.qrs||0.16)/0.09);
-    // ── 宽 QRS 的独立形态:三型 VT 各用各的生成器;室早用单形性的一个固定变体
-    if(rh.twist)      B.vshape=ventShape('twist',T);
-    else if(rh.poly)  B.vshape=ventShape('poly', T);
-    else              B.vshape=ventShape('mono',T);     // 单形性 VT 与室早共用(形态本就该一致)
-    if(isPVC){ B.vshape=Object.assign({},B.vshape,{notch:0.30,axis:(Math.random()<0.5?38:-42)}); }
-    B.vshape.qt=B.qt||0.34;
-    B.vshape.ws=B.qrsWidth*(1+(ecgMods().qrsWAdd||0))*0.5;
-    B.vshape.inv=B.vshape.inv||false;
-    // T 波:单形性 VT 有宽钝 T(与 QRS 同向);多形/TdP 的 T 与 QRS 融合 → 不单列
-    B.tAmp = B.vshape.tAmp; B.ventWide=true;
-    B.amp=rh.vf?1:(rh.pulse?1.85:1.55); B.pulseOK=!!rh.pulse;   // 室性起源 QRS 宽大畸形
+    B.amp=rh.vf?1:(rh.pulse?1.85:1.55); B.pulseOK=!!rh.pulse;
+    /* 无脉性电活动:承接进入时的残余振幅(而不是跳回固定的 1.55),
+       这样「细颤 → PEA → 停搏」是一条连续的衰减曲线。*/
+    if(rh.asys&&rh.org) B.amp=(S.peaAmpBase===undefined?1.55:S.peaAmpBase);
+    /* 去组织化进度:0 = 规整的宽 QRS,1 = 失去 QRS-T 边界(演化成室扑) */
+    const sm=clamp(S.vent.smoothNow||0,0,1);
+    B.qrsWidth=wideW*(1+sm*0.62);          // QRS 越来越宽 → 越来越圆滑
+    B.tAmp=(rh.t||0)*(1-sm*0.96);          // T 逐渐并入 QRS
+    B.tWideMul=3.2;                        // 室性 T 又宽又钝,一直延伸到下一拍
+    /* T 波位置:QRS 结束后一点点(QRS 末 + 45 ms 的 ST 段)。
+       室速的 RR 很短,T 必须紧贴着 QRS,否则会整块埋进宽 QRS 里看不见。*/
+    /* T 波位置:紧跟 QRS 之后(QRS 末 + 35 ms 的 ST 段)。
+       室速的 RR 不长,T 必须贴着 QRS,否则会被下一拍的 QRS 顶掉。*/
+    B.tPos=0.09*B.qrsWidth+0.005;
+    B.ventT=true;                            // 室性 T 的轴偏置(朝上)
+    /* 单形性室速/室早的 T 波按 I 导模板分配到各导联(见 vtTComp)。
+       多形性 VT / TdP 的 T 波本身在逐拍翻转,不能用模板,保持矢量投影。*/
+    B.tTmpl=(rh!==RHY.tdp&&rh!==RHY.vtn);
+    /* ── 每拍掷一次骰子:决定这一拍是纯室性 / 夺获 / 融合 ──
+       随机数用「本拍绝对时间」做种子,保证同一拍重算历史结果完全一致。*/
+    let mix=0;                              // 0=纯室性 0.5=融合 1=夺获
+    if((rh===RHY.vt||rh===RHY.vtn||rh===RHY.tdp)){
+      /* 种子必须用「心搏序号」而不是时间 ——
+         用时间的话,相邻两拍的时间戳常落在同一个毫秒桶里,
+         会抽到同一个结果,导致夺获/融合成串出现、实际频率远低于设定值。*/
+      const seed=((S.ventBeatIdx===undefined?0:S.ventBeatIdx)+1);
+      const salt=(S.vent.salt||0);
+      const capRate=clamp(S.vent.capture||0,0,0.6);
+      const fusRate=clamp(S.vent.fusion||0,0,0.6);
+      /* 种子要加随机盐:hashNoise 在小种子(1..60)上有固定偏置
+         (实测第 13 个种子的 |r| 只有 0.002,几乎必中)。
+         而 setRhythm 会把拍号重置为 0 —— 不加盐的话,
+         每次换心律后第 13 拍必定被判成夺获,VT 会在十几秒内转复。*/
+      if(capRate>0&&Math.abs(hashNoise(seed*7919+1701+salt,0))<capRate) mix=1.0;       // 夺获
+      else if(fusRate>0&&Math.abs(hashNoise(seed*7919+7717+salt,0))<fusRate) mix=0.5; // 融合
+    }
+    B.mix=mix;                               // 0=纯室性 0.5=融合 1=夺获
+    if(mix>0){
+      /* 夺获/融合用「同一套分量连续插值」表达,不做叠加:
+         夺获 = 窦性窄 QRS + P 波 + 正常 T;融合 = 介于两者之间。*/
+      B.qrsWidth=lerp(B.qrsWidth,1.0,mix);
+      B.tAmp=lerp(B.tAmp,1.0,mix);
+      B.amp=lerp(B.amp,1.0,mix);
+      B.pAmp=(mix>=0.9)?1:0;
+      B.pr=(mix>=0.9)?0.16:0;
+      B.tWideMul=1;
+      B.isCapture=(mix>=0.9);   // 夺获波(纯窦性激动夺回心室)
+      B.isFusion=(mix>0&&mix<0.9);   // 融合波(窦性+室性同时激动)
+    }
+    /* ── 三型 VT 的形态差异 ──
+       单形性:rot 恒为 0,每一拍完全同形(原实现的行为)
+       多形性:rot 每拍随机跳变 + 振幅每拍不同 → 一拍一个样(但 QRS 骨架保留)
+       尖端扭转:rot 连续旋转(绕基线「扭」)+ 振幅按周期演变 */
+    /* 单形性 VT:每一拍都有概率出现「峰顶劈裂」(r 波切迹) */
+    if(rh===RHY.vt){
+      const nseed=((S.ventBeatIdx===undefined?0:S.ventBeatIdx)+1)*7919+913+(S.vent.salt||0);
+      B.vtNotch=Math.abs(hashNoise(nseed,3))<(S.vent.vtNotch===undefined?0.075:S.vent.vtNotch);
+    }
+    if(rh.twist){
+      const N=Math.max(2,Math.round(S.vent.tdpCycle||10));
+      const idx=((S.ventBeatIdx===undefined?0:S.ventBeatIdx)+1);
+      const phase=TAU*(idx/N);
+      /* 尖端扭转:整个 QRS-T 复合波绕基线连续扭转 ——
+         振幅与方向随相位连续变化:一个周期由正到负,下一个周期再由负到正。
+         ① 基线保持稳定:不再用大幅度的轴摆动(那会让整条波形像在摇摆),
+            只留 ±10° 的极缓漂移,基线本身交给基线漂移机制;
+         ② 振幅符号翻转让 QRS 整体反向,tInv 同步反向,
+            保持「QRS 与 T 始终背离」的关系不变。 */
+      B.rot=10*Math.sin(phase*0.5);          // 单位:度 —— 只一点点极缓的漂移
+      B.amp=1.30*Math.sin(phase);            // 一个周期正、一个周期负
+      B.tInv=(B.amp<0);
+    }else if(rh.poly){
+      const CH=clamp(S.vent.chaos||0,0,1);
+      const r2=hashNoise(Math.floor(T*FS)+77,0), r3=hashNoise(Math.floor(T*FS)+311,0);
+      const aR=45+115*CH;                   // 轴抖动范围随病程扩大
+      B.rot=hashNoise(Math.floor(T*FS),0)*aR*2;   // 单位:度
+      B.amp=lerp(B.amp,0.95+0.45*r3,0.85);
+      B.tAmp=0;                             // 无可辨 T 波
+      /* 多形性的极性本来就是随机的 —— 每拍有一定概率整体翻转。
+         这个概率是形态学属性,不该挂在任何用户可调的「T 波倒置」开关上。 */
+      if(r3<POLY_FLIP) B.amp=-B.amp;
+    }else if(isRvot){
+      B.rot=-58;                                   // 单位:度 — RVOT 起源电轴左偏
+      B.amp=1.30; B.tAmp=0.40;                     // 振幅中等,T 波与 QRS 反向
+      B.qrsKind='lbbb';                            // 右室起源 → 左束支阻滞样
+      B.rvot=true; B.pvcBeat=true;
+    }else if(isPVC){
+      B.rot=(Math.random()<0.5?38:-42);            // 单位:度
+      B.amp=1.55; B.tAmp=0.30; B.pvcBeat=true;
+    }
+    /* ── 室性心律的轴 ──
+       室性起源的 QRS 在 I/II/III 必须朝下(负向),T 波朝上(正向)——
+       这是室性异位节律的典型「QRS-T 背离」形态。
+       baseComp 里额面导联的投影 = A·cos(f − L.f),f = 52 + a:
+         要让 I(0°)/II(60°)/III(120°) 全为负 → f ∈ (210°,270°)
+       取 f = 240° → a = 188°。此时:
+         I : cos240 = −0.50      II: cos180 = −1.00      III: cos120 = −0.50
+       而 T 波走默认的 48° 轴 → I/II/III 投影全为正,天然与 QRS 背离。
+       夺获/融合拍是窦性激动,回到正常窦性轴。*/
+    B.axisUsed=(mix>0)?beatAxis:VENT_AXIS; B.axisHUsed=(mix>0)?beatAxisH:0;
+  }
+  /* ── 永久起搏器 ──
+     起搏脉冲的位置与幅度决定「这一拍是什么」,所以按心律给每拍打标记:
+       AAI : 心房尖峰在 P 波之前(脉冲后 8 ms 起搏的 P 波)
+       VVI : 心室尖峰在 QRS 之前(宽大畸形 QRS,右室起源 → LBBB 样)
+       DDD : 心房尖峰 + AV 延迟 + 心室尖峰(房室顺序起搏) */
+  if(rh.pacer){
+    B.pacerSpikes=[];
+    if(rh.pacer==='aai'){
+      B.pacerSpikes.push({at:-B.pr, amp:2.0});
+      B.pacerP=true;                       // 起搏的心房激动 → 起搏 P 波
+    }else if(rh.pacer==='vvi'){
+      B.pacerSpikes.push({at:0, amp:3.4});
+      B.qrsKind='lbbb';                    // 右室起源 → 左束支阻滞样
+    }else if(rh.pacer==='ddd'){
+      B.pacerSpikes.push({at:-B.pr, amp:2.0});
+      B.pacerSpikes.push({at:0, amp:3.4});
+      B.pAmp=1; B.pacerP=true;             // DDD 保留心房起搏 → 起搏 P 波
+      B.qrsKind='lbbb';
+    }
   }
   // 二度房室传导阻滞:按传导比例决定本次是否下传
   if(rh.drop){ B.pOnly=Math.random()>rh.conduct; if(!B.pOnly) B.pvc=1; }
@@ -700,12 +1094,68 @@ function makeBeatDesc(T){
   if(B.pOnly) B.tAmp=0;
   if(rh.junc&&rh.complete){ B.pAmp=0; B.pr=0; }
   B.pr=clamp(B.pr*(isPVC?1:1),0.06,0.36);
-  const rr=S.nextRR||(60/Math.max(30,S.hr));
-  B.qt=clamp(0.40*Math.sqrt(Math.max(0.25,rr))*w.qrsWidth+ecgMods().qtAdd,0.20,0.66);
-  if(B.vshape) B.vshape.qt=B.qt;
+  /* QT 用「心率的稳态 RR」,不能用 S.nextRR ——
+     早搏(nextRR 只有 0.4 s 左右)会把 QT 算得过短、QTc 拉飞,
+     从而误触发 QTc 驱动的恶性心律失常。*/
+  const rr=60/Math.max(30,S.hr||70);
+  /* QT 必须把「QRS 变宽的那部分」算进去 ——
+     宽 QRS 的 200 ms 也要占掉 QT,否则 QT 会短于 QRS 本身,荒谬。*/
+  const qrsExtra=0.09*Math.max(0,B.qrsWidth-1);
+  B.qt=clamp(0.40*Math.sqrt(Math.max(0.25,rr))*w.qrsWidth+qrsExtra+ecgMods().qtAdd,0.20,0.66);
   B.rr=rr; B.dur=Math.max(B.qt+0.14, rr);
+  /* ── 过渡拍:心律切换时的形态插值 ──
+     把「上一个心律最后一拍」的形态参数与「本拍(新心律)」的参数按 α 混合,
+     轴、QRS 宽度、T 幅度、整拍振幅、旋转角一起过渡,
+     于是心律变化在屏幕上是「长过去」的,而不是啪一下换掉。*/
+  if(morph&&morph.fromB){
+    const F=morph.fromB, a=clamp(morph.alpha,0,1), s=a*a*(3-2*a);
+    B.qrsWidth=lerp(F.qrsWidth,B.qrsWidth,s);
+    B.tAmp=lerp(F.tAmp,B.tAmp,s);
+    B.amp=lerp(F.amp,B.amp,s);
+    B.rot=lerp(F.rot,B.rot,s);
+    B.axisUsed=lerp(F.axisUsed,B.axisUsed,s);
+    B.axisHUsed=lerp(F.axisHUsed,B.axisHUsed,s);
+    B.pr=lerp(F.pr,B.pr,s);
+    B.qt=lerp(F.qt,B.qt,s);
+    B.pAmp=lerp(F.pAmp,B.pAmp,s);
+    B.pvcBeat=false; B.rvot=false;      // 过渡拍不参与夺获/融合抽签
+    B.transition=true;
+  }
+  /* 电离梯度假说:心率越快 → 动作电位时程缩短 → T 波振幅越低。
+     真实:HR 60 → 120,T 波振幅约降 20~25%。
+     只作用于窦性/室上性的窄 QRS 拍 —— 室速的 T 波是「继发性改变」
+     (QRS-T 背离),不是电离梯度造成的,不能跟着心率一起缩。
+     放在形态插值之后,避免和过渡/夺获的插值互相干扰。*/
+  if(!rh.wide && !isPVC && !B.pvcBeat) B.tAmp*=1-0.24*clamp((S.hr-60)/70,0,1);
+  /* ── 循环失代偿的形态学影响 ──
+     缺氧/低灌注下,心肌一步步失去「有组织的心搏」的样子:
+       · QRS 越来越宽(心肌传导变慢)
+       · 振幅越来越小(心肌无力)
+       · T 波逐渐并入 QRS
+     屏幕上就是:规整的心搏慢慢变成又宽又小的畸形波,
+     再进一步就是无脉性电活动,最后归于停搏。*/
+  if(S.decomp>0.001){
+    B.qrsWidth*=1+S.decomp*0.85;
+    B.tAmp*=1-S.decomp*0.85;
+    B.pAmp*=1-S.decomp*0.9;
+  }
+  /* 无脉性电活动的振幅沿**自己的**衰减曲线一路减弱到 0,
+     这样才能自然过渡到停搏;
+     有脉心律只是「变小」而不会归零(还有循环)。
+     (不能用 decomp 来衰减:进入无脉性电活动时 decomp 已经很高,
+      会被立刻砍掉一大半,波形小到看不见,也就看不出这是个状态。)
+     ★ 这一项必须放在 decomp 判断**之外** ——
+       无脉性电活动也可能不是从失代偿那条路进来的(菜单里可以直接进入),
+       那时 decomp=0,写在里面就等于「振幅永远不衰减」,永远到不了停搏。*/
+  if(rh.asys&&rh.org) B.amp*=1-(S.peaFade||0);
+  else if(S.decomp>0.001) B.amp*=1-S.decomp*0.55;
   const _M=ecgMods();
-  S.prInt=B.pr; S.qtInt=B.qt; S.qrsInt=0.09*(B.qrsWidth+_M.qrsWAdd);
+  /* 基线 QTc / P 波间期只能由「非早搏」的拍决定:
+     一次早搏的宽 QRS 会把 QT 撑长 100 多 ms,若让它写进基线 QTc,
+     就会凭空造出「QTc 延长 → 恶性心律失常」的假象(表现为莫名心率飙到 200)。
+     早搏自己的 QT 仍然算对 —— 它只影响这一拍的波形,不进基线。*/
+  if(!B.pvcBeat){ S.prInt=B.pr; S.qtInt=B.qt; }
+  S.qrsInt=0.09*(B.qrsWidth+_M.qrsWAdd);
   return B;
 }
 
@@ -725,8 +1175,13 @@ function hemodynamics(dt){
   contract*=clamp(1-acid,0.78,1);
   contract*=clamp(1-Math.min(0.28,Math.max(0,S.lactate-2)*0.028),0.74,1);
   contract*=clamp(1-Math.max(0,S.temp-39)*0.12,0.4,1);
-  // --- 停搏
-  if(!S.pulsePresent) contract*=0.02;
+  /* 「没有脉搏」要区分两种情况:
+     ① 心室根本没有有效激动(室颤、心室停搏)→ 收缩力无从发挥,压到 2%;
+     ② 心搏已经恢复、只是射血还没建立起来(复苏后的室速/逸搏)
+        → 心肌的收缩能力是存在的,只是效率低 —— 如果这里也一刀切压到 2%,
+          射血量就永远达不到「恢复自主循环」的门槛,形成死锁:
+          无脉 → 收缩力 2% → 射血 0 → 永远不可能有脉。*/
+  if(noEjectionRhythm(rh)) contract*=0.02;
   // 除颤后心肌顿抑
   if(S.stun>0) contract*=clamp(S.stun,0.15,1);
   // 交感代偿:早期靠血管收缩把血压撑住;储备耗竭后这部分代偿消失 → 血压断崖
@@ -757,10 +1212,23 @@ function hemodynamics(dt){
   if(L.tension>0){ svMax*=1-0.62*L.tension; }
   if(rh.wide&&rh.pulse) svMax*=S.prog.vtEff;
   svMax=clamp(svMax,0,150);
-  if(!S.pulsePresent) svMax=0;            // 停搏:心室不射出任何血液
+  /* 「没有脉搏」不等于「心肌完全没有射血能力」:
+     室颤与心室停搏确实一毫升都射不出(射血量归零),
+     但复苏后重新出现的室速/逸搏,心肌是**有**射血能力的 ——
+     只是初期效率极低(乘 vtEff,最低 0.07)。
+     这里若一律按「无脉 ⇒ 射血量归零」清零,「射血达标 → 恢复自主循环」
+     的判定就永远无法满足(死锁):无脉 ⇒ 射血 0 ⇒ 永远不可能有脉。
+     所以只对「本身就不产生任何射血」的心律(室颤、停搏)归零。*/
+  if(noEjectionRhythm(rh)) svMax=0;
   // --- 流量与压力
   const hrEff=S.pulsePresent?(S.vrate||S.hr):0;
-  const co=hrEff*svMax/1000;
+  /* 胸外按压期间,按压本身就是一个**人工循环**:
+     冠脉与脑仍能得到一部分流量(临床上大约是自主心排量的 1/3),
+     所以按压时组织并非完全无灌注 —— 这也是「按压能救活」、
+     以及「无脉性电活动在按压下能维持更久」的原因。*/
+  const cprCO=(S.cpr.active&&!S.pulsePresent&&S.pulseFade<=0)
+      ? clamp(0.9+0.30*(S.cpr.depth-3),0.6,2.0) : 0;      // L/min
+  const co=hrEff*svMax/1000+cprCO;
   /* ── 出入量平衡:尿量由肾灌注压驱动;输液与不显性失水持续改变血容量 ──
      血容量 100% ≈ 50 mL/1%(70 kg×70 mL/kg),尿量和补液都作用在这一格上 */
   const UO=clamp((S.map-42)*0.055,0,1.25)*S.weight;          // mL/h 尿量
@@ -781,7 +1249,18 @@ function hemodynamics(dt){
   if(S.cvp!==undefined&&(!S.pulsePresent||S.map<28)) cvp=clamp(S.cvp*Math.exp(-dt/(S.pulsePresent?6:7.5)),0,26);
   cvp=clamp(cvp+ 30*S.lesion.tamp + 6*S.lesion.pe, 0,40);   // 填塞把静脉血挤进胸腔
   const map=co*svr+cvp;
-  S.sv=svMax; S.co=co; S.cvp=cvp; S.map=map;
+  S.sv=svMax; S.co=co; S.cvp=cvp;
+  /* ── ROSC 判定:无脉 → 有脉 ──
+     脉搏不是「心律变了」就出现,而是心肌**真的重新产生了有效射血**,
+     并且能维持住几秒才算恢复自主循环。
+     按压期间不算 —— 那是被外力维持的循环,不是自主循环。*/
+  if(!S.pulsePresent&&S.pulseFade<=0&&!S.cpr.active&&S.sv>=8){
+    S.roscT=(S.roscT||0)+dt;
+    if(S.roscT>2.5){
+      S.pulsePresent=true; S.roscT=0;
+      if(S.arrestAt>0){ S.arrestAt=-1; log('✓ 恢复自主循环 (ROSC)'); }
+    }
+  } else S.roscT=0;
   // 顺应性随压力下降
   const cart=1.35*(1+0.0045*(map-80));
   const pp=clamp(svMax/Math.max(0.6,cart),0,110);
@@ -793,16 +1272,32 @@ function hemodynamics(dt){
     // 动脉导管有惯性 → 最初几秒仍能读到微弱但确实存在的压力
     S.pulseFade=Math.max(0,S.pulseFade-dt);
     const k=Math.exp(-(S.fadeT0-S.pulseFade)/1.9);   // 已经过的时间 → 压力指数衰减
-    m=S.fadeMAP*k; p=S.fadePP*k;
+    /* 残余血压不是平滑衰减 —— 胸壁运动、呼吸、按压会让动脉导管读数抖动 */
+    const wob=1+0.07*Math.sin(S.t*11.3)+0.05*Math.sin(S.t*7.1+1.3)+0.04*Math.sin(S.t*23.7);
+    m=S.fadeMAP*k*wob; p=S.fadePP*k*(1+0.09*Math.sin(S.t*9.7+0.6));
     S.pp=p; S.pulse=(S.pulseFade>0.25)?clamp(S.fadeHR*(0.25+0.75*k),0,220):0;
     if(S.pulseFade<=0) S.pulsePresent=false;
   }else if(!S.pulsePresent){
     m=m*Math.exp(-dt/2.6); p=p*Math.exp(-dt/1.7);
     S.pulse=0;
   }
+  /* 血压不做瞬变 —— 经过一阶滞后滤波。
+     心律切换、复苏、脱颤之后,循环状态是渐变的,血压必须跟着渐变:
+     切回有脉心律时,心肌要好几秒才能重新建立射血,血压是「爬」上去的,
+     不是啪一下跳到 90;切到无脉心律时也一样,是逐渐塌下去。
+     稳态时时间常数很短(0.4 s),几乎不影响对药物/容量变化的跟随速度。*/
+  const mtau=Math.max(0.05,S.mapTau||0.4);
+  const prevMap=(S.mapRaw!==undefined)?S.mapRaw:(S.map||m);
+  m=prevMap+(m-prevMap)*(1-Math.exp(-dt/mtau));
+  S.mapRaw=m;
   S.sbp=m+p*0.66; S.dbp=m-p*0.34;
   if(S.mapLock>0) m=S.mapLock;
   S.sbp=clamp(S.sbp,0,260); S.dbp=clamp(S.dbp,0,180); S.map=clamp(m,0,200);
+  /* 记住最后一次「有脉」时的循环状态 —— 无脉心律(室扑/室颤/停搏)里循环已经崩溃,
+     拿当前的无脉血压衡量心肌状态是「因→果」的倒置,会把室扑自己的振幅压小。*/
+  if(S.pulsePresent) S.lastPerfMAP=S.map;
+  // 滞后时间常数用掉后回到稳态值(切换后的过渡期结束)
+  if(S.mapTau>0.4) S.mapTau=Math.max(0.4,S.mapTau-dt);
   // --- CPR 维持灌注:胸外按压把 MAP 维持在 40–70 mmHg(深度越大维持越高)
   // 用专属的跨帧变量累积,不受每帧重推的 m/p 影响
   if(S.cpr.active&&!S.pulsePresent&&S.pulseFade<=0){
@@ -828,18 +1323,44 @@ function hemodynamics(dt){
   const _rh=curRhythm();
   if(S.hrLock>0) hr=S.hrLock;
   else if(_rh.complete) hr=42;                   // 完全性房室传导阻滞:逸搏心率
+  else if(_rh.setHz){                             // 室性心律:直接指定的目标频率
+    const tgt=_rh.setHz*60;
+    // 围绕目标频率做 ±2.5% 的缓慢游走(真实的室速频率并不完全恒定)
+    const wob=1+0.025*Math.sin(TAU*0.09*(S.t||0))+0.012*Math.sin(TAU*0.31*(S.t||0)+1.3);
+    hr=tgt*(_rh.nowob?1:wob);   // 室扑固定 300 bpm,读图才能数格子
+  }
   else hr*=(_rh.rate||1);
   // ② 失代偿性心动过速:叠加在基础频率之上,受交感储备限制
   if(S.hrLock<=0){
-    hr+=clamp((70-(S.map||90))*2.0,0,45)*(0.45+0.55*(S.prog.comp===undefined?1:S.prog.comp));
-    if(S.vol<100) hr*=1+(100-S.vol)*0.005;      // 容量丢失 → 乘性心率上升(失代偿)
-    if(_rh.wide) hr=Math.min(hr,235);            // 室性心律心率上限
+    if(_rh.setHz){
+      // 室性心律指定了目标频率 → 不再叠加窦性代偿(室速的心室节律不随 MAP 变化)
+      hr=Math.min(hr,(_rh.hrMax)||300);
+    }else if(_rh.asys){
+      /* 无脉类心律没有「循环代偿」可言 ——
+         没有血流就没有交感代偿,血压低也不会让逸搏心率代偿性加快
+         (之前这一项会给无脉性电活动凭空加上 +45 bpm,心率忽快忽慢)。
+         无脉性电活动的逸搏心率由心律自身决定(约 26 bpm),
+         再随心肌能量耗竭一路变慢(见下面的 peaFade 因子)。*/
+      hr=_rh.org?26:0;
+    }else{
+      hr+=clamp((70-(S.map||90))*2.0,0,45)*(0.45+0.55*(S.prog.comp===undefined?1:S.prog.comp));
+      if(S.vol<100) hr*=1+(100-S.vol)*0.005;    // 容量丢失 → 乘性心率上升(失代偿)
+      if(_rh.wide) hr=Math.min(hr,235);          // 室性心律心率上限
+    }
   }
+  /* 过渡段:心率也跟着形态一起走过去(否则数字先跳、波形后变,很别扭) */
+  if(S.trans) hr=lerp(S.trans.fromHR,hr,S.trans.alpha||0);
   // 窦性心律不齐 / 呼吸性变异
   if(S.rhythmForce==='rsa'||S.rhythm==='rsa'){
     hr*=1+0.22*S.wave.rsa*Math.sin(TAU*(S.inspPhase||0)+0.6);
   }
-  if(!S.pulsePresent&&!_rh.org) hr=0;            // 无有效电活动 → 心率 0(PEA 除外)
+  /* 失代偿:心肌缺氧 → 有效心率越来越慢。
+     临床上这是「窦性逸搏/交界性逸搏接管」的数字化表现:
+     心率一路往下掉,而不是突然停。*/
+  if(S.decomp>0.001&&!_rh.asys) hr*=1-0.72*S.decomp;
+  /* 无脉性电活动:逸搏随着心肌能量耗竭越来越慢(不是恒定频率) */
+  if(_rh.asys&&_rh.org) hr*=1-0.35*(S.peaFade||0);
+  if(!S.pulsePresent&&!_rh.org&&!_rh.flutterV) hr=0;   // 无有效电活动 → 心率 0(室扑仍有可辨认的心室率,脉率才是 0)
   if(S.dead) hr=0;
   // 心率上限:按心律各自的最高可发放频率(窦性 220,室速 230/240/220,其他 300)
   S.hr=clamp(hr,0,S.pulsePresent?((_rh.hrMax)||300):300);
@@ -879,6 +1400,11 @@ function gasExchange(dt){
   const sao2=clamp(Math.pow(S.pao2,n)/(Math.pow(S.pao2,n)+Math.pow(P50,n))*100,25,100);
   S.sao2=lerp(S.sao2,sao2,clamp(dt*0.45,0,1));
   S.spo2=clamp(S.sao2+fxVal('spo2'),25,100);
+  /* 脉氧探头以 1 Hz 更新,显示值滞后实际 8~16 秒(数采缓冲 + 探头极化)。
+     所以监护仪上的数字不会立刻跟上血氧变化 —— ROSC 后血氧爬升会慢半拍,
+     真实仪器就是这样(S.spo2Lag 可调,设 0 即为即时)。*/
+  if(S.spo2Lag>0.05) S.spo2Disp=lerp(S.spo2Disp,S.spo2,clamp(dt/S.spo2Lag,0,1));
+  else S.spo2Disp=S.spo2;
   if(S.spo2Lock) S.spo2=S.spo2Lock;
   // --- 氧输送 / 氧耗
   const vo2=clamp(3.5*S.weight*(1+Math.max(0,S.temp-37)*0.14)+fxVal('vo2'),120,700);
@@ -904,19 +1430,45 @@ function gasExchange(dt){
    ============================================================ */
 function aorticShape(tr,psys,pdia){
   // tr: 距收缩起始(≈R峰)时间
-  const up=0.075+0.35/Math.max(20,S.hr);
+  const pp=Math.max(1,psys-pdia);
+  /* 上升时间随脉压减小而延长:低灌注时心室射血变慢,
+     波形上升支变钝 —— 这是动脉压波形态自适应的第一特征。*/
+  const lowPerf=clamp((48-pp)/36,0,1);
+  const up=0.075+0.35/Math.max(20,S.hr)+0.055*lowPerf;
   if(tr<0) return pdia;
-  if(tr<up){ const a=smooth(tr/up); return pdia+(psys-pdia)*a; }
-  const pes=pdia+0.30*(psys-pdia);
+  if(tr<up){ const a=smooth(tr/up); return pdia+pp*a; }
+  const pes=pdia+0.30*pp;
   const tau=clamp(1.15*(0.9/Math.max(25,S.hr/60)),0.28,1.5);
-  return pes+(psys-pes)*Math.exp(-(tr-up)/tau);
+  let v=pes+(psys-pes)*Math.exp(-(tr-up)/tau);
+  /* 主动脉瓣关闭 → 重搏切迹(dicrotic notch):
+     收缩峰后血压快速下降,在瓣膜关闭处形成一个凹陷,
+     随后是舒张期的重搏波(第二峰),再缓慢衰减到舒张压。
+     桡动脉上这个切迹非常明显,是判读脉搏波质量的主要标志。
+     切迹深度随脉压增大而变浅(脉压越大、瓣膜关闭时的压力冲击越弱),
+     低灌注时几乎消失 —— 与真实一致。*/
+  const nt=up+0.050+0.0016*pp;                       // 瓣膜关闭时刻
+  const nd=0.075*pp*(1.20-0.0060*pp)*(1-0.75*lowPerf);
+  if(nd>0.05){
+    v-=nd*Math.exp(-Math.pow((tr-nt)/0.018,2));      // 切迹(凹陷)
+    v+=nd*1.10*Math.exp(-Math.pow((tr-(nt+0.040))/0.030,2));  // 舒张期重搏波
+  }
+  return v;
 }
 function waveforms(dt){
   const A=S.art, rh=curRhythm();
   // 有创动脉压:主动脉 Windkessel → 二阶欠阻尼系统 → 桡动脉重搏切迹
   const tr=(S.t-S.art.lastBeatT);
   const up=0.075+0.35/Math.max(20,S.hr);
-  const ua=aorticShape(tr,S.sbp,S.dbp)-S.map;
+  /* 动脉压的呼吸性变异:吸气相胸腔负压增大 → 静脉回流增加 →
+     收缩压略升、舒张压略降,收缩压峰值随呼吸起伏 5~10%。
+     自主呼吸和机械通气都能出现,但幅度不同。*/
+  let rv=0.055*Math.sin(TAU*(S.inspPhase||0));
+  /* 奇脉(pulsus paradoxus):心包填塞或张力性气胸时,吸气使
+     胸腔负压骤增、心室充盈受限 → 收缩压吸气相下降 >10 mmHg,
+     脉搏波幅度也随之变小。这是填塞最经典的床旁体征。*/
+  const pulsus=Math.max(S.lesion.tamp||0,(S.lesion.tension||0)*0.85);
+  if(pulsus>0) rv-=0.200*pulsus*Math.sin(TAU*(S.inspPhase||0));
+  const ua=aorticShape(tr,S.sbp*(1+rv),S.dbp*(1+rv*0.45))-S.map;
   const fn=clamp(3.0+S.hr*0.006,2.4,6.2), wn=TAU*fn, z=0.34;
   const acc=wn*wn*(ua-A.y)-2*z*wn*A.dy;
   A.dy=clamp(A.dy+acc*dt,-9000,9000);
@@ -935,10 +1487,18 @@ function waveforms(dt){
     bufPleth[i]=0.06+0.05*Math.sin(S.t*1.7);
   }
   // 呼吸(阻抗法)
+  /* 相位保持匀速 —— 吸呼时间比直接由波形形状决定(吸气相位占 38%),
+     不要用变速推进去凑,否则相位与时间的对应关系会乱掉。*/
   S.inspPhase=(S.inspPhase+(S.rrInt/60)*dt)%1;
-  let resp=Math.sin(TAU*S.inspPhase)*0.5+Math.sin(TAU*S.inspPhase*2)*0.12;
+  let resp=respShape(S.inspPhase)*0.52;
+  if((S.gasp||0)>0.01) resp*=1+0.95*(S.gasp||0);   // 濒死喘息:幅度大得多
   if(S.apnea&&!S.mechVent) resp*=Math.exp(-dt*0.7);
-  if(S.mechVent) resp=Math.sin(S.t*TAU*Math.max(0.2,S.rrInt/60))*0.42+(S.cpr.active?Math.sin(S.t*TAU*1.6)*0.14:0);
+  if(S.mechVent){
+    /* 机械通气:吸气是恒压平台(方波),呼气快速回到基线 —— 也不是正弦 */
+    const f=Math.max(0.2,S.rrInt/60), ph=(S.t*f)%1, insp=0.50;
+    resp=(ph<insp)?(0.42+0.10*(ph/insp)):(-0.16*Math.sin(Math.PI*(ph-insp)/(1-insp)));
+    if(S.cpr.active) resp+=0.14*Math.sin(S.t*TAU*1.6);
+  }
   bufResp[i]=resp;
   // 呼末二氧化碳
   if(S.pulsePresent||S.mechVent){
@@ -956,9 +1516,24 @@ function gidx(){ return gmod(gIdx); }
 /* ============================================================
    6. NIBP 振荡法袖带
    ============================================================ */
+/* 启动一次无创血压测量(手动、自动、快捷键共用一条路径) */
+function startNibp(){
+  const N=S.nibp;
+  if(N.st!=='idle') return false;
+  N.st='inflate'; N.cuff=0; N.peak=0; N.peakCuff=0; N.sbpx=0; N.dbpx=0; N.hist=[]; S.cuff=0;
+  return true;
+}
 function nibpStep(dt){
   const N=S.nibp;
-  if(N.st==='idle') return;
+  if(N.st==='idle'){
+    /* 自动周期测量:真机按设定间隔自动测(1/2/3/5 分钟),
+       读数旁标「x 分钟前测得」。这里从上次测量完成时开始计时。*/
+    if(!N.last) N.last=S.t;
+    else if(N.auto>0 && (S.t-N.last)>N.auto){
+      if(startNibp()){ log('🩺 自动测量无创血压'); audioInit(); }
+    }
+    return;
+  }
   const rate=(N.st==='inflate')?N.inflate:N.deflate;
   N.cuff=clamp(N.cuff+(N.st==='inflate'?1:-1)*rate*dt,0,240);
   const target=clamp(S.sbp+70,160,220);
@@ -1004,6 +1579,7 @@ function finishNibp(){
   log('NIBP 完成:'+sbp+'/'+dbp+'  MAP '+map);
   beep(2000,.08,.06); setTimeout(()=>beep(2000,.08,.06),120);
   N.st='idle'; S.cuff=0; N.hist=[];
+  N.last=S.t;              // 自动测量的计时起点:本次测量完成的时刻
 }
 
 /* ============================================================
@@ -1027,6 +1603,8 @@ function defibShock(){
   stopTone(); playShock(D.e);
   D.st='fired';
   D.ch=0;
+  /* 放电伪差:无论转复与否都会出现在心电图上 */
+  S.shockArt={t0:S.t, amp:8.0, tau:0.30, dur:3.0};
   const shockable=shockableOK();
   // 成功率:能量↑ 持续时间↓ CPR↑
   const vfDur=S.arrestAt<0?0:(S.t-S.arrestAt);
@@ -1044,15 +1622,24 @@ function defibShock(){
     S.deathT=0; S.shockT=0;
     S.lactate=Math.min(S.lactate,5);   // 再灌注成功后代谢负担开始清除 S.cprPrev=undefined; S.cprPP=undefined;
     const r=Math.random();
-    const dest=r<0.60?'sinus':(r<0.78?'sinusB':(r<0.93?'pea':'vf'));
+    /* 转复目标是「有脉」的心律。室颤一旦发生就不再变成无脉性电活动 ——
+       除颤要么把心室激动恢复成窦性(有脉),要么没成功、仍然是室颤。*/
+    const dest=r<0.62?'sinus':(r<0.80?'sinusB':'vf');
+    /* 除颤后心脏不会立刻重新起搏:伪差落回基线之后,还要等几秒才出现心跳。
+       (post-shock pause —— 真实除颤后常见的短暂停顿) */
+    if(dest!=='vf') S.shockPauseUntil=S.t+3.5;
     setRhythm(dest);
-    S.pulsePresent=(dest==='sinus'||dest==='sinusB');
-    if(!S.pulsePresent){ S.arrestAt=S.t; }
+    /* 脉搏不直接置位:除颤之后先有 post-shock pause(心搏暂停),
+       窦性搏动重新出现、射血真正建立起来之后,由 ROSC 判定恢复自主循环 ——
+       血压才会像真机那样「爬」上去,而不是除颤一结束就啪一下跳到 90。
+       (顿抑 stun 25 秒也在这段时间里生效,收缩力是逐步恢复的。)*/
+    if(dest==='vf'){ S.pulsePresent=false; S.arrestAt=S.t; }
     S.stun=0.35; S.stunT=25;                       // 心肌顿抑
+    S.mapTau=9;                                    // 转复后血压是「爬」回正常的
     beep(1000,.15,.08);
   } else {
     S.vfEnergy=clamp(S.vfEnergy*0.82,0,1);
-    S.vfAmp=0.20+1.15*S.vfEnergy;
+    S.vfAmp=vfAmpNow();
     S.stun=0.7; S.stunT=6;
     if(S.cheat.forceShock&&!shockable){        // 娱乐模式:即使"失败"也换个心律玩
       setRhythm(['af','svt','pvc','vt','sinusT'][irnd(0,4)]);
@@ -1183,8 +1770,8 @@ function qrsBeep(){ if(!S.qrsSound)return; const f=clamp(1500-S.hr*4,600,1700); 
 
 /* ---------- 报警 ---------- */
 const ALARM_RULES=[
- {k:'brady', p:'--', t:'心动过缓', hp:1, test:()=>S.hr>0&&S.hr<S.alarm.hrLo},
- {k:'tachy', p:'--', t:'心动过速', hp:1, test:()=>S.hr>S.alarm.hrHi},
+ {k:'brady', p:'--', t:'心动过缓', hp:1, test:()=>S.hr>0&&hrDisplay()>0&&hrDisplay()<S.alarm.hrLo},
+ {k:'tachy', p:'--', t:'心动过速', hp:1, test:()=>hrDisplay()>S.alarm.hrHi},
  {k:'vf',    p:'--', t:'心室颤动', hp:2, test:()=>curRhythm().vf},
  {k:'ag',    p:'--', t:'心室停搏', hp:2, test:()=>curRhythm().asys&&!curRhythm().org},
  {k:'pea',   p:'--', t:'无脉电活动', hp:2, test:()=>curRhythm().org},
@@ -1199,40 +1786,147 @@ const ALARM_RULES=[
  {k:'loff',  p:'ECG', t:'导联脱落', hp:0, test:()=>Object.values(S.leadOff).some(Boolean)},
  {k:'perf',  p:'SpO₂',t:'低灌注指数', hp:1, test:()=>S.perfIdx<1},
 ];
-function checkAlarms(){
+/* 报警确认延迟(秒):真实监护仪对数值类报警要求条件「持续成立」若干秒
+   才点亮,用来滤掉体动、抽血、翻身、擦手引起的假阳性。
+   致命性心律(室颤 / 停搏 / 无脉电活动 / 循环停止)属于红旗报警,即时触发,
+   不能等 —— 这类报警延迟 10 秒在临床上是不可接受的。*/
+/* 屏幕上的心率读数(监护仪显示值) */
+function hrDisplay(){ return S.hr>0?(S.hrShow||Math.round(S.hr)):0; }
+const ALARM_DELAY={tachy:10,brady:10,spo2:10,perf:10,bradyp:10,tachyp:10};
+function checkAlarms(dt){
   S.activeAlarms=[];
-  for(const a of ALARM_RULES){ const on=a.test(); S.alarms[a.k]=on; if(on) S.activeAlarms.push(a); }
+  if(!S.alarmT) S.alarmT={};
+  for(const a of ALARM_RULES){
+    const on=a.test();
+    const d=ALARM_DELAY[a.k]||0;
+    /* 条件断开即刻清零 → 阈值附近抖动时永远攒不满延迟,不会误报 */
+    if(on) S.alarmT[a.k]=(S.alarmT[a.k]||0)+dt;
+    else S.alarmT[a.k]=0;
+    const armed=(d>0)?(S.alarmT[a.k]>=d):on;
+    S.alarms[a.k]=armed;
+    if(armed) S.activeAlarms.push(a);
+  }
   S.activeAlarms.sort((x,y)=>y.hp-x.hp);
 }
 
 /* ============================================================
    10. 主物理循环
    ============================================================ */
+/* 心律切换时该有多长的过渡段?
+   · 室颤/室扑/停搏这类函数式心律 → 短(0.45 s):它们本来就是连续波形
+   · 窄 QRS ↔ 宽 QRS → 中(1.6 s):QRS 形态从窦性「长」成室性
+   · 室性 ↔ 室性 → 长(1.8 s):去组织化本来就是渐进的
+   · 窦性家族内部 → 短(0.5 s) */
+function transitionInfo(a,b){
+  const A=a||{}, B=b||{};
+  const fn=(x)=>x.vf||x.flutterV||x.asys;
+  /* 函数式心律(室颤/室扑/停搏):它们本来就是连续波形,直接按时间混合 */
+  if(fn(A)||fn(B)) return {dur:0.45,k:2,fnMix:true};
+  /* 有搏动的心律:靠「过渡拍」的形态插值,α 按拍数推进 */
+  const wA=!!A.wide, wB=!!B.wide;
+  if(wA!==wB) return {dur:0,k:4,fnMix:false};   // 窄 ↔ 宽:QRS 从窦性长成室性
+  if(wA&&wB) return {dur:0,k:5,fnMix:false};   // 室性 ↔ 室性:去组织化本来就是渐进的
+  return {dur:0,k:3,fnMix:false};               // 窦性家族内部
+}
+/* 某个心律的目标 RR(秒) */
+function targetRR(rk){
+  const rh=RHY[rk]||RHY.sinus;
+  if(rh.setHz) return 60/Math.max(0.25,rh.setHz*60);
+  return 60/Math.max(20,(S.base.hrBase||70)*(rh.rate||1));
+}
 function setRhythm(r){
+  S.ventBeatIdx=0; S.capStreak=0;   // 新心律 → 拍号归零、连续夺获计数清零
+  S.vent.salt=(Math.random()*1e6)|0; // 抽签盐重新随机,打散固定模式
+  // smooth/chaos 是「室速去组织化」的进度,只应在室速心律之间交接,
+  // 若在转室扑时清零,就会出现「演到一半突然变回方正 QRS」的断裂
+  const R=RHY[r]||RHY.sinus;
+  // smooth/chaos 只在「离开室速族」时才清零。
+  // 室扑(vfl)是室速去组织化的终点,接手时必须继承 smooth,
+  // 否则会出现「演到一半突然变回方正 QRS」的断裂。
+  if(!(R.wide||R.flutterV)){ S.vent.smoothNow=0; S.vent.chaos=0; }
   if(!RHY[r])return;
   const rh=RHY[r];
   const wasPulse=S.pulsePresent;
-  const noPulse=!!(rh.vf||rh.asys);                 // 无有效灌注
-  S.rhythmForce=r; S.rhythm=r; S.nextBeat=S.t+0.05;
-  S.tmplEnd=undefined; S.actualRR=undefined; MOTION.length=0; BEATS.length=0;
-  if(rh.vf){ S.vfEnergy=1; S.vfAmp=1.30; }
+  const noPulse=!!(rh.vf||rh.asys||rh.flutterV);     // 无有效灌注(室扑同样是无脉的)
+  /* ── 心律切换:接着已画完的继续画,中间插一段过渡 ──
+     旧心律的最后一拍描述符必须留着(它是过渡的起点),
+     所以这里不能清空 BEATS;否则历史会被新心律重画,画面就像被整体替换。*/
+  const prevRK=S.rhythmForce||S.rhythm;
+  const prevRh=RHY[prevRK]||RHY.sinus;
+  const prevB=BEATS.length?BEATS[BEATS.length-1].B:null;
+  const ti=transitionInfo(prevRh,rh);
+  /* 有搏动的心律:新段的起点要等「第一拍」排出来才知道 ——
+     在那之前,画面上仍然是旧心律的延续(不能出现一段空基线)。
+     函数式心律没有拍,段起点就是切换时刻。*/
+  const seg={t:ti.fnMix?S.t:Infinity,rk:r,from:prevRK,dur:ti.dur};
+  S.rhyTL.push(seg);
+  if(S.rhyTL.length>80) S.rhyTL.shift();
+  S.trans=ti.k>0?{fromB:prevB,seg:seg,k:ti.k,n:0,alpha:0,first:false,
+                   fromRR:S.actualRR||(60/Math.max(30,S.hr||70)),
+                   toRR:targetRR(r),fromHR:S.hr||70}:null;
+  S.rhythmForce=r; S.rhythm=r;
+  /* 旧心律「还没发出」的那一拍保留在队列里:它的 P 波本来就该出现在
+     切换点之前的历史里(心电图机先收到 P 波,后收到 QRS)。
+     描述符带 rk 标记,切换后它自动归到旧心律那一段,不会被误画到新心律上。*/
+  S.pendingBeat=null;
+  S.tmplEnd=undefined; S.actualRR=undefined; MOTION.length=0;
+  if(rh.vf){ S.vfEnergy=1; S.vfAmp=vfAmpNow(); }
   // 残余血压期:由有脉转为无脉时,导管惯性仍能读到几秒微弱压力
   if(wasPulse&&noPulse&&S.pulseFade<=0) startArrestFade();
   if(noPulse){ if(S.pulsePresent){ S.arrestAt=S.t; } S.pulsePresent=false; log('⚠ '+rh.n+' — 无脉'); }
-  else{
+  else if(wasPulse){
     S.pulsePresent=true;
     if(S.arrestAt>0){ S.arrestAt=-1; log('✓ 恢复自主循环 (ROSC)'); }
+  } else{
+    /* 从无脉状态(室颤/停搏)复苏出来的有搏动心律,**不能凭空出现脉搏**。
+       刚从室颤/停搏回来的室速、逸搏,心肌最初几乎没有有效射血 ——
+       如果这里直接置 pulsePresent=true,病人会被当成「有脉室速」,
+       于是走「室性心律自行终止回窦性」那条路:
+       按压 → 室颤 → 室速 → 自己转成窦性,全程不用除颤。临床上不可能。
+       脉搏要等射血能力真正建立起来,由 ROSC 判定(见 hemodynamics)。*/
+    S.pulsePresent=false;
+    log('⚠ '+rh.n+' — 电活动恢复,但尚无有效射血(等待自主循环恢复)');
   }
+  /* 脉搏状态突变 → 血压必须渐变,不能瞬跳。
+     目标血压仍由新心律的实际射血能力算出(不是硬编码),
+     只是通过一阶滞后慢慢走过去。*/
+  if(wasPulse!==S.pulsePresent) S.mapTau=6;
   // 自然病程时间表:持续性室性心律会在若干分钟后自行恶化
   let nx,term=0;
-  if(rh.wide&&rh.pulse){
-    nx = (r==='vt')?rnd(160,420):(r==='vtn'?rnd(18,60):rnd(22,70));
+  if(rh.wide&&S.pulsePresent){
+    /* 有脉的室性心律:可以自然转归(自行终止回窦性),也可以继续恶化。 */
+    nx = (r==='vt')?rnd(240,540):(r==='vtn'?rnd(150,300):rnd(45,120));
     term = (r==='vt')?0.06:0;
+    /* 被偶发 RVOT 早搏诱发的 TdP 是「自限性」的:
+       触发源(那记提前搏)过去后,没有新的提前激动去维持折返,TdP 常自行终止回窦性。
+       病程链上的 TdP(由 VT 恶化而来)则不然 —— 组织化激动已在恶化,必然继续退化。
+       自限链的终止时间表也要更短:偶发早搏诱发的尖端扭转属于「非持续性」,
+       通常在数十秒内自行终止;拖成几分钟就变成持续性室速了,临床上不对。*/
+    if(r==='tdp'&&S.vent.rvotTriggered){ term=0.25; nx=rnd(10,30); }
+    if(r!=='tdp') S.vent.rvotTriggered=false;
+  } else if(rh.wide){
+    /* 无脉的室性心律:只能继续恶化,绝不安排「自行终止」——
+       无脉状态下不存在「自己转成有脉窦性」这回事,那只能靠除颤或药物。
+       同时也要给它恶化的时间表,否则 prog.next = Infinity,
+       心律会永远卡在这一档(按压复苏出的室速就曾卡住不动)。*/
+    nx = (r==='vt')?rnd(70,130):(r==='vtn'?rnd(45,90):rnd(20,45));
+    term = 0;
   } else if(r==='svt'){ nx=rnd(60,420); term=0.75; }
   else if(rh.flutter){ nx=rnd(40,150); }
+  else if(r==='vfl'){ nx=rnd(20,50); }    // 室扑:20–50 秒后转为室颤
   else nx=Infinity;
+  /* 标记「非持续性」心律:偶发早搏诱发的尖端扭转不等到病程到期才考虑终止。
+     早搏诱发的尖端扭转多半是无脉的,所以终止判定必须放在所有心律分支之前,
+     不能只挂在「有脉室性心律」那一支上。*/
+  S.vent.selfLimitFast=(r==='tdp'&&!!S.vent.rvotTriggered);
+  S.vent.selfLimitT=0;
   resetProg(nx,term);
-  markDirty(); renderBuf(BSEC); renderDrawerSoon();
+  /* 不再 renderBuf(BSEC):已画完的那段保持原样。
+     (旧描述符还在队列里,即使之后因参数变化触发重算,也能算回原来的样子) */
+  markDirty(); renderDrawerSoon();
+  /* 现在就排新心律的第一拍 —— 让它带着过渡插值进入队列。
+     (若等 beatFire 再排,这一拍会绕过插值,形态就「啪」地跳过去) */
+  scheduleNext();
 }
 function setRhythmFree(){ S.rhythmForce=null; }
 // 复苏:清除死亡/停搏计时器与所有残余状态
@@ -1242,6 +1936,9 @@ function revive(){
   S.stun=1; S.stunT=0; S.vfEnergy=1; S.vfAmp=1.35;
   S.pulsePresent=true; S.arrestAt=-1;
   setRhythm('sinus');
+  /* ROSC 之后血压不是瞬间正常:心肌顿抑 + 循环重新充盈需要时间,
+     血压在十几秒里逐步爬升。*/
+  S.mapTau=9;
 }
 
 /* 恶性室性心律失常的实际发生率:QTc 越长越高(低钾/低镁/胺碘酮/低温) */
@@ -1249,29 +1946,124 @@ function ventRisk(){
   const rh=curRhythm();
   // 已经处于室性心律时不再掷骰子换心律 —— 只有非室性心律才计算「新发作」的风险
   if(rh.wide||rh.vf||rh.asys) return 0;
-  let r=clamp(S.tdpRisk||0,0,1)*0.010;                       // 窦性心律下的室速发作率(QTc 驱动)
+  /* QTc 驱动的恶性心律失常属于「自然病程」——
+     关掉了自然病程的患者,不应该自己发作室速。
+     (低钾/高钾直接诱发的尖端扭转与室颤不在此列:
+      那是把电解质调成那样之后的必然结果,属于药理/化验的教学效果。) */
+  let r=S.prog.on?clamp(S.tdpRisk||0,0,1)*0.010:0;            // 窦性心律下的室速发作率(QTc 驱动)
   if(S.elec.K<3.3) r+= (3.3-S.elec.K)*0.004;                  // 低钾 → 尖端扭转
   if(S.elec.K>6.0) r+=(S.elec.K-6.0)*0.055;                   // 高钾 → 室颤 / 停搏
   return clamp(r,0,0.5);
+}
+/* 早搏易感性受哪些生理因素影响:
+   心率快(交感张力高)、低钾、低镁、心肌缺血、胺碘酮 —— 都会让早搏变多。
+   再叠一个缓慢变化的随机权重,早搏就会时而成串、时而稀疏,而不是机械匀速。*/
+function pvcFactor(){
+  let f=1;
+  f*=(0.65+0.70*clamp(((S.hr||70)-55)/55,0,1));      // 心率快 → 交感张力高
+  if(S.elec.K<3.6) f*=1+(3.6-S.elec.K)*0.90;            // 低钾
+  if(S.elec.Mg<1.8) f*=1+(1.8-S.elec.Mg)*0.80;          // 低镁
+  f*=1+((S.isch.on||0)+(S.isch.sev||0))*0.70;          // 心肌缺血
+  f*=1+fxVal('amio')*0.25;                             // 胺碘酮
+  return clamp(f,0.20,4);
+}
+/* 缓慢变化的随机权重(每 ~9 秒换一个值,平滑过渡) */
+function pvcWob(){
+  const t=S.t||0, step=9, u=t/step, i=Math.floor(u), fr=u-i;
+  const a=hashNoise(i,4477), b=hashNoise(i+1,4477);
+  const s=fr*fr*(3-2*fr);
+  return 1.00+0.55*(a+(b-a)*s);                         // 0.45 ~ 1.55(hashNoise 在 ±1 之间)
+}
+/* 这一拍要不要来一个偶发室早?
+   概率 = 基础频率 × 生理易感因素(心率/低钾/低镁/缺血/胺碘酮) × 缓慢随机权重。
+   偶发室早必须是「提前」的(耦合间期短),才能落在前一搏的 T 波上,
+   所以必须先决定它、再定 RR —— 顺序反了就做不出长短周期。*/
+function decidePvc(rh){
+  const rate=(S.vent.pvcRate||0);
+  if(rate<=0) return false;
+  /* 已经是室性/无搏动的心律就不再插入早搏 —— 室扑、室颤、停搏、PEA 里
+     插早搏既不真实,又会把这些心律的波形搞乱。*/
+  if(rh.wide||rh.vf||rh.asys||rh.pvc||rh.org||rh.flutterV) return false;
+  const eff=rate*pvcFactor()*pvcWob();
+  /* 次/分 → 每拍概率:每分钟约 60/HR 拍 */
+  return Math.random() < eff*Math.max(30,S.hr||70)/3600;
 }
 function scheduleNext(){
   const rh=curRhythm();
   if(rh.vf) return;
   if(rh.asys&&!rh.org){ S.nextBeat=Infinity; return; }
+  /* 除颤后停搏窗:这段时间不产生任何心搏(伪差落回基线 → 停顿 → 心跳恢复) */
+  if(S.shockPauseUntil&&S.t<S.shockPauseUntil){
+    S.nextBeat=S.shockPauseUntil;
+    S.pendingBeat=null;
+    return;
+  }
   let rr=60/Math.max(20,S.hr);
   if(rh.complete) rr=60/Math.max(28,S.hr>0?42:34);
-  rr*=(1+N()*(rh.arr||0.02)*0.5);
+  rr*=(1+N()*(rh.arr===undefined?0.02:rh.arr)*0.5);
+  /* 呼吸性窦性心律不齐(RSA):有窦性 P 波的心律,RR 与呼吸相位锁定 ——
+     吸气期迷走张力下降 → RR 缩短(心率快),呼气期 RR 延长。
+     幅度只有 ±4%,单看几乎看不出,但把呼吸波形和心电波形叠在一起时,
+     心搏会「跟着呼吸微微起伏」—— 这正是真实窦性心律的招牌特征,
+     也是屏幕上的心律看起来「活」与「死」的分界线。*/
+  if(rh.p&&!rh.complete&&!rh.drop&&S.rhythm!=='rsa'&&!S.mechVent&&S.rrInt>0){
+    rr*=(1-(S.rsaAmp===undefined?0.042:S.rsaAmp)*Math.sin(TAU*(S.inspPhase||0)));
+  }
   if(rh.fibA) rr*=rnd(.55,1.55);
   if(S.pvcPause>0){ rr*=1.8; S.pvcPause=0; }
+  const baseRR=rr;
+  if(S.pvcPause){
+    /* 室早之后的代偿间歇:早搏 + 窦性拍正好补回两个周期,
+       所以间歇比正常 RR 长 —— 这一长一短就是「长短周期」的来源。*/
+    rr=Math.max(baseRR*0.9, 2*baseRR-(S.vent.pvcCoupling||0.45));
+    S.pvcPause=0;
+  }
+  const pvcFlag=decidePvc(rh);
+  if(pvcFlag){
+    /* 联律间期 = 早搏与前一搏的间距。
+       落在前一搏 T 波的不同位置,危险程度完全不同(见 vulnFactor):
+       普通联律 360–520 ms 大多落在 QT 之后,危险小;
+       而「短-长-短」序列里第二个早搏更短(240–340 ms),
+       正好落进延长的 T 波峰顶 —— 那里才是尖端扭转真正发生的地方。*/
+    const inSeq=(S.vent.pvcLastT>=0)&&((S.t-S.vent.pvcLastT)<2.0);
+    rr=clamp(inSeq?rnd(0.24,0.34):rnd(0.36,0.52),0.18,4.5);
+    S.vent.pvcCoupling=rr;
+  }
+  /* ── 过渡段:形态与频率一起从旧心律连续走到新心律 ──
+     α 按「拍数」推进(按时间推进会因为第一拍前那段空档而跳过头)。*/
+  let morph=null, TR=null;
+  if(S.trans){
+    TR=S.trans;
+    TR.n++;
+    const a=clamp(TR.n/(TR.k+1),0,1);
+    TR.alpha=a;
+    rr=lerp(TR.fromRR,TR.toRR,a);        // 频率也跟着一起走过去
+    if(TR.fromB) morph={fromB:TR.fromB,alpha:a};
+  }
+  /* 房扑:心室按固定比例(2:1)跟随心房扑动 → RR 必须是 F 波周期的整数倍。
+     否则 F 波与 QRS 会相对漂移;更隐蔽的是 60/HR 算出的 0.4005 s
+     落在帧边界之外,帧量化后实际拍间隔变成 0.4167 s,
+     2:1 锁相直接失效。这里把 RR 钉到精确值。*/
+  if(rh.flutter&&!S.trans){
+    const fper=0.2;                                  // 300/min
+    rr=Math.max(1,Math.round(rr/fper))*fper;
+  }
   rr=clamp(rr,0.18,4.5);
   S.actualRR=rr;
   S.nextRR=rr;
   S.nextBeat=S.t+rr;
+  /* 新心律段的起点 = 它的第一拍 —— 在那之前画面上仍是旧心律的延续,
+     不能出现一段空基线。函数式心律(室颤/室扑)没有拍,段起点就是切换时刻。*/
+  if(TR&&TR.seg.t===Infinity) TR.seg.t=S.nextBeat;
+  if(TR&&TR.n>=TR.k) S.trans=null;       // 过渡走完
   // 提前建立这一拍的心搏描述符:心电图机必须收满 0.34 s 才能显示该拍,
   // 所以描述符要在 P 波出现之前就存在,否则 P 波会在画面上"迟到"冒出来
-  S.pendingBeat=makeBeatDesc(S.nextBeat);
+  S.pendingBeat=makeBeatDesc(S.nextBeat,pvcFlag,morph);
+  // 过渡走完就不再插值
+  if(S.trans&&S.nextBeat>=S.trans.t1) S.trans=null;
   BEATS.push({t:S.nextBeat,B:S.pendingBeat}); pruneBeats();
   if(rh.pvc&&Math.random()<rh.pvc) S.pvcPause=1;
+  if(pvcFlag) S.pvcPause=1;       // 下一拍走代偿间歇 → 构成「短-长-短」
   if(Math.random()<ventRisk()){          // QTc 驱动的恶性心律失常
     const pick=Math.random();
     if(S.elec.K>6.0&&pick<0.55){                    // 高钾:多发展为室颤/停搏
@@ -1285,12 +2077,72 @@ function scheduleNext(){
   if(rh.drop&&Math.random()>rh.conduct) S.blocked=1;
 }
 
+/* 早搏落在前一搏 T 波上的哪个位置,决定它有多「易损」:
+     还在 ST 段         → 危险小
+     T 波上升支        → 中等
+     T 波峰顶(易损期) → 最危险 —— 尖端扭转恰恰发生在这里
+     T 波下降支        → 中等偏低
+     QT 之后           → 危险小
+   phase = 联律间期 / 有效 QT(已含早搏造成的 QT 延长) */
+function vulnFactor(coupling,qtEff){
+  const ph=coupling/Math.max(0.20,qtEff);
+  if(ph<0.30) return 0.20;
+  if(ph<0.55) return 0.70;
+  if(ph<0.80) return 1.00;
+  if(ph<=1.00) return 0.50;
+  return 0.25;
+}
+/* 室早诱发尖端扭转(长短周期现象):
+   · 早搏提前落在前一搏的 T 波上 → 该处心肌复极尚未完成 → 留下复极阻滞
+   · 随后的代偿间歇让 QT 延长、复极离散度增加
+   · 紧接着的另一个早搏落进「延长后的 T 波峰顶」→ 早期后除极 → 尖端扭转
+   所以最终概率 = 基础概率 × 落点易损度 × (短-长-短加成)。*/
+function pvcCheckTdP(coupling,prevB){
+  const V=S.vent;
+  const P=(V.rvotTdpP===undefined?0.15:V.rvotTdpP);
+  const qt0=prevB?(prevB.qt||0.37):0.37;
+  const inSeq=(V.pvcLastT>=0)&&((S.t-V.pvcLastT)<2.6);   // 上一次早搏后的代偿间歇内
+  V.pvcLastT=S.t;
+  /* 第一次早搏落在 T 波上的深浅,决定留下多少复极阻滞(QT 延长多少):
+     落在 T 波上越多,留下的阻滞越重,后面那个早搏就越容易落在易损期。*/
+  if(!inSeq){
+    const ph0=coupling/qt0;
+    V.pvcQTExt=(ph0>0.25&&ph0<0.95)?(0.06+0.05*Math.random()):0.02;
+  }
+  if(P<=0) return;
+  /* 一屏只有 1.76 s,偶发早搏常常在眼前一晃就过去了 ——
+     所以在事件日志里留一条痕(限频),否则用户会觉得「没生效」。*/
+  if(!V.pvcLogT||(S.t-V.pvcLogT)>10){
+    V.pvcLogT=S.t;
+    log('⚡ 室性早搏(联律间期 '+(coupling*1000).toFixed(0)+' ms)');
+  }
+  const qtEff=qt0+(V.pvcQTExt||0);
+  const vul=vulnFactor(coupling,qtEff);
+  const p=P*vul*(inSeq?1.30:1.0);
+  if(Math.random()<p){
+    V.rvotTriggered=true;
+    setRhythm('tdp');
+    const where=(coupling/qtEff<0.30)?'落在 ST 段':(coupling/qtEff<0.55)?'落在 T 波上升支'
+      :(coupling/qtEff<0.80)?'落在 T 波峰顶(易损期)':(coupling/qtEff<=1.0)?'落在 T 波下降支':'落在 QT 之后';
+    log('⚠ 室性早搏('+(inSeq?'短-长-短 · ':'')+where+')诱发尖端扭转型室速');
+  }
+}
 function beatFire(){
   const rh=curRhythm();
   if(rh.vf) return;
   const B=S.pendingBeat||makeBeatDesc();
   S.pendingBeat=null;
+  /* 室早 → 可能诱发尖端扭转(必须在更新 lastBeatT 之前算耦合间期) */
+  if(B.pvcBeat){
+    let prevB=null;
+    for(let i=BEATS.length-1;i>=0;i--){ if(BEATS[i].t<B.t-0.01){ prevB=BEATS[i].B; break; } }
+    pvcCheckTdP(B.t-(S.art.lastBeatT||B.t), prevB);
+  }
   if(rh.complete){ B.pAmp=0; B.pr=0; B.qrsWidth=(S.land.rbbb>0.5?1.78:1.44); }
+  /* 心搏序号必须在这里递增:scheduleNext() 会立刻为「下一拍」建描述符,
+     而描述符里的抽签种子要用这一拍自己的序号。
+     放在后面递增的话,所有描述符拿到的都是同一个旧值 → 抽签结果重复。*/
+  S.ventBeatIdx=(S.ventBeatIdx===undefined)?0:S.ventBeatIdx+1;
   scheduleNext();                                     // 排下一拍并提前建好它的描述符
   if(B.pOnly){ S.blocked=1; return; }
   S.art.lastBeatT=B.t; S.rPeak=B.t;
@@ -1299,8 +2151,39 @@ function beatFire(){
     if(S.qrsHist.length>40) S.qrsHist.shift();
     S.qrsHist.push(S.t);
   }
-  if(S.prevBeatT>0&&B.t>S.prevBeatT){ S.lastRR=B.t-S.prevBeatT; if(S.lastRR<3) S.rrHist.push(S.lastRR); }
+  if(S.prevBeatT>0&&B.t>S.prevBeatT){
+    S.lastRR=B.t-S.prevBeatT;
+    /* rrHist 只收非室早的 RR —— HRV 统计按惯例要排除异位搏动;
+       rrAll 收全部 RR(含室早),用来算监护仪显示的心率。*/
+    if(S.lastRR<3){ if(!B.pvcBeat) S.rrHist.push(S.lastRR); S.rrAll.push(S.lastRR); }
+  }
   S.prevBeatT=B.t; S.beatCount++;
+  /* ── 夺获波 → 转复窦性 ──
+     夺获搏动意味着窦房结的激动夺回了心室,但单拍夺获只是「偶发夺获」,
+     室性心律通常还在主导 —— 所以不能一见夺获就转复。
+     临床上真正提示转复的是「连续夺获」:窦性激动连着 2 拍以上夺回心室,
+     说明窦性节律重新占了上风,此时才有一定概率真正终止室性心律。 */
+  if(B.isCapture){
+    S.capStreak=(S.capStreak||0)+1;
+    /* 转复概率:单拍夺获时按基础概率的 1/6(偶发夺获多数不会转复),
+       连续 2 拍以上夺获时按完整基础概率 —— 窦性节律真正夺回主导权。
+       ★ 前提:必须「有脉且灌注尚可」。一旦室速恶化到无脉(休克),
+         夺获就没有意义了 —— 无脉的室性心律不可能自行转复成窦性,
+         只能靠除颤。所以无脉后不再走转复这条路,让病程继续
+         沿 VT → 多形 → 尖端扭转 → 室扑 → 室颤 演进。*/
+    /* 转复只在「连续 2 拍夺获」时判定 —— 单拍夺获是偶发夺获,不代表窦性节律
+       重新占主导。滑条上的百分比就是「连续夺获后转复」的概率。*/
+    const base=(S.vent.roscAfter||0);
+    const p=(S.capStreak>=2)?base:0;
+    /* 「持续性室速自发夺获并转复」属于自然病程的一部分 ——
+       关掉了自然病程的患者,手动设定的室性心律不该自己变回窦性。
+       除颤、药物等治疗性转复不受这条限制(它们走各自的通道)。*/
+    if(S.prog.on&&S.pulsePresent&&S.map>25&&p>0&&Math.random()<p){
+      setRhythm('sinus');
+      log('✓ 夺获搏动 —— 窦性激动夺回心室,室性心律终止 · 恢复窦性心律');
+      return;
+    }
+  }else S.capStreak=0;
   if(S.pulsePresent&&S.lastRR>0.25) S.vrate=S.vrate?lerp(S.vrate,60/S.lastRR,0.25):60/S.lastRR;
 }
 // 心搏触发时 R 峰可能比当前时刻早不到一个采样,把已写过的过去样本按新心搏补算
@@ -1315,24 +2198,441 @@ function pruneBeats(){ while(MOTION.length&&MOTION[0].t<S.t-BSEC-1) MOTION.shift
 
 // 室颤幅度随心肌能量耗竭:粗颤 → 细颤 → 趋于停搏
 /* 室扑:约 4~5 Hz 的连续正弦(300 bpm),振幅沿基线轻微摆动,轴随极缓慢旋转 */
-function vflSample(t,L2){
-  const f=4.6+0.35*Math.sin(t*1.7);
-  const ph=TAU*f*t;
-  const axis=Math.sin(t*0.42)*42;                 // 轴缓慢摆动 ±42°
-  const ld=LEADS[L2];
-  let v=Math.sin(ph)*0.92+Math.sin(ph*2+1.1)*0.16;
-  v+=hashNoise(Math.floor(t*FS),L2+31)*0.09;        // 细碎噪声
-  v*=0.86+0.14*Math.sin(t*0.9);                    // 振幅包络
-  return v*3.4*S.vfAmp*projLead(ventComp(1, 128+axis*0.4, 62+axis),ld);
+/* ── 心室扑动采样器 ──
+   要点:频率必须靠「相位积分」实现,不能写成 sin(TAU*f(t)*t)。
+   后者 f 一变整个波形就失真(这是「一下快一下慢」的根因)。
+   正确做法:对频率做数值积分,得到连续相位,再取 sin(相位)。
+   基础频率 3.0 Hz(≈180 bpm),叠加 ±0.22 Hz 的缓慢呼吸性漂移(±13 bpm),
+   叠加 ±0.06 Hz 的更细抖动(±3.6 bpm)—— 细微的频率差别,不是大起大落。
+   波形本身是单一正弦(室扑的经典「正弦样」),不叠二次谐波,
+   否则看起来会像两套节律打架。 */
+/* 相位必须是 t 的纯函数 —— evalLead 会被随机时间点反复调用(历史重算),
+   用累加变量会因调用顺序不同而给出不同结果,导致缓冲与实时重算不一致。
+   这里对频率调制做解析积分:
+     f(t) = f0 + A1·sin(ω1·t) + A2·sin(ω2·t+φ)
+     ∫f dt = f0·t − A1/ω1·cos(ω1·t) − A2/ω2·cos(ω2·t+φ) */
+/* 频率调制做解析积分,保证相位是 t 的纯函数:
+     f(t) = f0 + A1·sin(ω1·t+φ1) + A2·sin(ω2·t+φ2) + A3·sin(ω3·t+φ3)
+     ∫f dt = f0·t − Σ(Ai/ωi)·cos(ωi·t+φi)
+   三个不同周期的调制叠加,频率就呈「细微的持续漂移」而非大起大落:
+   慢呼吸性 ±0.16 Hz(±9.6 bpm)、中频 ±0.075 Hz(±4.5 bpm)、细抖 ±0.035 Hz(±2 bpm)
+   合成后瞬时心率约 140–205 bpm,始终围绕 2.6 Hz(156 bpm)小幅游走。 */
+/* 频率调制:三个不同周期的分量叠加,频率呈「细微的持续漂移」。
+   幅度很克制(总波动约 ±16%),不会出现一下快一下慢。 */
+/* 调制幅度刻意压得很小:A/ω 最大只有 0.012 Hz(≈0.25%),峰距 200 ms ± 0.5 ms。
+   室扑读图就是「数格子」—— 相邻两个正弦峰之间必须正好隔一个大格(0.2 s),
+   频率漂移一大就会数不准,所以这里只留一点点呼吸性摆动做真实感。 */
+const VFL_MOD=[
+  {A:0.0100, w:TAU*0.13,  ph:0.0},
+  {A:0.0040, w:TAU*0.47,  ph:2.1},
+  {A:0.0020, w:TAU*1.05,  ph:4.4},
+];
+function vflPhase(t){
+  const f0=5.00; let ph=f0*t;      // 5 Hz = 300 bpm,周期 0.2 s = 一大格
+  for(let i=0;i<VFL_MOD.length;i++){ const m=VFL_MOD[i]; ph-=m.A/m.w*Math.cos(m.w*t+m.ph); }
+  return TAU*ph;
 }
+/* 室扑的单波形态:不是纯正弦。
+   要求:①上升/下降比较陡  ②接近波峰时变圆滑(真实室扑的「钝圆顶 + 陡边」）
+        ③峰谷差可调
+   做法:不用 tanh(它会把整个波形压扁、棱角反而更明显),
+   而是把正弦的「峰区」用一段圆弧替换掉:
+     取 r = 峰区半宽(由 sharp 控制),峰顶附近用 cos 型圆弧过渡,
+     两侧保留正弦的陡边。连续可导,没有折角,视觉上就是「圆肩 + 陡边」。 */
+/* 室扑的波形:纯正弦。
+   频率 5 Hz = 300 bpm,周期 0.2 s —— 正好等于心电图的一「大格」(0.2 s),
+   所以相邻两个正弦峰之间相距一大格,读图时可以直接数格子。 */
+function vflWave(p){ return Math.sin(p); }
+/* 室扑高度的两条调制:
+   ① 随机起伏:目标值每 ~0.8 s 重抽一次,取值 ±0.3 mV,再平滑过渡 ——
+      看起来是「波形幅度在慢慢呼吸」,而不是逐拍乱跳。
+   ② 血压反馈:灌注越好,组织化激动越强 → 振幅越大;
+      血压崩塌时振幅掉下来,视觉上就「失去组织化」,为随后转室颤做铺垫。
+      (室扑通常已无脉,MAP 低 → 系数自动落在 0.55~0.8,与室颤、停搏的衰减连成一条线) */
+/* ±0.3 mV 的随机起伏 —— 必须是「时间的纯函数」,不能是状态量:
+   波形会因参数变化被重算历史,若抖动存在状态里,重算时用的就是当前抖动值,
+   历史的起伏会被抹平成一条直线,屏幕上就看不到「高度在变」了。
+   纯函数保证任何时刻重算都得到同一个值,历史与实时完全一致。*/
+function ventJitAt(t){
+  const step=0.8, u=t/step, i=Math.floor(u), f=u-i;
+  const a=hashNoise(i,1777), b=hashNoise(i+1,1777);
+  const s=f*f*(3-2*f);                            // smoothstep:两段随机值之间平滑过渡
+  return 0.3*(a+(b-a)*s);
+}
+function ventHeightStep(dt){
+  const V=S.vent;
+  V.pvcQTExt=(V.pvcQTExt||0)*Math.exp(-dt/2.5);   // 复极阻滞慢慢恢复
+  /* 循环状态的基准:无脉时用「最后一次有脉时的 MAP」——
+     室扑/室颤里循环已经崩溃,若拿当前的无脉血压衡量,会把振幅一路压到最小,
+     既不真实,也会让「高度两个大格」的标称失效。*/
+  const ref=(!S.pulsePresent&&S.lastPerfMAP!==undefined)?S.lastPerfMAP:(S.map||0);
+  const perf=clamp((ref-20)/55,0,1);                 // MAP 20 → 0 ; 75+ → 1
+  V.vpPerf=lerp(V.vpPerf===undefined?perf:V.vpPerf,perf,Math.min(1,dt*1.5));
+}
+/* 室扑的峰谷差(mV)。
+   高度用「像素」定义 —— 正好两个大格 —— 再换算回 mV,
+   这样不论屏幕多宽、增益多少、扫描几倍速,室扑在屏上永远是两格高。
+   再叠加:① ±0.3 mV 的随机起伏 ② 血压反馈(灌注越好,组织化越强,振幅越大)。*/
+function ventVpSpan(t){
+  /* 纵向一小格 = 1 mV,所以「两个大格」= 峰谷差 2 mV。
+     基准取 2 而不是按像素算:增益、扫描倍速、行高怎么变,都是两格。*/
+  const mult=(S.vent.vpAmp===undefined?1:S.vent.vpAmp); // 用户倍率,1 = 正好两格
+  const bpF=0.55+0.45*(S.vent.vpPerf===undefined?1:S.vent.vpPerf);
+  return Math.max(0.25, 2*mult*bpF + ventJitAt(t===undefined?S.t:t));
+}
+function vflSample(t,L2){
+  const ld=LEADS[L2];
+  const axis=Math.sin(t*0.31)*26*DEG;              // 心电轴缓慢摆动 ±26°
+  const env=0.96+0.04*Math.sin(TAU*0.19*t);        // 振幅包络(慢,贴近标称高度)
+  const p=vflPhase(t);
+  /* 投影的正确建模:室扑时心电矢量以 5 Hz 旋转,导联 L 看到的是它在
+     「自己那个方向」上的投影 = A·cos(θ − L角)。
+     于是每个导联都是一个「幅度恒定、相位错开」的正弦 ——
+     三个肢体导联之间正好差 60°,高度也一样,不会出现
+     II 忽大忽小、III 削顶成平顶的问题。
+     (之前的写法把「空间轴」和「时间变化」混在一起,导致各导联幅度忽大忽小) */
+  const leadAng=((ld.f!==undefined)?ld.f:ld.v)*DEG;
+  let v=vflWave(p+axis+Math.PI/2-leadAng);
+  v*=env;
+  v+=hashNoise(Math.floor(t*FS),L2+31)*0.022;       // 细碎噪声(只在基线,不改变节律)
+  return v*(ventVpSpan(t)*0.5);
+}
+/* 室颤:多组正弦叠加形成的、不规则的组织化颤动。
+   ★ 真实室颤的基频只有约 4–8 Hz(相当于 240–480 次/分的杂乱激动),
+     高频成分远比想象少 —— 屏幕上应该是「粗颤」,不是一片毛刺。
+     之前用的是 46/29/72/14 Hz 的高频叠加 + 0.62 的白噪声,
+     画出来像心电干扰而不是心电图,振幅还额外放大 25%(前三个导联),
+     粗颤能到 3 mV 以上,完全不像心电图上的室颤。
+     现在改成:低频为主的多正弦叠加 + 缓慢游走的相位 + 一点点噪声,
+     整体幅度也收小到约原来的一半。*/
 function vfSample(t,L2){
-  const ph=L2*0.83;
-  let v=(Math.sin(t*46.3+ph)*.48+Math.sin(t*29.1+ph*1.7)*.34+Math.sin(t*71.7+ph*.3)*.2+Math.sin(t*13.9+ph)*.3);
-  v+=Math.sin(t*3.1+L2)*0.10;
-  return (v+hashNoise(Math.floor(t*FS),L2+7)*0.62)*S.vfAmp*(L2<3?1.25:1);
+  const TAU=Math.PI*2;
+  /* 室颤:一串不规则的心室激动。
+     ══════════════════════════════════════════════════════════
+     ① 多个导联必须「对应」
+     ───────────────────────────────────────────────────────────
+     同一时刻的三个导联,看到的是**同一次心室激动**在不同方向上的
+     投影 —— 波形应当高度相关,只是大小、极性、细节不同。
+     用一份**公共的「心室激动」信号** + 各导联的投影系数
+     + 一点导联自有成分(让形态不完全相同,但主体仍对应)。
+
+     ② 颤动波 = 多个「参数带随机值」的正弦相加
+     ───────────────────────────────────────────────────────────
+     4 个正弦分量,每个分量的
+       · 基准频率 F_i  随机(彼此略有差异 ⇒ 合成波不是任何单根正弦)
+       · 相位偏移      随机(集中在基准附近 ⇒ 相**加**而不是互相抵消,
+         否则合成波会到处抵消,变成碎屑状的小尖峰)
+       · 漂移频率/幅度 随机(波形不停变化、不会固定重复)
+       · 权重          随短段随机变化(段内平滑 ⇒ 组合不断更替)
+     再叠一层「驼峰骨架」—— 宽而圆的一拍,保证形态是粗波,
+     整体是「宽圆主波 + 参差不齐的复合细节」,一眼不是一串正弦。
+
+     ③ 振幅:用**幅度调制**,绝不削顶
+     ───────────────────────────────────────────────────────────
+     早先的做法是把固定形状的波送进 tanh 软限幅,靠「带」来限制振幅。
+     但多正弦复合波是对称的(±),带一窄就会被 tanh 压成**方波** ——
+     形状全毁,窄尖峰 36%、导联相关性掉到 0.72。
+     现在改成:带(包络)只决定**振幅**,形状永远保留:
+       v = 基线 + 带半宽 × 细波动 × 复合波
+     「个别波超出常规范围」由**快速细波动**实现(每个波高矮不一)。
+
+     ④ 噪声要「粗而快」,不要细碎的毛刺,也不要方波
+     ───────────────────────────────────────────────────────────
+     噪声以 40 Hz 更新(每 25 ms 换一个新值),但相邻两段之间
+     **smoothstep 平滑过渡** —— 直接取阶梯值(0 阶保持)会留下
+     「水平平台 + 垂直边沿」,画出来就是满屏方波。
+     基线中心也用随段平滑游走,彻底去掉所有 250 Hz 的细粒成分。*/
+  const sstep=(x)=>{ const c=Math.max(0,Math.min(1,x)); return c*c*(3-2*c); };
+  /* 宽 QRS 样驼峰:快速圆滑上升 → 圆顶 → 缓慢圆滑下降(峰顶无平台) */
+  const hump=(p,up,dn)=>{
+    if(p<up) return sstep(p/up);
+    return Math.cos(((p-up)/dn)*Math.PI*0.5);
+  };
+  /* 粗噪声:40 Hz 更新、段内平滑(颗粒粗、跳动快,无平台无竖边) */
+  const nzS=(sd)=>{
+    const x=t*40, i=Math.floor(x), f=x-i;
+    const a=hashNoise(i,sd), b=hashNoise(i+1,sd);
+    const q=f*f*(3-2*f);
+    return a+(b-a)*q;
+  };
+  /* ── 公共「心室激动」:所有导联共用同一份 ── */
+  const comps=vfComps();
+  const SEG=0.30, EDGE=0.30;
+  const segF=t/SEG, seg=Math.floor(segF), su=segF-seg;
+  /* 分段随机量的**连续**插值:
+     段首 smoothstep 从 V(i) 升到 V(i+1),之后一直保持 V(i+1);
+     下一段的 V(i+1) 正好等于本段末值 ⇒ 段与段之间也连续。
+     (早先「中段返回 V(i)、尾段再倒回 V(i)」,等于每 0.9 s 跳一次,
+      屏幕上就是一级一级的方块。) */
+  const segVal=(seed)=>{
+    const a=hashNoise(seg,700+seed), b=hashNoise(seg+1,700+seed);
+    if(su<EDGE){ const q=su/EDGE, e=q*q*(3-2*q); return a+(b-a)*e; }
+    return b;
+  };
+  /* ── 复合波:多正弦相加 + 驼峰骨架 ── */
+  let wsum=0, w=[];
+  for(let i=0;i<comps.length;i++){
+    const r=0.72+0.28*(0.5+0.5*segVal(comps[i].wSeed));
+    w.push(r); wsum+=r;
+  }
+  const base=0.90*Math.sin(TAU*0.17*t)+0.60*Math.sin(TAU*0.17*0.37*t+1.1);
+  let sines=0;
+  for(let i=0;i<comps.length;i++){
+    const c=comps[i];
+    const ph=base+c.dPhase+c.p1*Math.sin(TAU*c.d1*t+i*1.7);
+    sines+=(w[i]/wsum)*Math.sin(TAU*c.F*t+ph);
+  }
+  const ph0=0.83;
+  const f1=6.00+0.90*Math.sin(t*0.31+ph0)+0.36*Math.sin(t*0.83);
+  const A=TAU*(f1*t+0.55*Math.sin(t*0.29+ph0));
+  const skel=hump(((A/TAU)%1+1)%1,0.26,0.74)-0.5;
+  /* 骨架与正弦的比例也随段随机:有的段落偏圆润驼峰波、
+     有的段落偏正弦复合波 —— 各波群形态互不相同,一眼不是一串正弦。*/
+  const mix=0.35+0.25*segVal(5);
+  const car=(1-mix)*skel*2+mix*sines*2;
+  /* ── 导联自有成分(小权重):让形态不完全相同,主体仍对应 ── */
+  const lph=L2*0.83;
+  const g1=3.60+0.66*Math.sin(t*0.27+lph)+0.30*Math.sin(t*0.71+L2*1.3);
+  const own=Math.sin(TAU*(g1*t+0.50*Math.sin(t*0.31+lph)));
+  /* ── 振幅带:慢包络(段随机) + 突发段 + 快速细波动 ── */
+  const env=Math.pow(Math.abs(segVal(1)),1.3);            // 幅度包络(幂律)
+  const qBurst=segVal(2);
+  const burst=(qBurst>0.35)?((qBurst-0.35)/0.65):0;        // 约 20% 的时段带胀大
+  const vfNorm=(S.vfAmp||1.30)/1.30;                       // 1 = 满能量,更小 = 细颤
+  /* 带的半宽。下限取 65% 是这一版的关键调整:
+     包络不再「往低处掉」(早先下限 15% ⇒ 会连续 1 秒振幅极低),
+     而是**平时不低、偶尔冒高**(突发段最高可到 2.4 倍)——
+     这既让整体振幅(RMS)更高,又不会有一整段塌成一条线。*/
+  const k=1.05*(0.55+0.45*env)*(1+1.40*burst)*vfNorm;
+  /* 基线中心:缓慢漂移 + 随段平滑游走(不用逐点白噪声)
+     注意:它**不随能量缩放** —— 「粗颤 → 细颤」是振幅带收窄、
+     基线游走相对变大,不是整条波形等比缩小(等比缩小在 AGC 下等于什么都没变)。
+     但到了末段(E < 0.07)必须整体淡出,否则室颤能量耗尽时
+     还会剩一条 ±0.23 mV 的游走线,「淡出到停搏」就变成「突然拉平」。*/
+  const fadeOut=(S.vfEnergy<0.07)?clamp(S.vfEnergy/0.07,0,1):1;
+  const c0=(0.16*Math.sin(TAU*0.26*t+1.7)+0.072*Math.sin(TAU*0.45*t)+segVal(3)*0.05)*fadeOut;
+  /* 快速细波动:每个波高矮不一 —— 少数波因此超出常规范围 */
+  const fine=1+0.17*Math.sin(TAU*2.3*t+1.3)+0.12*segVal(4);
+  const proj=(L2===0)?0.55:(L2===1?1.00:(L2===2?0.60:(L2===3?-0.85:(L2===4?0.50:0.70))));
+  let v=c0*proj+k*fine*(car*proj+own*0.10);
+  /* 粗噪声(40 Hz 更新、段内平滑):按带宽成比例 ⇒ 仍在带内 */
+  v+=nzS(3)*0.19*k*fine;
+  v+=nzS(L2+23)*0.07*k*fine*0.6;
+  return v*1.75;
+}
+/* 4 个正弦分量的参数(每个都带随机值)。
+   每次进入室颤重抽一次 —— 不同发作段的波形组合略有不同。*/
+let VF_COMPS=null, VF_COMPS_SALT=null;
+function vfComps(){
+  const salt=(S.vent&&S.vent.salt)||0;
+  if(VF_COMPS&&VF_COMPS_SALT===salt) return VF_COMPS;
+  const N=4, C=[];
+  for(let i=0;i<N;i++){
+    const sd=900+i*37+(salt|0)*13;
+    C.push({
+      F:6.00*(1+0.28*((i+0.5)/N-0.5)*2)+0.22*hashNoise(sd,1),
+      dPhase:hashNoise(sd,2)*0.22,                 // 与基准相位的偏移(集中在 ±0.22 rad)
+      d1:0.11+0.26*Math.abs(hashNoise(sd,3)),     // 慢速漂移频率
+      p1:0.30+0.45*Math.abs(hashNoise(sd,4)),     // 慢速漂移幅度
+      wSeed:sd+11
+    });
+  }
+  VF_COMPS=C; VF_COMPS_SALT=salt;
+  return C;
 }
 function flatSample(t,L2){    // 心室停搏:仅剩基线与极小噪声
-  return Math.sin(t*0.7+L2)*0.012+hashNoise(Math.floor(t*FS),L2+31)*0.025;
+  let v=Math.sin(t*0.7+L2)*0.012+hashNoise(Math.floor(t*FS),L2+31)*0.025;
+  /* CPR 复苏过程中:心肌重新拿到氧供后,心室电活动会从「完全没有」慢慢回来 ——
+     先是极细小的颤动,随复苏进度加深越来越粗,最后成为可除颤的室颤。*/
+  const rv=clamp((S.cpr&&S.cpr.revive)||0,0,1);
+  if(rv>0.01){
+    /* 颤动强度随复苏进度非线性增长:刚萌动时极微弱(勉强能看出一点),
+       越接近室颤越粗。rv=1 时正好是粗颤的幅度,转成室颤时不会有跳变。*/
+    const f=rv*(0.25+0.35*rv);
+    v+=(Math.sin(t*23.7+L2*1.3)*0.45+Math.sin(t*31.3+L2)*0.28
+       +hashNoise(Math.floor(t*FS),L2+7)*0.45)*f;
+  }
+  return v;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CPR 复苏引擎
+   长时间停搏后,高质量的胸外按压能维持住冠脉与脑灌注,
+   心肌重新获得氧供,心室电活动会从「完全没有」慢慢恢复:
+     ① 先在停搏的基线上出现细小颤动(随复苏进度变粗)
+     ② 攒到一定程度 → 形成可除颤的室颤(小概率直接是室速)
+     ③ 室颤在按压维持灌注期间不再耗竭,反而越来越粗 → 更好除
+   灌注不够(按压太浅、血氧没回升)则心肌恢复不了 —— 波形一直是一条直线。
+   ═══════════════════════════════════════════════════════════ */
+/* 电活动恢复的时间线 —— 由「连续有效按压时长」驱动:
+     0 ~ 20 s : 心肌仍缺血,心电图还是一条直线(只有基线噪声)
+    ~20 s     :基线上开始出现一点点细颤
+    20 ~ 50 s :颤动逐渐变粗
+    ~50 s     :成为可除颤的室颤
+   之后室颤在持续按压下有极小概率自行组织成室速(默认 1%/秒,可在设置里调)。
+   注意这里用的是「连续按压时长」而不是单纯的累积量:
+   中断按压或灌注不足时进展会回退 —— 心肌重新缺氧,
+   已经攒出来的电活动也会消退,这是临床上真实发生的事。*/
+const CPR_ONSET=20, CPR_TOVF=50;   // 秒:开始出现电活动 / 达到室颤
+function cprReviveStep(dt){
+  const rh=curRhythm();
+  const perf=clamp(S.perfIdx||0,0,4);
+  const spo2=S.spo2||0, map=S.map||0;
+  /* 灌注达标才可能恢复:PI 足够、血氧回升、MAP 能被按压维持在 38 mmHg 以上。
+     停搏时 SpO₂ 会持续往下掉 —— 必须一边按压一边通气,血氧才维持得住,
+     否则电活动永远恢复不了。*/
+  const perfOK=(perf>=1.0&&spo2>=82&&map>=38);
+  if(S.cpr.active&&perfOK) S.cpr.pressT=(S.cpr.pressT||0)+dt;
+  /* 中断按压 → 进展回退。回退速度按 1:1(停止 10 秒 = 抹掉 10 秒的积累):
+     冠脉灌注在停压后立即中断,心肌重新缺氧,已攒出的电活动会较快消退;
+     而中途只停两三秒(换个操作)影响很小,不会让人重新从零开始。*/
+  else S.cpr.pressT=Math.max(0,(S.cpr.pressT||0)-dt);
+  S.cpr.revive=clamp(((S.cpr.pressT||0)-CPR_ONSET)/(CPR_TOVF-CPR_ONSET),0,1);
+  if(!S.cpr.active) return;
+  /* 停搏中:电活动攒够 → 变成可除颤的室颤 */
+  if(rh.asys&&!rh.org&&S.cpr.revive>=1){
+    setRhythm('vf');
+    S.vfEnergy=0.45; S.vfAmp=vfAmpNow();
+    log('🫀 CPR 复苏 — 心室电活动恢复,形成可除颤的室颤');
+    return;
+  }
+  /* 已经是室颤:按压维持灌注期间不再耗竭,反而随灌注变粗 → 更好除 */
+  if(rh.vf){
+    S.vfEnergy=clamp(S.vfEnergy+dt*0.022*(0.35+perf*0.35),0.12,1);
+    S.vfAmp=vfAmpNow();
+    /* 室颤在持续高质量按压下,极小概率会自行组织成室速 ——
+       临床上罕见但确有发生。默认 1%/秒,概率可在 CPR 设置里调整。*/
+    const p=(S.cpr.vfToVt===undefined?0.01:S.cpr.vfToVt);
+    if(p>0&&(p>=1||Math.random()<p*dt)){      /* p≥1 ⇒ 必定转(确定性,便于验证) */
+      setRhythm('vt');
+      log('🫀 CPR — 室颤在按压维持下自行组织为室速');
+      return;
+    }
+  }
+}
+/* 当前 ECG 的实际幅度(最近 0.4 s 的峰值)。
+   心律切换时用它承接「残余振幅」——
+   细颤 → 无脉性电活动 → 停搏必须是一条连续的衰减曲线,
+   不能每换一次心律就跳回某个固定振幅。*/
+/* 室颤的显示幅度。
+   正常段:能量越高越粗(0.20 + 1.15·E),这是「粗颤 → 细颤」的下限;
+   末段(E < 0.07):去掉那个下限,让细颤能一路淡到零 ——
+   否则「细颤 → 停搏」永远是「细颤忽然拉成一条直线」。*/
+function vfAmpNow(){
+  const e=(S.vfEnergy===undefined)?1:S.vfEnergy;
+  if(e<0.07) return 1.35*e;
+  return 0.20+1.15*e;
+}
+function ecgNowAmp(){
+  let mx=0;
+  for(let k=0;k<100;k++){ const v=Math.abs(evalLead(S.t-k/250,1)); if(v>mx)mx=v; }
+  return mx;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   循环失代偿与停搏过渡
+   ───────────────────────────────────────────────────────────
+   任何**有规律的心搏**(窦性、室速、房颤……),只要血氧或灌注指数
+   长期处于低位,心肌就会进入失代偿。走哪条路取决于当时的严重
+   程度与随机因素:
+     · 突然失代偿:组织化激动彻底瓦解 → 室颤
+     · 缓慢失代偿:心率越来越慢、QRS 越来越宽越来越小、
+                   最后变成无脉性电活动(PEA)→ 心室停搏
+   两条路最后都汇入「停搏」,但过程形态完全不同 ——
+   前者是「啪一下变乱颤」,后者是「慢慢失去组织性」。
+   停搏也不是「振幅变小后突然没了」,而是一路减下去:
+     粗颤 → 细颤 → 无脉性电活动 → 逸搏越来越弱 → 停搏
+   这与「自然病程」开关无关:缺氧导致的心脏失代偿是生理必然而非剧情,
+   所以即使关掉自然病程,它照样会发生。*/
+function arrestDecayStep(dt){
+  const rh=curRhythm();
+  /* ① 室颤:能量耗竭 → 无脉性电活动(而不是直接变成一条直线) */
+  if(rh.vf){
+    S.vfT=(S.vfT||0)+dt;
+    /* 粗颤 → 细颤的时间常数约 70 s:从满能量耗到 0.07 大约 3 分钟,
+       与临床上「室颤持续数分钟后心肌能量耗竭」的观感相符。
+       末段(E < 0.07)把时间常数缩短到 18 s —— 最后的细颤加速淡出,
+       这样「细颤 → 停搏」是一条连续的衰减曲线,不是突然拉平。*/
+    if(!S.cpr.active){
+      const tau=(S.vfEnergy<0.07)?18:70;
+      S.vfEnergy=clamp(S.vfEnergy*Math.exp(-dt/tau*S.prog.speed),0,1);
+    }
+    S.vfAmp=vfAmpNow();
+    /* ★ 室颤不会「变回」无脉性电活动。
+       无脉性电活动是**组织化**的逸搏心律,室颤是彻底失序的乱颤;
+       乱颤不可能自行组织成逸搏 —— 那属于「循环骤停后被复苏」的情形,
+       必须由除颤/按压来完成,而不是心律自己演变过去的。
+       所以室颤能量耗竭后只有一条路:越来越弱 → 心室停搏。*/
+    if(!S.cpr.active&&S.vfEnergy<0.012&&S.vfT>8){
+      setRhythm('ag');
+      log('室颤能量耗竭 → 心室停搏 · 停搏 '+(S.arrestAt<0?0:(S.t-S.arrestAt).toFixed(0))+' s');
+    }
+    return;
+  }
+  /* ② 无脉性电活动:逸搏越来越弱、越来越慢,最后归于停搏 */
+  if(rh.asys&&rh.org){
+    /* 无脉性电活动能维持多久,**不是固定倒计时**,取决于心肌此刻
+       还能拿到多少氧:
+         · 有效胸外按压 → 冠脉被人工灌注(且按压通气时还有氧合)
+           ⇒ 逸搏可以撑好几分钟,给团队争取时间;
+         · 没有按压 → 冠脉血流为零,心肌靠最后一点氧储备撑着
+           ⇒ 几十秒内衰竭;
+         · 组织氧(SvO₂)越低、动脉氧(SaO₂)越低 → 衰竭越快。
+       这是临床上「按压质量决定无脉电活动能维持多久」的直接体现。*/
+    const cprEff=S.cpr.active?clamp((S.cpr.pressT||0)/18,0,1):0;   // 有效按压程度
+    const tisO2=clamp(((S.svo2||40)-25)/35,0,1);                  // 组织(静脉)氧
+    const artO2=clamp(((S.sao2||70)-55)/40,0,1);                  // 动脉氧
+    const supply=clamp(cprEff*0.70+tisO2*0.40+artO2*0.25,0,1);
+    const rate=0.004+0.030*(1-supply);     // 供给越好,耗竭越慢(4 s⁻¹ → 0.004 s⁻¹)
+    S.peaFade=clamp((S.peaFade||0)+dt*rate,0,1);
+    if(S.peaFade>=1){
+      setRhythm('ag');
+      log('无脉性电活动消失 → 心室停搏 · 停搏 '+(S.arrestAt<0?0:(S.t-S.arrestAt).toFixed(0))+' s');
+    }
+    return;
+  }
+  if(rh.flutterV||rh.asys) return;      // 室扑/停搏:各有各的推进路径
+  /* ③ 有规律的心搏遇到低氧/低灌注 → 进入失代偿 */
+  const hypox=((S.spo2||100)<88), poorPerf=((S.perfIdx||0)<1.0);
+  if(!hypox&&!poorPerf){ S.decompT=0; return; }
+  /* 低氧/低灌注要持续一段时间才算数 —— 血氧的短暂波动(探头移位、
+     一阵咳嗽)不该把病人拖进失代偿。*/
+  S.decompT=(S.decompT||0)+dt;
+  if(S.decompT<8) return;
+  if(S.decompMode===null){
+    /* 越严重越可能「突然瓦解」;轻度低氧更多是缓慢失代偿 */
+    const sev=clamp((88-(S.spo2||100))/20,0,1)*0.55+clamp(1.2-(S.perfIdx||0),0,1)*0.45;
+    S.decompMode=(Math.random()<0.40+sev*0.40)?'vf':'slow';
+    S.decomp=0;
+    log(S.decompMode==='vf'
+      ? '⚠ 缺氧/低灌注 — 心肌失去组织化,即将陷入室颤'
+      : '⚠ 缺氧/低灌注 — 循环失代偿:心率逐渐减慢,波形趋向无脉性停搏');
+  }
+  const rate=(S.decompMode==='vf')?0.070:0.020;
+  S.decomp=clamp((S.decomp||0)+dt*rate,0,1);
+  if(S.decompMode==='vf'){
+    if(S.decomp>=1){ setRhythm('vf'); S.vfEnergy=0.55; S.vfAmp=vfAmpNow(); }
+  }else if(S.decomp>=0.62){
+    /* 缓慢失代偿:心率已经慢到接近逸搏,波形也失去组织性 → 无脉性电活动 */
+    S.peaAmpBase=Math.max(0.22,ecgNowAmp());
+    S.peaFade=0;
+    setRhythm('pea');
+    log('心率越来越慢、波形失去组织性 → 无脉性电活动');
+  }
+}
+
+/* 「该心律本身就不产生任何有效射血」
+   ───────────────────────────────────────────────────────────
+   有电活动 ≠ 有射血。室颤、心室停搏、无脉性电活动、室扑
+   都只是「心电上还有波形」,心室并没有把血泵出去 ——
+   监护仪上它们显示的就是脉搏率 0、SpO₂ 无信号。
+
+   ★ 这里曾经漏掉了「无脉性电活动」:它有 asys+org(有电活动),
+     于是射血量没被清零 → 被判定为达到射血门槛 → 触发 ROSC
+     → 脉搏「复活」→ 监护仪荒唐地显示 SpO₂ 85% 和脉搏波。
+     停搏是 asys&&!org,无脉性电活动是 asys&&org,两者都是停搏类。*/
+function noEjectionRhythm(rh){
+  return !!(rh.vf||rh.flutterV||rh.asys);
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -1354,13 +2654,39 @@ function progression(dt){
   /* 长时间深度休克 → 循环停止。必须放在所有心律分支之前,
      否则 VF / 停搏分支的提前 return 会把它挡掉 */
   if(S.dead) return;
-  if(S.prog.on&&S.map<9&&S.gcs<=3&&S.pulseFade<=0) S.deathT+=sd; else S.deathT=Math.max(0,S.deathT-sd*2);
+  /* ── 非持续性心律的自行终止 ──
+     偶发早搏诱发的尖端扭转属于「非持续性」:先跑满 6 秒(约 12 拍,
+     扭转形态能看全),之后每一帧都有机会自行终止(平均再约 4 秒)。
+     临床上它往往几秒内就自己停了;拖成几分钟就变成持续性室速,
+     那不属于「早搏诱发」这一类。放在所有心律分支之前,
+     因为这种尖端扭转多半是无脉的。*/
+  if(S.prog.on&&S.vent.selfLimitFast){
+    S.vent.selfLimitT=(S.vent.selfLimitT||0)+sd;
+    if(S.vent.selfLimitT>6&&Math.random()<0.25){
+      setRhythm('sinus'); log('尖端扭转自行终止(非持续性)'); return;
+    }
+    /* 非持续性心律不进入病程链:到期只表示「又给了它一次机会」,
+       而不是「它该恶化成室扑了」。否则自限掷骰没中就会掉进
+       室扑→室颤→停搏,那已经是有脉/无脉持续性室速的走向,不是早搏诱发的那一类。*/
+    if(S.t>S.prog.next) S.prog.next=S.t+10;
+  }
+  /* 死亡判定只针对「有脉但深度休克不可逆」的情况。
+     无脉的室性心律(无脉 VT/室扑/室颤)不能直接判死 ——
+     那样心律会冻结在原地,看不到 VT → 室扑 → 室颤 → 停搏 的演变。
+     无脉时应该继续走病程链,最后由室颤能量耗竭自然转入停搏。*/
+  if(S.prog.on&&S.map<9&&S.gcs<=3&&S.pulseFade<=0&&S.pulsePresent) S.deathT+=sd;
+  else S.deathT=Math.max(0,S.deathT-sd*2);
   if(S.deathT>90){
     S.dead=true; S.pulsePresent=false; S.pulseFade=0;
-    // 只把「有脉」心律转成停搏。室颤/室扑/无脉电活动保持原样,
-    // 它们有自己的能量耗竭通路,直接变 ag 会变成不可除颤的死局
-    if(!rh.asys&&!rh.vf&&!rh.flutterV&&!rh.org) setRhythm('ag');
-    log('✝ 循环停止 — 患者死亡(不可逆休克)'); renderDrawerSoon();
+    /* 死亡时的心律归宿:只有在「有脉心律彻底停摆」时才转心室停搏。
+       已经无脉的恶性心律(室速/室扑/室颤/无脉电活动)必须保持原样 ——
+       它们各自有能量耗竭通路,强行改写成 ag 会凭空造出一个不可除颤的死局,
+       也会让「室速 → 室扑 → 室颤」这条自然病程凭空短成一截。 */
+    const shockable = rh.vf||rh.flutterV||rh.wide||rh.org;
+    if(shockable) S.vfEnergy=Math.max(S.vfEnergy||0,0.12);   // 留一线除颤可能
+    else setRhythm('ag');
+    log('✝ 循环停止 — 患者死亡(不可逆休克) · 当前心律 '+(rh.n||'—')+' 保留'+(shockable?'(仍可除颤尝试)':''));
+    renderDrawerSoon();
     return;
   }
   // 意识状态:脑灌注取决于 MAP 与混合静脉氧(任何心律下都要更新)
@@ -1371,55 +2697,133 @@ function progression(dt){
   /* ── ① 室颤:心肌能量耗竭。粗颤 → 细颤 → 停搏 */
   if(rh.vf){
     S.prog.t+=sd;
-    S.vfEnergy=clamp(S.vfEnergy*Math.exp(-dt/(S.cpr.active?300:150)*S.prog.speed),0,1);
-    S.vfAmp=0.20+1.15*S.vfEnergy;
-    if(S.vfEnergy<0.05&&S.prog.t>20)
-      setRhythm('ag'), log('室颤能量耗竭 → 心室停搏 · 停搏 '+(S.arrestAt<0?0:(S.t-S.arrestAt).toFixed(0))+' s');
+    /* 室颤的能量耗竭与「粗颤→细颤→PEA→停搏」的逐级过渡
+       统一交给 arrestDecayStep(它不受自然病程开关约束)。*/
     return;
   }
   /* ── ①b 室扑:短暂维持后必然转为室颤(无脉 → 停搏) */
   if(rh.flutterV){
     S.prog.t+=sd;
     S.vfAmp=1.05;                       // 室扑是组织化的快速激动,振幅接近 VT 而非 VF
-    if(S.t>S.prog.next){
+    if(S.prog.on&&S.t>S.prog.next){
       S.vfEnergy=Math.max(S.vfEnergy,0.34);
-      setRhythm('vf'); startArrestFade();
+      // 室扑组织化激动尚存但已无有效输出 → 与室颤同样按无脉处理
+      S.pulsePresent=false; startArrestFade(); setRhythm('vf');
       log('心室扑动 → 心室颤动 · 停搏 '+(S.arrestAt<0?0:(S.t-S.arrestAt).toFixed(0))+' s');
     }
     return;
   }
-  /* ── ② 无脉电活动持续不退 → 停搏 */
-  if(rh.asys){
-    if(rh.org){ S.prog.t+=sd;
-      if(S.prog.t>50&&Math.random()<dt*0.05) setRhythm('ag'), log('无脉电活动持续 → 心室停搏'); }
+  /* ── ①c 无脉的室性心律:按同一条自然病程继续退化,不因为失去脉搏就停止演化
+     同样按实际血流状态判断(见 ③ 的说明)。*/
+  if(rh.wide&&!S.pulsePresent&&!rh.asys){
+    S.prog.t+=sd;
+    if(S.vent.selfLimitFast){ if(S.t>S.prog.next) S.prog.next=S.t+10; return; }
+    if(S.prog.on&&S.t>S.prog.next){
+      /* 病程链:单形性 VT → 尖端扭转 → 室扑;多形性 VT → 尖端扭转 → 室扑。
+         统一都先经 TdP —— 尖端扭转是多形性 VT 的终末形态,直接跳室扑
+         会让形态演变(chaos/smooth)来不及跑完。*/
+      const nxt=(rh===RHY.vt)?'vtn'
+                :(rh===RHY.vtn)?'tdp'
+                :(rh===RHY.tdp)?'vfl'
+                :'vfl';
+      if(nxt==='vfl'){
+        S.vfEnergy=Math.max(S.vfEnergy||0,0.55); S.pulsePresent=false;
+        setRhythm('vfl'); startArrestFade();       // next 由 setRhythm 统一设定
+        log('无脉 '+rh.n+' → 心室扑动');
+      }else{
+        setRhythm(nxt);
+        log('无脉 '+rh.n+' → '+RHY[nxt].n);
+      }
+    }
     return;
   }
-  /* ── ③ 有脉的室性心律:有效泵血随时间衰竭 */
-  if(rh.wide&&rh.pulse){
+  /* ── ② 无脉电活动的耗竭由 arrestDecayStep 统一负责:
+     它按「此刻还有没有氧和灌注」决定逸搏能撑多久,
+     这里再放一个固定 50 s 的计时器会出现两个互相竞争的倒计时。 */
+  if(rh.asys){ return; }
+  /* ── ③ 有脉的室性心律:有效泵血随时间衰竭
+     ★ 这里判断「有脉」必须用**实际血流状态** S.pulsePresent,
+       不能用心律定义里的 rh.pulse 标记。
+       心律定义只说明「这种心律在有脉时能泵多少血」,并不代表当前有脉 ——
+       心脏骤停后按压复苏出的室速,病人此刻仍是无脉的,
+       却被当成「有脉室速」,于是走了「室性心律自行终止回窦性」那条路:
+       按压 → 室颤 → 室速 → 自己转成窦性,全程不用除颤。临床上不可能:
+       无脉的室性心律只能靠除颤或药物,不会自己变成有脉的窦性。*/
+  if(rh.wide&&S.pulsePresent){
     S.prog.t+=sd;
     S.prog.vtEff=clamp(S.prog.vtEff-dt*0.0027*S.prog.speed,0.07,0.85);   // 持续下滑,不回弹
+    /* 单形性 VT 随时间「去组织化」:QRS 逐渐变宽变圆滑、T 波逐渐并入 QRS,
+       最终失去可辨认的 QRS-T 边界,演变成室扑。这是室速恶化的真实形态过程,
+       不是两种心律之间的硬切换。*/
+    if(rh===RHY.vt||rh===RHY.vtn){
+      /* 单形性 VT 的圆滑度一路涨到 1(最终演化成室扑);
+         多形性 VT 的圆滑度只涨到 0.32 —— 它靠「乱」而不是「圆」退化,
+         始终保留可辨认的 QRS 骨架(这是它与室颤的分界)。*/
+      /* 圆滑度的上限按心律不同:
+         单形性 VT → 1.0(一路演化成室扑)
+         多形性 VT → 0.32(靠「乱」退化,始终保留可辨认的 QRS 骨架)
+         尖端扭转 → 0.55
+         接手时不清零 —— 从单形性 VT 转多形性 VT 时,已积累的圆滑度要继承,
+         否则会出现「演到一半突然变回方正 QRS」的断裂。*/
+      const smMax=(rh===RHY.vtn)?0.32:((rh===RHY.tdp)?0.55:1);
+      S.vent.smoothNow=clamp((S.vent.smoothNow||0)+sd*0.0042,0,smMax);
+    }else if(rh===RHY.tdp){
+      /* 尖端扭转是单形性 VT 的终末形态:圆滑度已经在 VT 阶段涨上来了,
+         到 TdP 时应该「保持」并缓慢推进到 0.55,而不是衰减回 0 ——
+         衰减会让 TdP 的波形突然变回尖锐方正,形态上出现断裂。*/
+      S.vent.smoothNow=clamp((S.vent.smoothNow||0)+sd*0.0016,0,0.55);
+    }else S.vent.smoothNow=clamp((S.vent.smoothNow||0)-sd*0.05,0,1);
+    /* 多形 VT 的「乱度」随病程增长:早期只是形态多样,后期轴与振幅剧烈跳动,
+       但 QRS 骨架始终保留 —— 这是它与 VF 的分界 */
+    if(rh===RHY.vtn) S.vent.chaos=clamp((S.vent.chaos||0)+sd*0.0030,0,1);
+    else S.vent.chaos=clamp((S.vent.chaos||0)-sd*0.08,0,1);
+    /* 室性心律泵血效率极低,一旦有效射血衰减到无意义的程度就是「无脉」——
+       必须真的清掉 pulsePresent,否则血压会一路掉到个位数还挂着「有脉」标签,
+       而且后续心律切换会被当成有脉→有脉,走出不可能的逆流转归 */
+    /* 无脉判定:要等到「完全没有有效射血」才成立。
+       MAP 掉到 12 以下就判无脉太早 —— 休克早期血压低但仍有射血,
+       过早转无脉会让病程链跳段,看不到中间的形态演变。*/
+    if(S.pulsePresent&&(S.sv<4||S.map<7)){
+      S.pulsePresent=false; startArrestFade();
+      // 无脉后继续走自然病程:多形/TdP 直接退化,单形性先经 TdP 再退化。
+      // 下一段的到期时间由 setRhythm 统一设定,这里不再覆盖 ——
+      // 之前在这里覆写 next,会和 setRhythm 的设置打架,
+      // 导致病程链时快时慢、有时卡住。
+      log('室性心律失去有效射血 → 无脉');
+    }
     // 血压越低恶化越快:重度低灌注会把下一次恶化提前
     if(fxVal('amio')>0.05&&Math.random()<0.02*clamp(fxVal('amio'),0,1)){
       setRhythm('sinus'); log('胺碘酮使持续性室速终止'); return; }
-    const due=S.t > (S.prog.next - Math.max(0,38-S.map)*2.5);
-    if(due){
-      if(Math.random()<S.prog.selfTerm){ setRhythm('sinus'); log('室速自行终止'); return; }
+    /* 重度低灌注会加速恶化,但提前量必须封顶 ——
+       否则 MAP 掉到 0 时会提前 95 秒触发,导致刚转 TdP 就立刻又转室扑,
+       中间的形态演变根本没机会跑完。*/
+    const adv=Math.min(20, Math.max(0,38-S.map)*1.2);
+    const due=S.t > (S.prog.next - adv);
+    /* 非持续性心律不走恶化分支(见 progression 顶部的说明) */
+    if(due&&S.vent.selfLimitFast){ S.prog.next=S.t+10; return; }
+    if(S.prog.on&&due){
+      if(Math.random()<S.prog.selfTerm){ setRhythm('sinus'); log('室性心律自行终止'); return; }
       const keep=Math.min(S.prog.vtEff,0.30);        // 恶化后不会重新恢复灌注
       const rx=1+2.5*clamp(fxVal('amio'),0,1)+1.4*clamp(fxVal('lido'),0,1);
       /* 自然病程:单形性/多形性 VT → 尖端扭转 VT → 室扑 → 室颤 → 停搏
          (室性心律越来越「不像心电图」,最终失去可辨认的组织化激动) */
-      const nxt=(rh===RHY.vt)?(Math.random()<0.42?'tdp':'vtn')
-                :(rh===RHY.vtn)?(Math.random()<0.5?'tdp':'vfl')
+      /* 完整的自然病程:单形性 VT → 多形性 VT → 尖端扭转 → 室扑 → 室颤 → 停搏
+         每一级都必须经过,不能跳 —— 跳级会让形态演变(圆滑度/乱度)来不及跑完,
+         也看不到 VT 逐步失去组织化的过程。*/
+      const nxt=(rh===RHY.vt)?'vtn'
+                :(rh===RHY.vtn)?'tdp'
                 :(rh===RHY.tdp)?'vfl'
                 :'vfl';
-      const wait=((nxt==='tdp')?rnd(16,46):(nxt==='vfl'?rnd(10,26):rnd(20,54)))*rx;
       if(nxt==='vfl'){
-        // 室扑通常先失去机械效应 → 转 VF 时走无脉衰减路径
-        S.prog.vtEff=Math.min(S.prog.vtEff,0.12); setRhythm('vfl'); S.prog.next=S.t+wait;
-        startArrestFade();
-        log('持续性 '+rh.n+' → 心室扑动(失去组织化激动)');
+        // 室扑 = 组织化激动尚在但机械效应已消失 → 从这一刻起就是无脉状态。
+        // 必须先清 pulsePresent,否则 startArrestFade 会因为「本来就没脉」而直接返回,
+        // 血压将挂在无意义的低值上,后续也会被当成有脉→有脉的逆流转归
+        S.prog.vtEff=Math.min(S.prog.vtEff,0.12);
+        S.pulsePresent=false; startArrestFade();
+        setRhythm('vfl');
+        log('持续性 '+rh.n+' → 心室扑动(失去组织化激动,转为无脉)');
       }else{
-        setRhythm(nxt); S.prog.vtEff=keep; S.prog.next=S.t+wait;
+        setRhythm(nxt); S.prog.vtEff=keep;   // next 由 setRhythm 统一设定
         log('持续性 '+rh.n+' → '+RHY[nxt].n+'(自然病程)');
       }
     }
@@ -1427,18 +2831,18 @@ function progression(dt){
   }
   /* ── ④ 其他心律的自然转归 */
   if(rh.flutter){
-    S.prog.t+=sd; if(S.t>S.prog.next){ setRhythm(Math.random()<0.7?'af':'sinus'); log('心房扑动自然转归'); }
+    S.prog.t+=sd; if(S.prog.on&&S.t>S.prog.next){ setRhythm(Math.random()<0.7?'af':'sinus'); log('心房扑动自然转归'); }
     return;
   }
   if(rh.retro){
     S.prog.t+=sd;
-    if(S.t>S.prog.next&&Math.random()<S.prog.selfTerm){ setRhythm('sinus'); log('室上速自行终止'); }
+    if(S.prog.on&&S.t>S.prog.next&&Math.random()<S.prog.selfTerm){ setRhythm('sinus'); log('室上速自行终止'); }
     return;
   }
   if(S.prog.t>0){ S.prog.t=0; S.prog.vtEff=0.85; S.prog.next=Infinity; S.prog.vtHeld=0; }
   /* ── ④b 深度休克下有脉室速必然失去有效输出 */
   if(rh.wide&&rh.pulse&&S.map<16) S.shockT+=sd; else S.shockT=Math.max(0,S.shockT-sd*2);
-  if(S.shockT>45){
+  if(S.prog.on&&S.shockT>45){
     setRhythm('vf'); log('深度休克,室性心律失去有效输出 → 心室颤动');
     return;
   }
@@ -1458,7 +2862,7 @@ function spo2Display(){
   if(pi<0.55) return {v:null, ok:false, weak:true};          // 探头锁不上信号
   if(!S.pulsePresent&&S.pulseFade<=0) return {v:null, ok:false, weak:true};
   if(pi<1.0)  return {v:Math.round(clamp(S.sao2-rnd(1,5),70,100)), ok:true, wob:true};
-  return {v:Math.round(S.spo2Lock||S.sao2), ok:true};
+  return {v:Math.round(S.spo2Lock||S.spo2Disp), ok:true};
 }
 /* 动脉血气:把连续变量折算成一张试纸读数(加预分析误差) */
 function drawABG(){
@@ -1499,13 +2903,31 @@ function physStep(dt){
   if(chr>S.tremor) S.tremor=chr;
   if(mAmt>0&&Math.random()<dt*0.05*mAmt) triggerMotion(rnd(0.5,1.5));   // 默认约每 67 s 一次
   if(S.cpr.active&&Math.random()<dt*(S.cpr.rate/60)*0.9) triggerMotion(rnd(0.5,0.9),rnd(0.25,0.5));
-  S.rrInt=clamp(S.base.rr+fxVal('rrAdd'),0,50);
+  const rrUser=clamp(S.base.rr+fxVal('rrAdd'),0,50);
+  /* 循环骤停后的濒死喘息:自主呼吸变得又慢又深(每分钟 6–10 次),
+     这是濒死期的典型呼吸模式 —— 幅度大、频率慢。
+     机械通气接管时不做这个改动。*/
+  if(!S.pulsePresent&&!S.mechVent&&rrUser>0){
+    S.gasp=lerp(S.gasp||0,1,Math.min(1,dt*0.10));
+    S.rrInt=lerp(S.rrInt||rrUser,8,Math.min(1,dt*0.05));
+  }else{
+    S.gasp=lerp(S.gasp||0,0,Math.min(1,dt*0.25));
+    S.rrInt=rrUser;
+  }
   S.apnea=(S.rrInt<=0&&!S.mechVent);
   progression(dt);
+  arrestDecayStep(dt);       // 循环失代偿 / 停搏过渡(低氧、低灌注驱动)
   hemodynamics(dt);
+  ventHeightStep(dt);      // 室扑高度:随机起伏 + 血压反馈
   gasExchange(dt);
   // 心律触发
-  if(!curRhythm().vf&&S.nextBeat<=S.t) beatFire();
+  /* 触发比较必须留一点容差:nextBeat = S.t + rr 是浮点加法,
+     而 S.t 是逐帧累加 dt(1/60)得到的。
+     IEEE754 下 24×(1/60) = 0.39999999999999997,比 0.4 小 1e-17 ——
+     于是「本该落在第 24 帧」的心搏全部被推到第 25 帧才触发。
+     心率因此系统性偏低约 4%(房扑 2:1 传导时 F 波与 QRS 的锁相更是直接失效)。
+     加 1e-9 的容差即可回到精确帧,又不会跨帧。*/
+  if(!curRhythm().vf&&S.nextBeat<=S.t+1e-9) beatFire();
   // CPR 胸壁按压伪差:属于"生理性运动",写进缓冲(通道无关地对所有导联同相叠加)
   let cpr=0;
   if(S.cpr.active){
@@ -1515,12 +2937,17 @@ function physStep(dt){
   }
   // 心电:只写纯净形态(噪声与伪差在渲染时叠加,绝不写进缓冲区)
   const asys=curRhythm().asys&&!curRhythm().org;
+  /* 除颤伪差:通道无关(全身同时出现电位差),所有导联同相叠加 */
+  const dfa=S.shockArt?defibArtifact(S.t):0;
   for(let L2=0;L2<12;L2++){
     let v=asys?flatSample(S.t,L2):evalLead(S.t,L2);
     if(cpr>0) v+=cpr*Math.cos(L2*0.4);
+    if(dfa!==0) v+=dfa*(1+0.06*Math.sin(L2*1.7));
     ecgBuf[L2][gmod(gIdx)]=v;
   }
   waveforms(dt);
+  ecgAgcStep(dt);
+  cprReviveStep(dt);      // CPR 复苏:灌注改善 → 心室电活动恢复
   nibpStep(dt);
   const D=S.defib;
   if(D.st==='charging'){ D.ch=clamp(D.ch+dt/(0.5+D.e*0.007),0,1);
@@ -1538,6 +2965,18 @@ function physStep(dt){
     S.hrv.rmssd=Math.sqrt(ms/(a.length-1))*1000;
     S.hrv.rr=+(m*1000).toFixed(0);
   }else{ S.hrv.sdnn*=0.98; S.hrv.rmssd*=0.98; S.hrv.rr=Math.round(60/Math.max(20,S.hr)*1000); }
+  /* 监护仪显示的心率 = 最近 8 拍 RR 的滚动平均(真机就是这么算的),
+     而不是模型的平滑目标值。带来三个真实表现:
+     ① 呼吸性窦性心律不齐 → 心率数字随呼吸轻微起伏(±1~2 bpm);
+     ② 偶发室早 → 其后的代偿间歇把平均拉低,心率数字短暂下沉;
+     ③ 心律切换后要几拍才稳定 —— 真机也是这样,不会瞬间跳到新值。
+     心率报警同样按这个显示值触发:真机的报警阈值就是对屏幕上的数字设的。*/
+  if(S.hr<=0) S.hrShow=0;
+  else if(curRhythm().flutterV||curRhythm().vf||curRhythm().asys) S.hrShow=Math.round(S.hr);
+  else if(S.rrAll.length>=8){
+    const a=S.rrAll.slice(-8); let sum=0; for(const x of a) sum+=x;
+    S.hrShow=clamp(Math.round(60/(sum/a.length)),0,300);
+  } else S.hrShow=Math.round(S.hr);
   /* QTc 越长,尖端扭转型室速风险越高(低钾/低镁/胺碘酮都会推高) */
   const rrq=60/Math.max(25,S.hr||70);
   S.qtc=(S.qtInt/Math.sqrt(rrq));
@@ -1547,7 +2986,7 @@ function physStep(dt){
   S.perfIdx=clamp((S.pp-6)/40*(S.spo2/100)*3,0,4);
   pruneDrugs();
   S._acc=(S._acc||0)+dt;
-  if(S._acc>0.25){ S._acc=0; checkAlarms(); }
+  if(S._acc>0.25){ const _d=S._acc; S._acc=0; checkAlarms(_d); }
 }
 
 /* ============================================================
@@ -1555,7 +2994,7 @@ function physStep(dt){
    ============================================================ */
 const SCREEN_MM=88;
 const CH={
- PLTH:{n:'PLTH',l:'脉搏波',c:'#39d7f2',min:0,max:1.6},
+ PLTH:{n:'PLTH',l:'血氧 SpO₂',c:'#39d7f2',min:0,max:1.6},
  ART :{n:'ART', l:'动脉压',c:'#ff5b5b',unit:'mmHg'},
  RESP:{n:'RESP',l:'呼吸',  c:'#ffd23f',min:-1.6,max:1.6},
  CO2 :{n:'CO2', l:'EtCO₂', c:'#b98cff',unit:'mmHg'},
@@ -1624,13 +3063,26 @@ function chColor(k){
   if(k in CH)return CH[k].c;
   return LEADS[LI[k]].c;
 }
+/* 行高:默认按波形区高度在通道之间均分 —— 真机的屏幕总是被波形填满,
+   下面空一大片会显得很假。用户若手动拉过「行高」滑条,就不再自动接管。
+   均分值限制在 56~140 px,避免通道很多时被压成一条线。*/
+function autoRowH(n){
+  const wrap=document.getElementById('waveWrap');
+  if(!wrap) return S.view.rows;
+  const h=Math.floor((wrap.clientHeight-(n-1))/n);
+  /* 自动模式的上限放宽到 200px(手动滑条仍是 56~140)——
+     真机的波形区总是被填满,留一条空白带会显得很假。*/
+  return Math.max(56,Math.min(200,Math.max(56,h)));
+}
 function buildRows(){
   const wrap=document.getElementById('waveWrap');
   wrap.innerHTML='';
   const keys=S.view.leads;
-  keys.filter(k=>(k!=='ART')||S.artLine).forEach(k=>{
+  const shown=keys.filter(k=>(k!=='ART')||S.artLine);
+  const rowH=(S.view.rowsAuto===false)?S.view.rows:autoRowH(shown.length);
+  shown.forEach(k=>{
     const d=document.createElement('div'); d.className='row';
-    d.style.height=S.view.rows+'px';
+    d.style.height=rowH+'px';
     const lab=k in CH?CH[k].l:k;
     d.innerHTML='<canvas></canvas><div class="lb" style="color:'+chColor(k)+'">'+lab+'</div>'+
       '<div class="rt"></div>'+
@@ -1639,6 +3091,27 @@ function buildRows(){
     d.dataset.ch=k;
     fitCanvas(d.querySelector('canvas'));
   });
+  S._waveH=rowH;          // 量程计算用的真实行高(AGC / 网格刻度都要它)
+}
+/* 按「时间刻度」更新监护仪网格:小格 0.04 s,大格 0.2 s。
+   网格必须跟着当前的时间窗(纸速 × 扫描倍速)走,否则格子和波形对不上。 */
+function updateGridScale(){
+  const wrap=document.querySelector('.wavewrap'); if(!wrap) return;
+  const W=wrap.clientWidth||390;
+  S._waveW=W;
+  const winSec=SCREEN_MM/(S.view.speed||25)/(S.view.scanSpeed||1);
+  const pxPerSec=W/Math.max(0.05,winSec);
+  const gm1=Math.max(4,0.04*pxPerSec), gm5=Math.max(gm1*3,0.20*pxPerSec);
+  wrap.style.setProperty('--gm1',gm1.toFixed(2)+'px');
+  wrap.style.setProperty('--gm5',gm5.toFixed(2)+'px');
+  /* 纵向格 = 电压刻度:1 mV 一小格、5 mV 一大格。
+     量程(px/mV)必须和 drawRow 里的算法一致,否则格线会和波形对不齐。*/
+  const rowH=(S._waveH||S.view.rows||100);   // 实际行高(自适应时与滑条值不同)
+  const pxPerMm=W/SCREEN_MM;
+  const pxPerMv=Math.min((S.view.gain||10)*pxPerMm,rowH*0.48);
+  S.vent.pxPerMv=pxPerMv;
+  wrap.style.setProperty('--gmv',pxPerMv.toFixed(2)+'px');
+  wrap.style.setProperty('--gmv5',(pxPerMv*5).toFixed(2)+'px');
 }
 function fitCanvas(c){
   const r=c.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1);
@@ -1685,14 +3158,22 @@ function drawRow(d){
 
   // ---- 量程(每次按当前状态重算) ----
   const isBP=(k==='ART'), isCO2=(k==='CO2'), isPl=(k==='PLTH'), isRp=(k==='RESP');
-  let pv=1,capV=0,minV=0,base=H*0.54;
+  let pv=1,capV=0,minV=0,base=H*0.52;
   if(isBP){ pv=Math.max(40,Math.ceil((Math.max(S.sbp,S.pp*1.6)+30)/40)*40); }
   else if(isCO2){ pv=Math.max(30,Math.ceil(((S.etco2||40)+12)/20)*20); }
   else if(isPl){ pv=1.5; minV=0; }
-  else if(isRp){ pv=2.0; minV=-1.0; }
-  else { const pxPerMm=W/SCREEN_MM; capV=Math.min(S.view.gain*pxPerMm,H*0.42); S.effGain=capV/pxPerMm; }
+  else if(isRp){ pv=2.0+1.3*(S.gasp||0); minV=-1.0-1.3*(S.gasp||0); }
+  else { const pxPerMm=W/SCREEN_MM; const agc=(S.gainAgc===undefined?1:S.gainAgc);
+         /* 基线在 H*0.52 → 上方 0.52H、下方 0.48H,单边可用空间是 0.48H。
+            量程上限必须按较紧的一侧算,否则向下的 QRS 会被行底切掉。*/
+         capV=Math.min(S.view.gain*pxPerMm*agc,H*0.48); S.effGain=capV/pxPerMm;
+         S._waveH=H; }
   const yOf=(v)=>{
-    if(isECG) return base-v*capV;
+    /* 超量程的信号要「削顶」—— 钉在行边缘形成一条平顶粗线。
+       真实监护仪就是这样:除颤伪差、大电压 ST 段都不会凭空消失,
+       而是顶在量程边界上。若放任它画到画布外,canvas 会直接裁掉,
+       屏幕上就什么都看不见(等于没做)。*/
+    if(isECG){ const y=base-v*capV; return y<1.5?1.5:(y>H-1.5?H-1.5:y); }
     if(isBP||isCO2) return H*0.95-(v/pv)*(H*0.86);
     if(isPl) return H*0.95-((v-minV)/pv)*(H*0.86);
     return H*0.50-((v-minV)/pv)*(H*0.86);
@@ -1709,15 +3190,37 @@ function drawRow(d){
   // ---- 整屏重画 ----
   ctx.clearRect(0,0,W,H);
   if(xH>0.5){
-    const N=Math.max(8,Math.round(xH*2.2));   // 每像素约 2.2 个采样,足够细
+    /* ── 采样点数必须由「时间跨度 × 缓冲采样率」决定,不能按像素数决定 ──
+       之前 N=round(xH*2.2)(每像素 2.2 点),但每像素实际只对应 1.13 个缓冲采样,
+       于是 Math.round(t*FS) 让相邻两点取到同一个缓冲索引 →
+       画出一段水平线,再垂直跳到下一个索引 → 屏幕上就是「方波阶梯」。
+       现在:采样点严格按缓冲索引线性铺开,每个缓冲采样至少画一次,索引单调递增。 */
+    const span=Math.max(1e-6,(tHead-tOld));
+    const i0=Math.round(tOld*FS), i1=Math.round(tHead*FS);
+    /* 扫描头刚起步时 i0==i1(跨度不足一个采样),此时只有 1 个点可画。
+       强行补点会导致相邻点索引重复 → 水平线段 → 阶梯感。
+       正确做法:跨度不足一个采样时直接不画这一段(屏幕本来就还没内容)。*/
+    if(i1<=i0){ SWEEP.p=p; return; }
+    const nIdx=i1-i0;                          // 该段覆盖的缓冲采样数
+    /* N 必须 ≥ 覆盖的采样数 +1,否则相邻点会取到同一索引(水平线段)。
+       这里不做「至少 16 点」的兜底 —— 兜底会在扫描刚起步(时间跨度极小)时
+       让点数多于采样数,同样产生重复索引。*/
+    /* N = nIdx(不是 nIdx+1):插值区间 [i0, i1-1] 长度正好 nIdx-1,
+       分 N-1 段… 更直接的写法是直接按索引铺开,见下面的循环。*/
+    const N=Math.min(8000, nIdx);
     ctx.strokeStyle=color; ctx.lineWidth=1.4; ctx.lineJoin='round'; ctx.lineCap='round';
     ctx.shadowBlur=4; ctx.shadowColor=color;
     ctx.beginPath();
     for(let j=0;j<=N;j++){
-      const t=tOld+(tHead-tOld)*(j/N);
-      const i=Math.round(t*FS);
-      let v=buf[((i%BUFSZ)+BUFSZ)%BUFSZ];
-      v+=artAt(i);
+      /* 索引严格线性插值在 i0..i1 之间 → 永不重复、单调递增,
+         每个缓冲采样都会被画到,波形连续,不会出现水平线段 */
+      /* 直接按整数缓冲索引铺开:j=0 → i0,j=N → i1-1,每个缓冲采样恰好画一次。
+         索引严格 +1 递增,绝不重复 → 波形连续,没有水平线段/阶梯。
+         若点数超过像素数(时间跨度大、屏幕窄),多画几个点也无妨,
+         代价只是几微秒。*/
+      const ii=i0+j;
+      let v=buf[((ii%BUFSZ)+BUFSZ)%BUFSZ];
+      v+=artAt(ii);
       const x=(j/N)*xH;
       const y=yOf(v);
       if(j===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
@@ -1732,18 +3235,91 @@ function drawRow(d){
   if(rt) rt.textContent = isECG?((S.effGain||S.view.gain).toFixed(1)+' mm/mV')
                      : (k==='ART'?Math.round(S.sbp)+'/'+Math.round(S.dbp):'');
 }
+/* ---------- ECG 自动增益(AGC) ----------
+   真机遇到室速、宽大 QRS 会自动降增益 —— 不降的话,波形会被量程
+   削平成一条横线,看起来像「信号断了」,而不像室速。
+   这里的行高只能显示约 ±1.0 mV,而室性 QRS 可达 2.3 mV,
+   II/III 导(心电轴向下)尤其明显。
+   按「最近 2 秒内所有 ECG 导联的最大幅度」算所需量程:
+     · 下调快(0.35 s)—— 幅度突然变大时要立刻让开,否则那一下还是削顶;
+     · 恢复慢(1.6 s)—— 否则波形会在每次心跳上忽大忽小,晃得看不清;
+     · 除颤伪差不参与计算 —— 那是瞬态冲击,真机也不会为它降增益。
+   实际增益显示在行首(如 10 → 6.4 mm/mV),与真机一致。*/
+function ecgAgcStep(dt){
+  /* 三个量必须分清,否则增益会算错(实测会把 VT 的 QRS 削掉 5~8 px):
+     fullGain = 满增益下的 px/mV(gain × px/mm)—— 增益旋钮决定的「一格多大」;
+     room     = 单边可用像素(基线 0.52H → 下侧只剩 0.48H);
+     capT     = 为了装下当前最大幅度所需要的 px/mV。
+     旧算法拿 min(fullGain, H*0.44) 当分母,但 drawRow 里的 capV 同样是
+     min(fullGain×agc, H*0.44) —— 满增益先被行高截断时,agc 的比例关系
+     就不成立了,结果 AGC 以为自己已经让开,实际仍会顶到行底。*/
+  const H=S._waveH||(S.view.rows||100);
+  const pxPerMm=(S._waveW||380)/SCREEN_MM;
+  const fullGain=(S.view.gain||10)*pxPerMm;
+  const room=H*0.48;
+  S._agcAcc=(S._agcAcc||0)+dt;
+  /* 目标值的刷新周期取 0.12 s —— 太长会让增益「追不上」某一拍突然变大的
+     QRS(室速/尖端扭转的振幅逐拍演变),那一拍就会亚像素地顶到行边缘。
+     0.12 s + 0.12 s 的跟随 ⇒ 最坏延迟约 0.24 s,溢出可忽略。*/
+  if(S._agcAcc>=0.12){
+    S._agcAcc=0;
+    let mx=0;
+    if(!S.shockArt){
+      /* 只统计「正在显示的」心电导联 —— 真机的 AGC 也只看屏幕上的通道,
+         否则一个没显示的大幅导联会把整屏增益压得过低。
+         (PLTH/ART/RESP/CO₂ 不是心电导联,不参与) */
+      const shown=[];
+      for(const k of (S.view.leads||[])){
+        if(!(k in CH)) shown.push(LI[k]);          // CH 里的是非心电通道
+      }
+      if(!shown.length) for(let L2=0;L2<12;L2++) shown.push(L2);
+      /* 按「时间」采样,而不是按缓冲索引取点 ——
+         缓冲索引的推进速率取决于物理步长(浏览器 1/250 s,离线仿真 1/60 s),
+         用索引换算时间窗口会因环境而异,AGC 的判断随之失准。
+         这里直接对 evalLead 取样,任何环境下的窗口都是真实的 2 秒。*/
+      const step=0.02, span=2.0;
+      for(const L2 of shown){
+        if(L2===undefined) continue;
+        for(let ts=S.t; ts>S.t-span; ts-=step){
+          const v=Math.abs(evalLead(ts,L2));
+          if(v>mx) mx=v;
+        }
+      }
+    }
+    /* 要装下 mx,每 mV 最多给 capMax*0.94 像素 → 换算成增益系数 */
+    /* 目标:让最大幅度落在可用空间的 82% 以内。
+       ① 描边宽度 1.4 px 加上 shadowBlur 的光晕,实际渲染会再向外扩 2~3 px,
+          必须留余量才不会被光晕顶到行边缘;
+       ② mx 是「过去 2 秒」的最大值,而当前这一拍可能刚好比过去两秒更大
+          (室速/尖端扭转的振幅逐拍演变)。AGC 要等到下一次刷新(0.12 s)
+          再用 0.12 s 的时间常数跟上来 —— 这段延迟里如果一点余量都不留,
+          那一拍就会亚像素地顶到行边缘。留 18% 余量后实测 60 次零削顶。*/
+    const capT=(mx>0.02)?(room*0.82/mx):fullGain;
+    S._agcTarget=(capT<fullGain)?Math.max(0.10,capT/fullGain):1;
+  }
+  const tgt=(S._agcTarget===undefined)?1:S._agcTarget;
+  const cur=(S.gainAgc===undefined)?1:S.gainAgc;
+  /* 下调要快(0.12 s):尖端扭转这类心律的振幅在持续演变,
+     增益降慢一拍就会有一瞬顶到行边缘;恢复要慢(1.6 s):
+     否则波形会在每次心跳上忽大忽小,晃得看不清。真机的 AGC 也是这个快慢关系。*/
+  const k=1-Math.exp(-dt/(tgt<cur?0.12:1.6));
+  S.gainAgc=cur+(tgt-cur)*k;
+  if(S.gainAgc<0.10) S.gainAgc=0.10;      // 最多降到 1/10
+  if(S.gainAgc>1) S.gainAgc=1;
+}
 function drawAll(){
+  updateGridScale();
   document.querySelectorAll('#waveWrap .row').forEach(d=>{ if(d.offsetParent) drawRow(d); });
   drawTiles(); drawAlarmBar();
 }
 /* ---------- 数字区 ---------- */
 const TILES=[
- {k:'hr', cls:'t-hr', label:'HR', unit:'bpm', sub:'ECG',
-   get:()=>S.hr>0?Math.round(S.hr):'---', sub2:()=>rhyName()},
- {k:'spo2',cls:'t-sp',label:'SpO₂',unit:'%', sub:'脉搏波', small:true,
+ {k:'hr', cls:'t-hr', label:'HR', unit:'bpm', sub:'ECG', spark:'ECG',
+   get:()=>S.hr>0?(S.hrShow||Math.round(S.hr)):'---', sub2:()=>rhyName()},
+ {k:'spo2',cls:'t-sp',label:'SpO₂',unit:'%', sub:'脉搏波', small:true, spark:'PLTH',
    get:()=>{ const d=spo2Display(); return (d.v===null||d.v<=0)?'---':Math.round(d.v); },
    sub2:()=>{ const d=spo2Display(); return (d.dead?'✝ ':(d.ok?'':'⚠无信号 '))+'PI '+(S.perfIdx||0).toFixed(1)+' · SvO₂ '+S.svo2.toFixed(0)+'%'; }},
- {k:'art',cls:'t-bp',label:'ART 有创',unit:'mmHg', sub:'桡动脉', small:true,
+ {k:'art',cls:'t-bp',label:'ART 有创',unit:'mmHg', sub:'桡动脉', small:true, spark:'ART',
    get:()=>{
      if(!S.artLine)return '--/--';
      if(S.dead)return '0/0';
@@ -1763,19 +3339,65 @@ const TILES=[
      return '待测量 · 点底部「测压」';},
    lv:()=>{ if(!S.nibpRes||Date.now()-S.nibpRes.t>300000)return 0;
      const m=S.nibpRes.map; return m<S.alarm.mapLo?1:(m<45?2:0);}},
- {k:'rr', cls:'t-rr',label:'RR', unit:'/min', sub:'呼吸', small:true,
+ {k:'rr', cls:'t-rr',label:'RR', unit:'/min', sub:'呼吸', small:true, spark:'RESP',
    get:()=>S.rrInt>0?Math.round(S.rrInt):'---',
    sub2:()=>'EtCO₂ '+Math.round(S.etco2||0)+' · PaCO₂ '+Math.round(S.paco2)},
  {k:'t',  cls:'t-tp',label:'TEMP',unit:'℃', sub:'酸碱/代谢', small:true,
    get:()=>S.temp.toFixed(1),
    sub2:()=>'pH '+S.ph.toFixed(2)+' · Lac '+S.lactate.toFixed(1)},
 ];
+/* ---------- 数字面板右下角的迷你波形(sparkline) ----------
+   真机的 SpO₂ / 血压 / 心率数字旁都带一小段波形,
+   用来一眼看出「有没有脉搏、波形形态好不好」——
+   数字能说「96%」,但说不出「波形还有没有、是不是在衰减」。
+   .spark 的样式一直留在 CSS 里,绘制代码却在开发中丢了:
+   数字还在、波形没了 —— 这正是「血氧波形没了」的原因。*/
+const SPARKS={
+  ECG :{src:()=>ecgBuf[LI['II']], lo:-1.8, hi:1.8},
+  PLTH:{src:()=>bufPleth,        lo:0.25, hi:1.35},
+  ART :{src:()=>bufArt,          lo:0,    hi:()=>Math.max(60,Math.ceil((S.sbp+20)/40)*40)},
+  RESP:{src:()=>bufResp,         lo:-1.2, hi:1.2}
+};
+function drawSpark(t,color){
+  const sp=SPARKS[t.spark]; if(!sp) return;
+  const cv=t._cv; if(!cv) return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const W=cv.width/dpr, H=cv.height/dpr;
+  if(!(W>0&&H>0)) return;
+  const ctx=cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  if(t.spark==='ART'&&!S.artLine) return;          // 未置管 → 没有有创波形可画
+  const buf=sp.src(); if(!buf) return;
+  const lo=sp.lo, hi=(typeof sp.hi==='function')?sp.hi():sp.hi;
+  if(!(hi>lo)) return;
+  /* 迷你图显示 2.5 秒:足够看出 2~3 个心搏的形态,又不至于挤成一团 */
+  const nS=Math.round(2.5*FS), N=Math.min(256,Math.round(W*4));
+  const yOf=v=>{ const y=H-1-((v-lo)/(hi-lo))*(H-2); return y<0.5?0.5:(y>H-0.5?H-0.5:y); };
+  ctx.strokeStyle=color; ctx.lineWidth=1.1; ctx.lineJoin='round'; ctx.lineCap='round';
+  ctx.beginPath();
+  for(let j=0;j<N;j++){
+    const back=Math.round((1-j/(N-1))*nS);
+    const v=buf[gmod(gIdx-back)];
+    const x=(j/(N-1))*W, y=yOf(v);
+    if(j===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+}
 function buildTiles(){
   const el=document.getElementById('tiles'); el.innerHTML='';
-  TILES.forEach(t=>{ const d=document.createElement('div'); d.className='tile '+t.cls+(t.small?' small':''); d.id='tile-'+t.k;
+  TILES.forEach(t=>{ const d=document.createElement('div'); d.className='tile '+t.cls+(t.small?' small':'')+(t.spark?' has-spark':''); d.id='tile-'+t.k;
     d.innerHTML='<div class="k"><span>'+t.label+'</span><span>'+t.sub+'</span></div>'+
-      '<div><span class="v">--</span><span class="u">'+t.unit+'</span></div><div class="sub"></div>';
-    el.appendChild(d); });
+      '<div><span class="v">--</span><span class="u">'+t.unit+'</span></div><div class="sub"></div>'+
+      (t.spark?'<canvas class="spark"></canvas>':'');
+    el.appendChild(d);
+    if(t.spark){
+      t._cv=d.querySelector('canvas.spark');
+      /* 尺寸由 CSS 固定(52×16),直接按 dpr 分配位图即可 —— 不依赖布局测量 */
+      const dpr=Math.min(2,window.devicePixelRatio||1);
+      t._cv.width=Math.round(44*dpr); t._cv.height=Math.round(15*dpr);
+    }
+  });
 }
 let tileHist={};
 function drawTiles(){
@@ -1790,6 +3412,12 @@ function drawTiles(){
     if(t.k==='t'){ if(S.ph<7.25||S.lactate>4)lv=1; }
     if(t.lv) lv=t.lv();
     d.classList.toggle('alarmL',lv===1); d.classList.toggle('alarmH',lv===2);
+    if(t.spark){
+      /* 迷你波形每 2 帧刷新一次(30 Hz 对 15 px 高的小图足够),
+         省下每帧重画 4 段波形的开销 */
+      S.sparkTick=(S.sparkTick||0)+1;
+      if((S.sparkTick&1)===0) drawSpark(t,getComputedStyle(d).color||'#39ff88');
+    }
   });
 }
 function drawAlarmBar(){
@@ -1935,6 +3563,66 @@ function measure12(){
    13. UI 构建
    ============================================================ */
 function h(tag,cls,html){ const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; }
+/* ══ 主界面(首页)══════════════════════════════════════════════
+   两套背景图:桌面端 / 手机端。留空则主界面用白色底。
+   ① 最省事:直接在下面 HOME_BG 里填图片路径
+   ② 或者在「设置 → 主界面背景」里上传,存在本机 localStorage
+   背景图会自动按当前屏幕比例选:宽屏用桌面图,窄屏用手机图。*/
+const HOME_BG={ desk:'', mob:'' };       // ← 在这里填,如 'img/home-desktop.jpg'
+const HBG_KEY='icu_home_bg_v1';
+function homeBgSaved(){
+  try{ const v=JSON.parse(localStorage.getItem(HBG_KEY)||'{}'); return (v&&typeof v==='object')?v:{}; }
+  catch(e){ return {}; }
+}
+function homeBgSave(o){ try{ localStorage.setItem(HBG_KEY, JSON.stringify(o||{})); }catch(e){} }
+function applyHomeBg(){
+  const pg=document.getElementById('pgHome'); if(!pg) return;
+  const d=document.getElementById('bgDesk'), m=document.getElementById('bgMob');
+  const sv=homeBgSaved();
+  /* 注意:给 <img> 设 src='' 后,img.src 会返回当前页面 URL(不是空串),
+     用它判断会误以为「有图」→ 空图会显示成破图图标。
+     所以统一走 getAttribute / removeAttribute。*/
+  const put=(el,val)=>{
+    if(!el) return '';
+    if(val){ el.setAttribute('src',val); el.classList.remove('hide'); }
+    else { el.removeAttribute('src'); el.classList.add('hide'); }
+    return val;
+  };
+  const dv=sv.desk||HOME_BG.desk||'', mv=sv.mob||HOME_BG.mob||'';
+  put(d,dv); put(m,mv);
+  const has=!!(dv||mv);
+  pg.classList.toggle('nobg',!has);
+  const sh=pg.querySelector('.homeShade');
+  if(sh) sh.style.display=has?'':'none';
+}
+/* 从设置里上传背景图(转 base64 存本机) */
+function homeBgPick(kind){
+  const inp=document.createElement('input');
+  inp.type='file'; inp.accept='image/*';
+  inp.onchange=()=>{
+    const f=inp.files&&inp.files[0]; if(!f) return;
+    if(f.size>3.2*1024*1024){ toast('图片太大(超过 3 MB),换一张小点的'); return; }
+    const r=new FileReader();
+    r.onload=()=>{
+      const o=homeBgSaved(); o[kind]=r.result; homeBgSave(o); applyHomeBg();
+      toast(kind==='desk'?'已设置桌面端背景':'已设置手机端背景');
+    };
+    r.readAsDataURL(f);
+  };
+  inp.click();
+}
+function goHome(){
+  const pg=document.getElementById('pgHome'); if(!pg) return;
+  closeSheet(); closeDrawer();
+  pg.classList.remove('off');
+  if(document.body&&document.body.classList) document.body.classList.add('atHome');
+  applyHomeBg();
+}
+function goMonitor(){
+  const pg=document.getElementById('pgHome'); if(pg) pg.classList.add('off');
+  if(document.body&&document.body.classList) document.body.classList.remove('atHome');
+}
+
 function openSheet(title,build){
   document.getElementById('sheetTitle').textContent=title;
   const b=document.getElementById('sheetBody'); b.innerHTML=''; build(b);
@@ -2000,6 +3688,7 @@ const MENU=[
  {i:'💧',n:'出入量平衡',f:()=>{closeDrawer();openIO();}},
  {i:'📋',n:'事件日志',f:()=>{closeDrawer();openLog();}},
  {i:'❓',n:'说明',f:()=>{closeDrawer();openAbout();}},
+ {i:'🏠',n:'返回主界面',sub:'退出监护',f:()=>{closeDrawer();goHome();}},
 ];
 let drawerSoon=null;
 function renderDrawerSoon(){ clearTimeout(drawerSoon); drawerSoon=setTimeout(renderDrawer,300); }
@@ -2042,7 +3731,8 @@ function openSettings(){
     b.appendChild(h('div','note','点击开关波形通道,上下顺序即显示顺序。'));
     ctlSelect(g,'扫速',[['12.5','12.5 mm/s'],['25','25 mm/s(标准)'],['50','50 mm/s']],()=>S.view.speed,v=>{S.view.speed=parseFloat(v);buildRows();});
     ctlSelect(g,'增益',[['5','5 mm/mV'],['10','10 mm/mV'],['20','20 mm/mV']],()=>S.view.gain,v=>{S.view.gain=parseFloat(v);});
-    ctlSlider(g,'行高',()=>S.view.rows,v=>{S.view.rows=v;buildRows();},56,140,2,v=>v+'px');
+    ctlSlider(g,'行高',()=>(S.view.rowsAuto===false?S.view.rows:autoRowH((S.view.leads||[]).filter(k=>(k!=='ART')||S.artLine).length)),
+      v=>{S.view.rows=v; S.view.rowsAuto=false; buildRows();},56,140,2,v=>v+'px');
     ctlSlider(g,'扫描倍速',()=>S.view.scanSpeed,v=>S.view.scanSpeed=v,0.5,4,.5,
       v=>'×'+v.toFixed(1)+'（每屏 '+(SCREEN_MM/S.view.speed/v).toFixed(2)+' s）');
     ctlSelect(g,'波形颜色',[['channel','按通道(ECG绿/SpO₂青/BP红)'],['green','全绿'],['white','全白'],['yellow','全黄']],()=>S.view.traceColor,v=>S.view.traceColor=v);
@@ -2117,6 +3807,57 @@ function openSettings(){
       '· 房扑多自行转为房颤;阵发性室上速多数自限;持续性室速有 6% 概率自行终止'));
 
     // 报警
+    /* ══ 室性心律 · 形态、频率与各类波形的出现概率 ══ */
+    g=grp(b,'④c 室性心律(室速 / 室扑 / 尖端扭转)');
+    const curR=()=>RHY[S.rhythmForce||S.rhythm]||RHY.sinus;
+    const HzOf=()=>{const r=curR(); return r.setHz||(r.setHz===0?(r.rate||1)*(S.base.hrBase||70)/60:0);};
+    const lblHz=h('div','note');
+    const updV=()=>{
+      const r=curR();
+      lblHz.innerHTML='当前心律 <b style="color:#8fb0c8">'+rhyName()+'</b> · '+
+        '目标频率 <b style="color:#39ff88">'+(HzOf()*60).toFixed(0)+' bpm</b> · '+
+        '实际 <b>'+Math.round(S.hr||0)+' bpm</b><br>'+
+        (r.wide?'去组织化进度 '+Math.round((S.vent.smoothNow||0)*100)+'%  '+(r.poly?('乱度 '+Math.round((S.vent.chaos||0)*100)+'%'):''):'')+
+        (r.twist?('  演变周期 '+Math.round(S.vent.tdpCycle||10)+' 拍'):'');
+    };
+    ctlSlider(g,'室速目标频率',()=>HzOf(),v=>{ const r=curR(); if(r.wide||r.flutterV) r.setHz=clamp(v,1.2,5.0); updV(); },
+      1.5,4.5,.05,v=>(v*60).toFixed(0)+' bpm');
+    ctlSlider(g,'TdP 振幅演变周期',()=>S.vent.tdpCycle,v=>S.vent.tdpCycle=Math.round(v),4,30,1,v=>Math.round(v)+' 拍/周期');
+    ctlSlider(g,'夺获波概率',()=>S.vent.capture,v=>S.vent.capture=v,0,0.25,.005,v=>(v*100).toFixed(1)+'%');
+    ctlSlider(g,'融合波概率',()=>S.vent.fusion,v=>S.vent.fusion=v,0,0.25,.005,v=>(v*100).toFixed(1)+'%');
+    ctlSlider(g,'夺获后转复窦性',()=>S.vent.roscAfter,v=>S.vent.roscAfter=v,0,1,.05,v=>(v*100).toFixed(0)+'%');
+    ctlSlider(g,'室扑高度',()=>S.vent.vpAmp,v=>S.vent.vpAmp=v,0.3,2.0,.05,v=>(v*2).toFixed(1)+' 格');
+    ctlSlider(g,'VT 峰顶劈裂概率',()=>S.vent.vtNotch,v=>S.vent.vtNotch=v,0,1,.05,v=>(v*100).toFixed(0)+'%');
+    ctlSlider(g,'室扑峰顶圆滑',()=>S.vent.vpSharp,v=>S.vent.vpSharp=v,0.2,0.95,.02,v=>v.toFixed(2));
+    ctlSlider(g,'偶发室早频率',()=>S.vent.pvcRate,v=>S.vent.pvcRate=v,0,30,.5,v=>v.toFixed(1)+' 次/分');
+    ctlSlider(g,'RVOT 型占比',()=>S.vent.rvotMix,v=>S.vent.rvotMix=v,0,1,.05,v=>(v*100).toFixed(0)+'%');
+    ctlSlider(g,'室早诱发 TdP 概率',()=>S.vent.rvotTdpP,v=>S.vent.rvotTdpP=v,0,1,.05,v=>(v*100).toFixed(0)+'%');
+    g.appendChild(lblHz);
+    g.appendChild(h('div','note',
+      '<b style="color:#8fb0c8">单形性 VT</b>:形态逐拍一致,QRS 随病程逐渐变宽变圆滑 → 失去 QRS-T 边界 → 演变成室扑<br>'+
+      '<b style="color:#ffd23f">多形性 VT</b>:每拍轴/振幅都变,越到后期越乱,但 <b>QRS 骨架始终可辨认</b>(这是它与室颤的分界)<br>'+
+      '<b style="color:#ff8078">尖端扭转 TdP</b>:整个 QRS-T 复合波绕基线连续扭转 —— 一个周期由正到负,下一个周期再由负到正;基线保持平稳不动<br>'+
+      '<b style="color:#5fd8ff">夺获 / 融合</b>:偶发窦性激动插入宽 QRS 串 —— 纯窦性窄 QRS 是「夺获」,形态居中是「融合波」<br>'+
+      '<b style="color:#5fd8ff">转复</b>:每个夺获波都有一定概率让室性心律终止、恢复窦性节律 —— 夺获搏动往往就是转复开始<br>'+
+      '<b style="color:#7ee081">室扑高度</b>:纵向一格 = 1 mV,标称占两个大格;高度带 ±0.3 mV 随机起伏,并随血压走低而衰减(失去组织化)<br>'+
+      '<b style="color:#c9a0ff">偶发室早</b>:频率随生理状态浮动(心率快、低钾低镁、缺血、胺碘酮都会让早搏变多)。'+
+      '其中一部分是<b>右室流出道型</b>(束支内激动,QRS 呈左束支阻滞样但相对窄、电轴左偏)'+
+      '<br><b style="color:#c9a0ff">诱发尖端扭转</b>:看早搏落在前一搏 T 波的<u>哪个位置</u> —— '+
+      'ST 段几乎无害,T 波上升支中等,<b style="color:#ff8078">T 波峰顶(易损期)最危险</b>;'+
+      '而「短-长-短」序列里第二个更短的早搏,正好落进被拉长的 T 波峰顶'));
+    setTimeout(updV,60);
+
+    g=grp(b,'④d 监护行为(真机的自动化动作)');
+    ctlSlider(g,'NIBP 自动测量间隔',()=>S.nibp.auto,v=>S.nibp.auto=v,0,300,60,
+      v=>v?Math.round(v/60)+' 分钟':'关');
+    ctlSlider(g,'SpO₂ 显示滞后',()=>S.spo2Lag,v=>S.spo2Lag=v,0,20,1,
+      v=>v?v+' s':'即时');
+    g.appendChild(h('div','note',
+      '<b style="color:#8fb0c8">NIBP 自动测量</b>:真机按设定间隔自动上袖带测压,读数旁标「x 分钟前测得」。'+
+      '间隔 0 = 只在手动点「测压」时测量<br>'+
+      '<b style="color:#39d7f2">SpO₂ 显示滞后</b>:脉氧探头 1 Hz 更新,显示值滞后实际 8~16 秒'+
+      '(数采缓冲 + 探头极化),所以血氧变化时数字不会立刻跟上 —— ROSC 后爬升会慢半拍。设为 0 即为即时'));
+
     g=grp(b,'⑤ 报警阈值');
     ctlSlider(g,'HR 上限',()=>S.alarm.hrHi,v=>S.alarm.hrHi=v,90,200,1,v=>v);
     ctlSlider(g,'HR 下限',()=>S.alarm.hrLo,v=>S.alarm.hrLo=v,30,80,1,v=>v);
@@ -2136,6 +3877,32 @@ function openSettings(){
     ctlSlider(g,'锁定 SpO₂ (0=不锁)',()=>S.spo2Lock||0,v=>S.spo2Lock=(v?v:0),0,100,1,v=>v?v+'%':'关');
     ctlSlider(g,'锁定 MAP (0=不锁)',()=>S.mapLock||0,v=>S.mapLock=(v?v:0),0,140,1,v=>v?v+' mmHg':'关');
     ctlSlider(g,'时间倍率',()=>S.timeScale,v=>S.timeScale=v,.1,4,.1,v=>'×'+v.toFixed(1));
+
+    /* ── ⑤ 主界面背景(首页用) ──
+       两套图:桌面端 / 手机端,按屏幕宽度自动选用。
+       也可以直接在代码顶部 HOME_BG 里填路径,两种方式并存。 */
+    g=grp(b,'⑤ 主界面背景');
+    g.appendChild(h('div','note','主界面(首页)有两套背景图:宽屏用桌面端,窄屏用手机端。都不设置时主界面是白色底。'));
+    (function(){
+      const sv=homeBgSaved();
+      const mk=(label,key,ph)=>{
+        const row=h('div','rowi');
+        row.appendChild(h('div','lb',label));
+        const bt=h('div','btn','选择图片'); bt.onclick=()=>homeBgPick(key);
+        bt.style.padding='7px 12px'; bt.style.fontSize='12px'; bt.style.whiteSpace='nowrap';
+        row.appendChild(bt);
+        const cl=h('div','btn','清除'); cl.onclick=()=>{ const o=homeBgSaved(); delete o[key]; homeBgSave(o); applyHomeBg(); toast('已清除'); };
+        cl.style.padding='7px 12px'; cl.style.fontSize='12px'; cl.style.whiteSpace='nowrap';
+        row.appendChild(cl);
+        g.appendChild(row);
+        g.appendChild(h('div','note',(sv[key]||HOME_BG[key])?('已设置:'+(sv[key]?'本机上传':'代码内置')):ph));
+      };
+      mk('桌面端背景','desk','未设置');
+      mk('手机端背景','mob','未设置');
+      const pv=h('div','btn','👁 预览主界面'); pv.onclick=()=>{ goHome(); };
+      pv.style.marginTop='6px';
+      g.appendChild(pv);
+    })();
 
     const r=h('div','bgrid');
     const rb=h('div','btn','↺ 恢复默认'); rb.onclick=()=>{ S.land={ant:0,inf:0,lat:0,lbbb:0,rbbb:0,qwave:0,lvh:0,rv5:0};
@@ -2168,7 +3935,8 @@ function openPreset(){
       chips.appendChild(c);
     });
     g2.appendChild(chips);
-    g2.appendChild(h('div','note','PLTH=脉搏波(血氧通道),ART=有创动脉压,RESP=阻抗呼吸波,CO₂=呼末二氧化碳波形。'+
+    g2.appendChild(h('div','note','「血氧 SpO₂」= 脉搏波(PLTH),由血氧探头测得;「动脉压」= 有创动脉压;'+
+      '「呼吸」= 阻抗呼吸波;「EtCO₂」= 呼末二氧化碳波形。'+
       '12 个心电导联(Ⅰ、Ⅱ、Ⅲ、aVR、aVL、aVF、V1–V6)也在这个列表里。'));
     const g3=grp(b,'当前显示顺序');
     g3.appendChild(h('div','note',S.view.leads.map(k=>k in CH?CH[k].l:k).join(' → ')));
@@ -2322,13 +4090,13 @@ function openNibp(){
     ctlSlider(g,'放气速度',()=>N.deflate,v=>N.deflate=v,3,20,1,v=>v+' mmHg/s');
     const r=h('div','bgrid'); r.style.marginTop='10px';
     const b1=h('div','btn pri',N.st==='idle'?'▶ 开始测量':'■ 停止'); b1.onclick=()=>{
-      if(N.st==='idle'){ N.st='inflate'; N.cuff=0; N.peak=0; N.peakCuff=0; N.sbpx=0; N.dbpx=0; N.hist=[]; S.cuff=0; audioInit(); }
+      if(startNibp()) audioInit();
       else { N.st='idle'; S.cuff=0; }
       b1.textContent=N.st==='idle'?'▶ 开始测量':'■ 停止'; };
     const b2=h('div','btn','自动循环'); let auto=N.auto; b2.onclick=()=>{ N.auto=!auto; b2.classList.toggle('pri',auto);
-      if(auto&&N.st==='idle'){ N.st='inflate'; N.cuff=0;N.peak=0;N.sbpx=0;N.dbpx=0;N.hist=[];S.cuff=0; } b1.textContent=N.st==='idle'?'▶ 开始测量':'■ 停止'; };
+      if(auto) startNibp(); b1.textContent=N.st==='idle'?'▶ 开始测量':'■ 停止'; };
     r.appendChild(b1); r.appendChild(b2); g.appendChild(r);
-    if(N.st==='idle'&&auto){ N.st='inflate'; N.cuff=0;N.peak=0;N.sbpx=0;N.dbpx=0;N.hist=[];S.cuff=0; }
+    if(auto) startNibp();
     b2.classList.toggle('pri',!!auto);
     const g2=grp(b,'最近结果');
     g2.appendChild(h('div','note',S.nibpRes?('SBP '+S.nibpRes.sbp+' / DBP '+S.nibpRes.dbp+' / MAP '+S.nibpRes.map+' mmHg'):'尚无结果'));
@@ -2350,8 +4118,30 @@ function openCpr(){
     ctlSlider(g,'按压深度',()=>S.cpr.depth,v=>S.cpr.depth=v,3,6,.5,v=>v.toFixed(1)+' cm');
     ctlSelect(g,'按压:通气比',[['30','30 : 2'],['15','15 : 2']],()=>S.cpr.ratio,v=>S.cpr.ratio=+v);
     ctlSwitch(g,'按压通气(暂停胸外按压)',()=>!!S.cpr.vent,v=>S.cpr.vent=v);
+    ctlSlider(g,'室颤转室速概率',()=>S.cpr.vfToVt,v=>S.cpr.vfToVt=v,0,0.2,0.005,
+      v=>(v*100).toFixed(1)+' %/秒');
+    const rvLbl=h('div','note');
+    const updRv=()=>{ const rv=clamp(S.cpr.revive||0,0,1), pt=S.cpr.pressT||0;
+      /* 状态文字按「连续有效按压时长」给进度:
+         0~20 s 心肌仍缺血(一条直线)→ 20 s 起出现细颤 → 50 s 达到室颤 */
+      let st, col='#ffd23f';
+      if(!S.cpr.active) st='未开始按压';
+      else if(pt<CPR_ONSET) st='按压 '+pt.toFixed(0)+' s · 心室电活动尚未恢复(约需 '+CPR_ONSET+' s)';
+      else if(rv<1){ const left=Math.max(0,Math.ceil(CPR_TOVF-pt));
+        st='心室电活动已萌动 · 细颤逐渐变粗(约 '+left+' s 达到室颤)'; }
+      else { st='心室电活动已恢复 · 可除颤'; col='39ff88'; }
+      rvLbl.innerHTML='<b style="color:#8fb0c8">复苏状态</b>: '+st+
+        ' <span style="color:#'+col+'">'+Math.round(rv*100)+'%</span>'+
+        ' · 有效按压 '+pt.toFixed(0)+' s'+
+        ' · PI '+(S.perfIdx||0).toFixed(1)+' · SpO₂ '+Math.round(S.spo2||0)+'% · MAP '+Math.round(S.map||0)+' mmHg'; };
+    g.appendChild(rvLbl); setInterval(updRv,500); updRv();
     g.appendChild(h('div','note','按压会在心电图上叠加真实的胸壁运动伪差,并维持 MAP ≈ 38–70 mmHg 以保障冠脉/脑灌注。'+
-      '持续按压可显著提高除颤转复概率(模型中 ×1.35)。'));
+      '持续按压可显著提高除颤转复概率(模型中 ×1.35)。<br>'+
+      '停搏状态下,心肌的电活动是<b>逐渐</b>回来的,不是一下子出现:'+
+      '按压满 '+CPR_ONSET+' s 才在基线上出现一点点细颤,继续按到 '+CPR_TOVF+' s 波形逐渐变粗成为<b>可除颤的室颤</b>;'+
+      '此后室颤在按压维持下有极小概率自行组织成室速(见上方概率滑条)。<br>'+
+      '必须<b>一边按压一边通气</b>:停搏时血氧会持续下降,灌注不达标则电活动恢复不了,心电图一直是一条直线。'+
+      '中断按压后进展会回退 —— 心肌重新缺氧,已攒出的电活动也会消退。'));
     const g2=grp(b,'快速操作');
     const mk=(t,f)=>{ const c=h('div','btn',t); c.style.marginBottom='8px'; c.onclick=f; g2.appendChild(c); };
     mk('💊 肾上腺素 1 mg',()=>giveDrug('epi',1));
@@ -2645,6 +4435,8 @@ function openECG(){
     g3.appendChild(h('div','note','洋地黄 → ST 段鱼钩样下斜(aVR、V5 最典型)<br>'+
       '胺碘酮 → QT 延长(尖端扭转风险↑) + QRS 轻度增宽<br>普鲁卡因胺 → QRS 明显增宽'));
 
+    /* ══ 室性心律形态与频率 ══ */
+
     const g4=grp(b,'心肌缺血');
     ctlSlider(g4,'缺血程度',()=>S.isch.sev,v=>S.isch.sev=v,0,1,.05,v=>v.toFixed(2));
     ctlSlider(g4,'应激(运动/疼痛)',()=>S.isch.on,v=>S.isch.on=v,0,1,.05,v=>v.toFixed(2));
@@ -2777,10 +4569,12 @@ document.addEventListener('keydown',e=>{
   if(e.key===' '){ e.preventDefault(); S.silenced=!S.silenced; if(S.silenced)S.silenceUntil=Date.now()+120000; }
   if(e.key.toLowerCase()==='d'&&!S.defib.st.match(/ready|fired/)) defibShock();
   if(e.key.toLowerCase()==='c') defibCharge();
-  if(e.key.toLowerCase()==='n'){ const N=S.nibp; if(N.st==='idle'){N.st='inflate';N.cuff=0;N.peak=0;N.sbpx=0;N.dbpx=0;N.hist=[];S.cuff=0;} }
+  if(e.key.toLowerCase()==='n'){ startNibp(); }
 });
 let resizeT=null;
 window.addEventListener('resize',()=>{ clearTimeout(resizeT); resizeT=setTimeout(()=>{
+  /* 屏幕尺寸变化 → 行高重新均分(除非用户手动固定过) */
+  if(S.view.rowsAuto!==false) buildRows();
   document.querySelectorAll('#waveWrap canvas').forEach(fitCanvas);
   if(document.getElementById('pg12').classList.contains('on'))draw12();
 },160); });
@@ -2830,6 +4624,14 @@ function frame(now){
   setTimeout(()=>{ if(S.activeAlarms.length===0) toast('左滑菜单 →「波形组合」可开血氧 / 血压波形'); },900);
   setTimeout(draw12,400);
   requestAnimationFrame(frame);
+  /* 主界面:默认停在首页,点「进入监护」才开始操作 */
+  const be=document.getElementById('btnEnter');
+  if(be) be.onclick=goMonitor;
+  const bs=document.getElementById('btnSet');
+  if(bs) bs.onclick=()=>{ goMonitor(); setTimeout(()=>openSettings(),80); };
+  const hb=document.getElementById('homeBtn');
+  if(hb) hb.onclick=goHome;
+  goHome();
 })();
 </script>
 </body>
