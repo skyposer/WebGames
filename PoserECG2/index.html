@@ -38,8 +38,8 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);co
   /* [改 2026-12-30] 更像真机(参考 Philips IntelliVue):波形占左侧大块,
      数字块整列排在右侧(6 块竖排 1 列),不再压在上方。*/
   grid-template-columns:minmax(0,1fr) minmax(27%,calc(31% + .15rem));   /* [改 2027-01-01] 右边数字列占地缩小一点 */
-  grid-template-rows:auto auto minmax(0,1fr) auto auto;
-  grid-template-areas:"top top" "alarm alarm" "waves nums" "brain brain" "quick quick";
+  grid-template-rows:auto auto minmax(0,1fr) auto auto auto;   /* [新 2027-01-01] 心肌损伤条单独一行 */
+  grid-template-areas:"top top" "alarm alarm" "waves nums" "brain brain" "injury injury" "quick quick";
   background:var(--bg);
 }
 .topbar{grid-area:top}
@@ -56,6 +56,9 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);co
 .brainbar b{flex:0 0 auto;min-width:2.3em;text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
 .brainbar .st{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;color:#8fa3b5}
 body.uiWhite .brainbar{background:#f2f5f8;border-top-color:#c8d4de}
+/* [新 2027-01-01] 主界面下方「心肌损伤」进度条(与脑死亡进程条同款,单独一行) */
+.brainbar.injbar{grid-area:injury}
+body.uiWhite .brainbar.injbar{background:#f2f5f8;border-top-color:#c8d4de}
 /* ---- 横屏:真监护仪布局(波形在左、数字在右,全部正立)---- */
 body.lay-land{
   --numw:min(296px,33%);   /* [改 2027-01-01] 340/38% → 296/33%:数字列占地缩小一点 */
@@ -63,12 +66,13 @@ body.lay-land{
 }
 body.lay-land #app{
   grid-template-columns:minmax(0,1fr) var(--numw);
-  grid-template-rows:auto auto minmax(0,1fr) auto auto;
+  grid-template-rows:auto auto minmax(0,1fr) auto auto auto;
   grid-template-areas:
     "top   top"
     "alarm alarm"
     "waves nums"
     "brain brain"
+    "injury injury"
     "quick quick";
 }
 /* 数字块整块搬到右列:6 个数字块排 2 列 × 3 行,和竖屏用同一套数字块 */
@@ -587,12 +591,13 @@ html.rot90 .chBody{padding-left:.75rem;padding-right:.75rem}
    舞台宽(强制横屏 844)时自动分成 2 列 × 3 行。*/
 body.lay-rot #app{
   grid-template-columns:minmax(0,1fr) 33%;   /* [改 2027-01-01] 38% → 33% */
-  grid-template-rows:auto auto minmax(0,1fr) auto auto;
+  grid-template-rows:auto auto minmax(0,1fr) auto auto auto;
   grid-template-areas:
     "top   top"
     "alarm alarm"
     "waves nums"
     "brain brain"
+    "injury injury"
     "quick quick";
 }
 body.lay-rot .tiles{
@@ -739,6 +744,7 @@ body[data-acc] .grp>h4{color:var(--acc)}
   <div class="tiles" id="tiles"></div>
   <div class="wavewrap" id="waveWrap"></div>
   <div id="brainBar" class="brainbar"></div>
+  <div id="injBar" class="brainbar injbar"></div>
   <nav class="quickbar">
     <button id="menuBtn" title="菜单"><i data-ico="menu"></i><span>菜单</span></button>
     <button id="homeBtn" title="返回主界面"><i data-ico="home"></i><span>主屏</span></button>
@@ -986,6 +992,14 @@ const S={
   /* [新 2027-01-03] ECMO(VA 体外膜肺氧合)+ 脑死亡进程(0~100%,循环恢复后逐步回落) */
   ecmo:{on:false,rpm:3000,flow:0,sweep:3.5,fio2:0.6,batt:100,recT:0,recOK:false},
   brain:{proc:0},
+  /* [新 2027-01-01] 心肌损伤(0~100):未开通的心梗/缺血/循环骤停/低血压/低氧持续积累;
+     peak=历史峰值; recCap=已达标可挽回的百分点上限(PCI/IABP/ECMO/极化液/稳定灌注);
+     repT=再灌注心律失常观察窗(秒); pci=支架已开通。floor=max(0,peak-recCap) 为不可逆部分 */
+  inj:{v:0,peak:0,recCap:0,floor:0,pci:false,repT:0,_rate:0},
+  /* [新 2027-01-01] IABP 主动脉内球囊反搏:on 开关; ratio 反搏比例(1=1:1, 2=1:2, 3=1:3) */
+  iabp:{on:false,ratio:1},
+  /* [新 2027-01-01] 心导管室 PCI 支架:stage 0 未造影 / 1 造影 / 2 球囊扩张 / 3 支架植入; vs=罪犯血管列表; done=已开通 */
+  pci:{stage:0,done:false,vs:[],t:0},
   /* revive = 心室电活动恢复进度(0~1);pressT = 连续有效按压累计秒数;
      vfToVt = 室颤在按压下自行组织成室速的概率(每秒,默认 1%) */
   cpr:{active:false,rate:110,depth:5,lastT:0,ratio:30,revive:0,pressT:0,vfToVt:0.01},
@@ -2151,6 +2165,9 @@ function hemodynamics(dt){
   svr=clamp(svr + (P.nor||0)*42 + (P.dop||0)*0.45 - (P.dob||0)*0.10 - (P.nip||0)*0.95 - (P.mil||0)*1.9, 4, 45);
   contract=clamp(contract + (P.dop||0)*0.012 + (P.dob||0)*0.017 + (P.mil||0)*0.26, 0.03, 2.4);
   if(_peepH>0) vol=clamp(vol - _peepH*1.15, 35, 180);
+  /* [新 2027-01-01] IABP:下一拍收缩前球囊放气 → 左室后负荷↓ → 体循环阻力约 -8% */
+  const _iabpOn=!!(S.iabp&&S.iabp.on&&S.pulsePresent);
+  if(_iabpOn) svr=clamp(svr*0.95,4,45);
   // --- 酸中毒/缺氧/发热 抑制收缩力
   const acid=clamp((7.32-S.ph)*1.2,0,0.25);
   contract*=clamp(1-acid,0.78,1);
@@ -2165,6 +2182,8 @@ function hemodynamics(dt){
   if(noEjectionRhythm(rh)) contract*=0.02;
   // 除颤后心肌顿抑
   if(S.stun>0) contract*=clamp(S.stun,0.15,1);
+  /* [新 2027-01-01] 心肌损伤(梗死/缺血/骤停累积):坏死+顿抑心肌 → 收缩力下降(损伤 100% 时最多 -55%) */
+  if(S.inj) contract*=clamp(1-0.55*clamp((S.inj.v||0)/100,0,1),0.45,1);
   // 交感代偿:早期靠血管收缩把血压撑住;储备耗竭后这部分代偿消失 → 血压断崖
   const comp=(S.prog.comp===undefined?1:S.prog.comp);
   const sDrop=clamp(1-Math.max(0,(S.vrate||S.hr||70)-70)*0.0035,0.62,1);
@@ -2278,6 +2297,17 @@ function hemodynamics(dt){
   S.sbp=m+p*0.66; S.dbp=m-p*0.34;
   if(S.mapLock>0) m=S.mapLock;
   S.sbp=clamp(S.sbp,0,260); S.dbp=clamp(S.dbp,0,180); S.map=clamp(m,0,200);
+  /* [新 2027-01-01] IABP 舒张期球囊充气 → 主动脉舒张压(反搏压)抬高、MAP 净升;
+     同时记下「未反搏基准」(sbp0 / dbp-iabpAug / map-iabpMapAdd) 给 ART 波形重建自身搏动用 */
+  S.iabpAug=0; S.iabpMapAdd=0; S.iabpSbpMul=1; S.sbp0=S.sbp; S.dbp0=S.dbp; S.map0=S.map;
+  if(_iabpOn&&S.pulsePresent){
+    const _pp0=Math.max(1,S.pp||pp);
+    const _aug=clamp(0.44*_pp0+9,15,44);         // 舒张期增压 mmHg(典型 +22~35)
+    S.iabpAug=_aug; S.iabpMapAdd=_aug*0.40; S.iabpSbpMul=0.95;
+    S.sbp=clamp(S.sbp*S.iabpSbpMul,0,260);       // 放气后负荷↓ → 收缩压略降 5%
+    S.dbp=clamp(S.dbp-0.06*_pp0,0,180);          // 收缩前放气 → 舒张末压略降
+    S.map=clamp(S.map+S.iabpMapAdd,0,200);       // 反搏波叠加后 MAP 净升
+  }
   /* 记住最后一次「有脉」时的循环状态 —— 无脉心律(室扑/室颤/停搏)里循环已经崩溃,
      拿当前的无脉血压衡量心肌状态是「因→果」的倒置,会把室扑自己的振幅压小。*/
   if(S.pulsePresent) S.lastPerfMAP=S.map;
@@ -2487,6 +2517,24 @@ function eegAt(t,ch){
   e+=0.0045*30*hashNoise((Math.floor(t*FS)+(ch||0)*7)|0,91+(ch||0));   /* 仪器噪声(μV 级) */
   return e*30;                                    /* 满幅 ~30 μV */
 }
+/* ══ [新 2027-01-01] IABP 反搏波:球囊在主动脉瓣关闭(重搏切迹)时充气 → 舒张压陡然抬高;
+   下一拍收缩前(约提前 85 ms)放气 → 压力跌回并略低于自身舒张末压(后负荷↓)。 ══ */
+function iabpAugAt(tr,pp,aug){
+  const up=0.075+0.35/Math.max(20,S.hr);
+  const t0=up+0.050+0.0016*pp;                  // 充气起点 ≈ 重搏切迹
+  const rr=clamp(S.actualRR||(60/Math.max(30,S.hr||70)),0.22,1.6);
+  const t1=Math.max(t0+0.14,rr-0.085);          // 放气时刻(下一拍 R 波前约 85 ms)
+  if(tr<=t0) return 0;
+  if(tr<t1){
+    const a2=tr-t0;
+    const rise=smooth(Math.max(0,Math.min(1,a2/0.050)));       // 充气 ~50 ms 达峰
+    const fall=1-0.34*smooth(a2/Math.max(0.12,t1-t0));           // 舒张期缓慢回落约 1/3
+    return aug*rise*fall;
+  }
+  const d2=tr-t1;
+  const dec=Math.exp(-d2/0.040);
+  return aug*dec-0.12*pp*(1-dec)*smooth(Math.min(1,d2/0.08));
+}
 function waveforms(dt){
   const A=S.art, rh=curRhythm();
   // 有创动脉压:主动脉 Windkessel → 二阶欠阻尼系统 → 桡动脉重搏切迹
@@ -2501,14 +2549,26 @@ function waveforms(dt){
      脉搏波幅度也随之变小。这是填塞最经典的床旁体征。*/
   const pulsus=Math.max(S.lesion.tamp||0,(S.lesion.tension||0)*0.85);
   if(pulsus>0) rv-=0.200*pulsus*Math.sin(TAU*(S.inspPhase||0));
-  const ua=aorticShape(tr,S.sbp*(1+rv),S.dbp*(1+rv*0.45))-S.map;
+  /* [新 2027-01-01] IABP:用未反搏的基准血压画自身搏动波,再在舒张期叠加反搏增压波 */
+  const _I=S.iabp, _iabpOn=!!(_I&&_I.on&&S.pulsePresent);
+  const _psB=_iabpOn?(S.sbp0!==undefined?S.sbp0:S.sbp):S.sbp;
+  const _pdB=_iabpOn?(S.dbp0!==undefined?S.dbp0:S.dbp):S.dbp;
+  const _mpB=_iabpOn?(S.map0!==undefined?S.map0:S.map):S.map;
+  const ua=aorticShape(tr,_psB*(1+rv),_pdB*(1+rv*0.45))-_mpB;
   const fn=clamp(3.0+S.hr*0.006,2.4,6.2), wn=TAU*fn, z=0.34;
   const acc=wn*wn*(ua-A.y)-2*z*wn*A.dy;
   A.dy=clamp(A.dy+acc*dt,-9000,9000);
   A.y+=A.dy*dt;
   if(!isFinite(A.y)){A.y=0;A.dy=0;}
   if(!S.pulsePresent){ A.y*=Math.exp(-dt*2.2); A.dy*=Math.exp(-dt*3); }
-  const artP=S.map+A.y;
+  let artP=_mpB+A.y;
+  /* [新 2027-01-01] IABP:反搏拍(每 ratio 拍一次)叠加舒张期反搏波;1:2 / 1:3 时其他拍不加 */
+  if(_iabpOn){
+    const _rt=clamp(Math.round(_I.ratio||1),1,3);
+    if(((S.beatCount||0)%_rt)===0){
+      artP+=iabpAugAt(tr,Math.max(1,_psB-_pdB),S.iabpAug||0);
+    }
+  }
   const i=gmod(gIdx);
   /* [新 2027-01-03] ECMO 平流:无搏动但 ECMO 有流量 → 动脉压是一条平的 MAP 线(非搏动性) */
   const _ecoF=ecmoFlowNow();
@@ -2518,7 +2578,7 @@ function waveforms(dt){
   A.peak=Math.max(A.peak,artP); A.trough=Math.min(A.trough,artP);
   // 脉搏波(PPG):只保留物理形态,运动伪差在渲染时叠加
   if(S.pulsePresent){
-    const n=clamp((artP-S.dbp)/(Math.max(4,S.pp)+0.001),-0.4,1.9);
+    const n=clamp((artP-(_iabpOn?_pdB:S.dbp))/(Math.max(4,S.pp)+(_iabpOn?(S.iabpAug||0):0)+0.001),-0.4,1.9);
     bufPleth[i]=clamp(Math.pow(Math.max(0,n),1.18)*0.80+0.36,0,2.2);
   }else{
     bufPleth[i]=0.06+0.05*Math.sin(S.t*1.7);
@@ -2843,9 +2903,9 @@ const DRUGS=[
   doses:['100 ml','150 ml'],
   fx:(amt)=>{fxAdd('naAdd',5.0*amt,6,120); fxAdd('vol',1.6*amt,5,80); fxAdd('mann',0.12*amt,6,120);}},
  {id:'insglu',n:'胰岛素 + 葡萄糖',en:'Insulin + Glucose',cls:'e',clsN:'电解质/离子',
-  d:'胰岛素 10 U 加入 50% 葡萄糖 50 mL 静推(10–20 min)。促钾向细胞内转移:高钾血症一线治疗,起效 10–15 min,维持 4–6 h;监测血糖。',
+  d:'胰岛素 10 U 加入 50% 葡萄糖 50 mL 静推(10–20 min)。促钾向细胞内转移:高钾血症一线治疗,起效 10–15 min,维持 4–6 h;监测血糖。极化液(葡萄糖+胰岛素)还为缺血心肌提供代谢支持 → 心肌损伤可缓慢修复一部分。',
   doses:['胰岛素 5 U','胰岛素 10 U','胰岛素 15 U'],
-  fx:(amt)=>{fxAdd('kAdd',-0.6*amt,15,150); fxAdd('vol',0.08*amt,6,90);}},
+  fx:(amt)=>{fxAdd('kAdd',-0.6*amt,15,150); fxAdd('vol',0.08*amt,6,90); fxAdd('myoRep',0.30*amt,8,360);}},   /* [新 2027-01-01] myoRep:极化液 → 心肌损伤修复 */
  {id:'mannitol',n:'甘露醇 20%',en:'Mannitol',cls:'n',clsN:'脱水降颅压',
   d:'20% 甘露醇 125–250 mL 快速静滴(15–30 min)。渗透性脱水降颅压/眼压:脑死亡进程推进变慢、循环恢复后脑功能恢复更快;先扩容后利尿,药效过了会反跳。',
   doses:['125 ml','250 ml'],
@@ -3134,6 +3194,7 @@ function ventRisk(){
       那是把电解质调成那样之后的必然结果,属于药理/化验的教学效果。) */
   let r=S.prog.on?clamp(S.tdpRisk||0,0,1)*0.010:0;            // 窦性心律下的室速发作率(QTc 驱动)
   if(S.prog.on) r+=miLoad()*0.020;                            // 心梗:缺血心室肌自发放电 → 直接诱发室速/室颤
+  if(S.prog.on&&S.inj) r+=clamp((S.inj.v||0)/100,0,1)*0.010;   // [新 2027-01-01] 心肌损伤/瘢痕 → 恶性室性心律失常风险
   if(S.elec.K<3.3) r+= (3.3-S.elec.K)*0.004;                  // 低钾 → 尖端扭转
   if(S.elec.K>6.0) r+=(S.elec.K-6.0)*0.055;                   // 高钾 → 室颤 / 停搏
   return clamp(r,0,0.5);
@@ -4212,7 +4273,8 @@ function ecmoRecoverStep(dt){
   const need=rh.asys?24:14;
   if(E.recT<need) return;
   /* 达标时间越长概率越高:刚够 14 s → 5%/s,再多维持 6 s 后 → 15%/s */
-  const p=(E.recT<need+6?0.05:0.15);
+  /* [新 2027-01-01] 心肌损伤越重,复苏概率越低(最多打对折) */
+  const p=(E.recT<need+6?0.05:0.15)*(1-0.5*clamp(((S.inj&&S.inj.v)||0)/100,0,1));
   if(Math.random()>=p*dt) return;
   setRhythm('sinus');
   log('ECMO — 流量/灌注/氧合达标 '+(need)+' s:心肌恢复自主心电活动(窦性心律)');
@@ -4280,6 +4342,7 @@ function physStep(dt){
   gasExchange(dt);
   brainStep(dt);            /* [新 2027-01-03] 脑死亡进程:随循环灌注状态推进/恢复 */
   elecStep(dt);             /* [新 2027-01-03] 电解质/离子药:实时改血 K/Ca/Mg/Na(联动心电图、化验、EEG) */
+  myoinjStep(dt);           /* [新 2027-01-01] 心肌损伤积累/修复(PCI、IABP、ECMO、极化液)+ 再灌注心律失常 */
   // 心律触发
   /* 触发比较必须留一点容差:nextBeat = S.t + rr 是浮点加法,
      而 S.t 是逐帧累加 dt(1/60)得到的。
@@ -4877,6 +4940,7 @@ function drawAll(){
   drawTiles(); drawAlarmBar();
   updateSensBtn();   /* [新 2027-01-01] 顶栏传感器连接状态小钮 */
   updateBrainBar();  /* [新 2027-01-03] 下方脑死亡进程条 */
+  updateInjBar();    /* [新 2027-01-01] 下方心肌损伤进度条 */
 }
 /* [新 2027-01-03] 脑死亡进程条:随循环灌注状态推进 / 逐步恢复 */
 function updateBrainBar(){
@@ -5383,7 +5447,7 @@ function labPanel(){
   L.cr=Math.round(clamp(76+clamp((68-perf)/8,0,9)*27+(S.lactate>2?18:0),45,700)); // 肾灌注不足 → 肌酐↑(AKI)
   L.glu=clamp(5.3+Math.max(0,tp-38)*0.9+(S.lesion&&S.lesion.pe?0.6:0),3.0,22);
   /* 心肌标志物 / 心衰 / 凝血 */
-  L.ctni=Math.max(0,(mi>0.01?0.04+mi*17.5:0.01+is*0.12));     // 心梗 → cTnI 显著升高
+  L.ctni=Math.max(0,(mi>0.01?0.04+mi*17.5:0.01+is*0.12)+((S.inj&&S.inj.v)||0)*0.22);     // 心梗 → cTnI 显著升高;PCI 开通后按残留心肌损伤缓慢回落
   L.bnp=Math.round(clamp(36+(S.land.lvh||0)*260+clamp(1-S.contract,0,0.7)*1350
       +Math.max(0,vol-100)*16+(S.lesion.tamp?600:0)+(S.lesion.pe?420:0),10,9000));
   L.dd=clamp(0.21+(S.lesion.pe?5.0:0)+(S.lesion.tamp?1.2:0)+(S.lesion.tension?0.9:0)+mi*0.7,0.1,20);
@@ -7143,6 +7207,9 @@ const MENU=[
  {g:'治疗 · 设备',i:'lung',n:'呼吸机 / 呼吸与血气',f:()=>{closeDrawer();openVent();}},
  {g:'治疗 · 设备',i:'drop',n:'动脉血气',f:()=>{closeDrawer();openABG();}},
  {g:'治疗 · 设备',i:'wave',n:'ECMO 体外膜肺氧合',sub:'VA 转流 · 流量/转速/气流量',f:()=>{closeDrawer();openEcmo();}},
+ /* [新 2027-01-01] IABP 主动脉内球囊反搏 + 心导管室 PCI 支架 */
+ {g:'治疗 · 设备',i:'wave',n:'IABP 主动脉内球囊反搏',sub:'1:1 / 1:2 / 1:3 · 反搏波 · 舒张期增压',f:()=>{closeDrawer();openIabp();}},
+ {g:'治疗 · 设备',i:'heart',n:'心导管室 · PCI 支架',sub:'冠脉造影 · 球囊扩张 · 支架植入(TIMI 3)',f:()=>{closeDrawer();openPci();}},
  {g:'治疗 · 设备',i:'cuff',n:'无创血压',f:()=>{closeDrawer();openNibp();}},
  /* ── 连接 · 系统 ── */
  {g:'连接 · 系统',i:'plug',n:'传感器连接(接上/拔掉)',sub:'电极 · 血氧 · 袖带 · 体温 · 脑电',f:()=>{closeDrawer();openSens();}},
@@ -8532,6 +8599,372 @@ function openEeg(){
 }
 
 /* ── ECMO(V-A 体外膜肺氧合) ── */
+/* ═══════════════════════════════════════════════════════════════════
+   [新 2027-01-01] 心肌损伤 / IABP 主动脉内球囊反搏 / 心导管室 PCI 支架
+   ═══════════════════════════════════════════════════════════════════ */
+/* ── 心导管室:冠脉几何(归一化 0~1 坐标)LAD / LCX / RCA 主支 + 分支 ── */
+const PCI_V={
+  LAD:{n:'左前降支 LAD',oc:0.42,walls:['ant'],
+       pts:[[.44,.20],[.40,.30],[.37,.40],[.345,.52],[.325,.65],[.31,.78],[.30,.88]],
+       br:[[[.37,.40],[.28,.47],[.22,.55]],[[.345,.52],[.25,.60],[.20,.70]],[[.325,.65],[.40,.72]]]},
+  LCX:{n:'左回旋支 LCX',oc:0.46,walls:['lat'],
+       pts:[[.40,.30],[.49,.35],[.57,.42],[.62,.52],[.65,.62],[.66,.72]],
+       br:[[[.49,.35],[.56,.30]],[[.57,.42],[.66,.46],[.72,.53]]]},
+  RCA:{n:'右冠状动脉 RCA',oc:0.52,walls:['inf','post'],
+       pts:[[.585,.20],[.66,.25],[.715,.34],[.74,.46],[.735,.58],[.70,.68],[.64,.75],[.56,.79]],
+       br:[[[.715,.34],[.64,.32]],[[.735,.58],[.66,.62]]]},
+};
+function pciCulpritList(){
+  const L=S.land||{}, out=[];
+  if((L.ant||0)>0.04) out.push('LAD');
+  if((L.inf||0)>0.04||(L.post||0)>0.04) out.push('RCA');
+  if((L.lat||0)>0.04) out.push('LCX');
+  return out;
+}
+function pciPtOn(pts,u){
+  u=clamp(u,0,1);
+  const f=u*(pts.length-1), i=Math.min(pts.length-2,Math.floor(f)), k=f-i;
+  return [pts[i][0]+(pts[i+1][0]-pts[i][0])*k, pts[i][1]+(pts[i+1][1]-pts[i][1])*k];
+}
+/* ══ [新 2027-01-01] 心肌损伤积累 & 修复 ══
+   积累:① 未开通的心梗(ST 仍抬高 → miLoad) ② 缺血(ischEff) ③ 室颤/室扑/停搏无有效灌注
+        ④ 低血压(MAP<55)冠脉灌注不足 ⑤ 低氧(SaO₂<80)
+   恢复(只能挽回历史峰值的一部分;floor=peak-recCap 为不可逆的坏死/瘢痕):
+     · PCI 支架再通 → 挽回峰值 55%(修复最快 τ≈4 s),18 s 内再灌注心律失常风险
+     · IABP → 额外 +12%(没用支架时最多 +18%)
+     · ECMO 流量 ≥2.5 → 额外 +7%(没用支架时最多 +14%)
+     · 胰岛素+葡萄糖(极化液)→ +6%;循环稳定(MAP≥65、SpO₂≥92)→ +4%
+     · 全部叠加最多挽回 85%,坏死那 15% 永远回不来 */
+function myoinjStep(dt){
+  const J=S.inj; if(!J) return;
+  const rh=curRhythm();
+  const mi=miLoad();
+  const IE=S.ischEff||S.isch||{};
+  const isch=clamp((IE.on||0)*(IE.sev||0),0,1);
+  const eco=ecmoFlowNow();
+  const cprOn=!!(S.cpr.active&&!S.pulsePresent);
+  const noPulse=!!(rh.vf||rh.flutterV||(rh.asys&&!rh.org)||!S.pulsePresent);
+  let rate=0;
+  if(mi>0.01) rate+=mi*0.80;
+  if(isch>0.01) rate+=isch*0.45;
+  if(noPulse&&!S.dead){
+    let p=0.50;
+    if(eco>=1.2) p*=clamp(1-eco*0.22,0.12,1);
+    if(cprOn) p*=0.55;
+    rate+=p;
+  }else if((S.map||0)<55){
+    rate+=(55-clamp(S.map||0,0,55))*0.010;
+  }
+  if(S.pulsePresent&&(S.sao2||0)<80) rate+=(80-clamp(S.sao2||0,0,80))*0.012;
+  J._rate=rate;
+  if(rate>0&&!S.dead){
+    J.v=clamp((J.v||0)+rate*dt,0,100);
+    if(J.v>(J.peak||0)) J.peak=J.v;
+  }
+  /* ── 可挽回上限 recCap(百分点)── */
+  const V=J.peak||0;
+  const iabpOn=!!(S.iabp&&S.iabp.on&&S.pulsePresent);
+  const myoR=fxVal('myoRep')>0;
+  const stable=!!(S.pulsePresent&&(S.map||0)>=65&&(S.sao2||0)>=92&&!S.dead);
+  if(V>0&&!S.dead){
+    let cap=0;
+    if(J.pci){
+      cap+=0.55;
+      if(iabpOn) cap+=0.12;
+      if(eco>=2.5) cap+=0.07;
+    }else{
+      if(iabpOn) cap+=0.18;
+      if(eco>=2.5) cap+=0.14;
+    }
+    if(myoR) cap+=0.06;
+    if(stable) cap+=0.04;
+    cap=clamp(cap,0,0.85);
+    const capT=cap*V;
+    if(capT>(J.recCap||0)) J.recCap=Math.min(capT, (J.recCap||0)+(capT-(J.recCap||0))*Math.min(1,dt*0.5));
+    /* ── 修复速度(向 floor 指数逼近)── */
+    const floor=Math.max(0,V-(J.recCap||0));
+    J.floor=floor;
+    if(J.v>floor){
+      let k=0;
+      if(J.pci) k=Math.max(k,0.24);
+      if(iabpOn) k=Math.max(k,0.05);
+      if(eco>=2.5) k=Math.max(k,0.04);
+      if(myoR) k=Math.max(k,0.02);
+      if(stable) k=Math.max(k,0.008);
+      if(k>0) J.v=Math.max(floor, J.v+(floor-J.v)*Math.min(1,k*dt));
+    }
+  }else if(!S.dead){ J.floor=0; }
+  /* ── 再灌注心律失常:支架开通后 18 s 内(R-on-T),损伤越重概率越高 ── */
+  if(J.repT>0){
+    J.repT=Math.max(0,J.repT-dt);
+    if(!(rh.wide||rh.vf||rh.flutterV||rh.asys)&&!S.dead){
+      const p=0.010+J.v*0.00045;
+      if(Math.random()<p*dt){
+        J.repT=0;
+        if(Math.random()<0.35){
+          S.vfEnergy=Math.max(S.vfEnergy||0,0.6);
+          S.vent.miChain=false; setRhythm('vf');
+          log('⚠ 再灌注心律失常 — 触发心室颤动(R-on-T)');
+        }else{
+          S.vent.miChain=true; setRhythm('vt');
+          log('⚠ 再灌注心律失常(R-on-T) — 诱发室性心动过速');
+        }
+        toast('⚠ 再灌注心律失常');
+      }
+    }
+  }
+}
+/* [新 2027-01-01] 主界面下方「心肌损伤」条 */
+function updateInjBar(){
+  const el=document.getElementById('injBar'); if(!el) return;
+  if(!el._b){ el.innerHTML='<span class="bt">心肌损伤</span><span class="bar"><i></i></span><b>0%</b><span class="st"></span>'; el._b=1; }
+  const J=S.inj||{v:0,peak:0,recCap:0,floor:0};
+  const v=clamp(J.v||0,0,100), peak=clamp(J.peak||0,0,100), floor=clamp(J.floor||0,0,100);
+  const i=el.querySelector('.bar i'), b=el.querySelector('b'), st=el.querySelector('.st');
+  const col=v<15?'#39ff88':(v<40?'#ffd23f':(v<70?'#ff9d3d':'#ff5b5b'));
+  i.style.width=v.toFixed(1)+'%'; i.style.background=col;
+  b.textContent=Math.round(v)+'%'; b.style.color=col;
+  let tx;
+  if(S.dead) tx='循环停止 · 心肌已无存活可能';
+  else if(J.pci&&v>floor+0.5) tx='PCI 再通 · 心肌修复中 → 可降至 '+Math.round(floor)+'%';
+  else if(J.pci) tx='PCI 再通 · 梗死区瘢痕化(不可逆 '+Math.round(peak-floor)+'%)';
+  else if((J._rate||0)>0.03) tx='缺血/低灌注 → 损伤积累中 +'+(J._rate||0).toFixed(2)+'%/s';
+  else if((J.recCap||0)>0&&v>floor+0.5) tx='辅助灌注 · 修复中 → 可降至 '+Math.round(floor)+'%';
+  else tx='循环稳定 · 未再进展';
+  st.textContent=tx; st.style.color=col;
+}
+/* [新 2027-01-01] 球囊扩张 & 支架植入(心导管室流程) */
+function pciBalloon(){
+  const P=S.pci; if(!P||P.stage!==1) return;
+  P.stage=2;
+  const vs=(P.vs&&P.vs.length)?P.vs:pciCulpritList();
+  log('球囊扩张 — '+((vs.map(k=>PCI_V[k].n).join(' + '))||'罪犯血管')+' 预扩张,血流部分恢复(TIMI 1–2 级)');
+  toast('球囊扩张完成 — 准备植入支架');
+  trendEvent('PCI 球囊扩张');
+  openPci();
+}
+function pciStent(){
+  const P=S.pci; if(!P||P.stage!==2) return;
+  const L=S.land||{};
+  const vs=(P.vs&&P.vs.length)?P.vs:pciCulpritList();
+  if(!vs.length){ toast('未发现罪犯血管'); return; }
+  vs.forEach(k=>{ const V=PCI_V[k]; if(V) V.walls.forEach(w=>{ L[w]=0; }); });
+  P.stage=3; P.done=true; P.t=S.t;
+  const J=S.inj||(S.inj={v:0,peak:0,recCap:0,floor:0,pci:false,repT:0,_rate:0});
+  J.pci=true;
+  J.recCap=Math.max(J.recCap||0, 0.55*(J.peak||0));
+  J.repT=18;
+  const names=vs.map(k=>PCI_V[k].n).join(' + ');
+  log('PCI — '+names+' 植入支架,血流恢复 TIMI 3 级;ST 段将逐渐回落');
+  toast('支架植入成功 — 冠脉再通');
+  trendEvent('PCI 支架');
+  openPci();
+}
+/* ══ [新 2027-01-01] IABP 主动脉内球囊反搏 面板 ══ */
+function openIabp(){
+  openSheet('IABP 主动脉内球囊反搏',(b)=>{
+    const I=S.iabp||(S.iabp={on:false,ratio:1});
+    const w=h('div','defibwrap');
+    w.innerHTML=
+      '<div class="dfb" id="iabpDev" style="--amb:#ffb400">'+
+        '<div class="dtop"><div class="dbrand">MAQUET<i>CS300</i><em>IABP · 主动脉内球囊反搏 · 7.5 Fr 球囊</em></div>'+
+        '<div class="dleds"><span class="dled" id="iabpLed"></span>PUMP<span class="dled on"></span>ECG</div></div>'+
+        '<div class="dscr"><canvas id="iabpScope"></canvas>'+
+        '<div class="dosd" style="text-shadow:0 0 .25rem rgba(255,180,0,.8)">'+
+          '<div class="tl"><b id="iabpRatioTx">1:1</b><span>反搏比例</span></div>'+
+          '<div class="tr"><span>HR</span><b id="iabpHrTx">72</b></div>'+
+          '<div class="bl"><span id="iabpAugTx">反搏压 --</span> · <span id="iabpAugAmtTx">增压 +0</span> · <span id="iabpTrigTx"></span></div>'+
+          '<div class="br"><b id="iabpMapTx">0</b><span>mmHg MAP</span></div>'+
+        '</div></div>'+
+      '</div>';
+    b.appendChild(w);
+    const scr=w.querySelector('#iabpScope'), c2=scr.getContext('2d');
+    let tm=setInterval(()=>{
+      const sh=document.getElementById('sheet');
+      if(!scr.isConnected||!sh.classList.contains('on')){ clearInterval(tm); return; }
+      const fit=()=>{ const cw=scr.clientWidth||334, ch=scr.clientHeight||120;
+        const w2=Math.max(120,Math.round(cw/1.35)), h2=Math.max(40,Math.round(ch/1.35));
+        if(scr.width!==w2||scr.height!==h2){ scr.width=w2; scr.height=h2; } };
+      fit();
+      const LW=scr.width, LH=scr.height;
+      c2.fillStyle='#0c0f04'; c2.fillRect(0,0,LW,LH);
+      c2.strokeStyle='rgba(255,180,0,.10)'; c2.lineWidth=1; c2.beginPath();
+      for(let gx=0;gx<LW;gx+=Math.round(LW/10)){ c2.moveTo(gx,0); c2.lineTo(gx,LH); }
+      for(let gy=0;gy<LH;gy+=Math.round(LH/6)){ c2.moveTo(0,gy); c2.lineTo(LW,gy); }
+      c2.stroke();
+      const on=!!I.on, pulse=!!S.pulsePresent;
+      const N=ecgBuf[1].length;
+      const span=Math.min(N-1, Math.round(LW*4.5));
+      const tr2=(buf,baseY,amp,style,lw)=>{ c2.strokeStyle=style; c2.lineWidth=lw; c2.beginPath();
+        for(let x=0;x<LW;x++){ const k=Math.round(gIdx-(LW-1-x)*span/LW); const v=buf[gmod(k)]||0; const yy=baseY-v*amp;
+          if(x===0)c2.moveTo(x,yy); else c2.lineTo(x,yy); } c2.stroke(); };
+      tr2(ecgBuf[1], LH*0.26, LH*0.10, '#5dff8c', 1);                    /* 上:心电 导联II(触发) */
+      tr2(bufArt,   LH*0.80, LH*0.32/160, (on&&pulse)?'#ffb400':'#6f6236', 1.3);  /* 下:ART 反搏波 */
+      const q=id=>w.querySelector(id);
+      q('#iabpLed').classList.toggle('on',on&&pulse);
+      q('#iabpRatioTx').textContent='1:'+clamp(Math.round(I.ratio||1),1,3);
+      q('#iabpHrTx').textContent=pulse?Math.round(S.hr||0):'--';
+      const augOn=on&&pulse;
+      q('#iabpAugTx').textContent='反搏压 '+(augOn?Math.round((S.dbp0!==undefined?S.dbp0:S.dbp)+(S.iabpAug||0))+' mmHg':'--');
+      q('#iabpAugAmtTx').textContent='增压 +'+(augOn?Math.round(S.iabpAug||0):0)+' mmHg';
+      q('#iabpTrigTx').textContent=on?(pulse?'触发 ECG':'⚠ 无脉 · 未触发'):'待机';
+      q('#iabpMapTx').textContent=Math.round(S.map||0);
+    },120);
+    const g=grp(b,'IABP 控制');
+    const bg=h('div','bgrid'); bg.style.margin='0 0 8px';
+    const ob=h('div','btn '+(I.on?'dan':'pri'), I.on?'⏹ 停止 IABP':'▶ 启动 IABP');
+    ob.onclick=()=>{ I.on=!I.on; log(I.on?'IABP 启动 — 1:'+clamp(Math.round(I.ratio||1),1,3)+' 反搏':'IABP 停止');
+      trendEvent(I.on?'IABP ON':'IABP OFF');
+      openIabp(); toast(I.on?'IABP 开始反搏 — 舒张期增压 / 收缩前放气':'IABP 已停止'); };
+    bg.appendChild(ob); g.appendChild(bg);
+    ctlSlider(g,'反搏比例(球囊:心跳)',()=>clamp(Math.round(I.ratio||1),1,3),v=>{ I.ratio=clamp(Math.round(v),1,3); },1,3,1,
+      v=>{ v=Math.round(v); return '1:'+v+(v===1?' 每拍反搏':(v===2?' 隔拍反搏':' 每三拍反搏')); });
+    g.appendChild(h('div','note','<b>IABP 工作原理</b>:球囊导管放在降主动脉,随心动周期反搏。<br>'+
+      '① <b>舒张期充气</b> — 主动脉瓣一关(重搏切迹)就充气 → 主动脉舒张压被抬成「反搏压」,冠脉灌注压↑ → 心肌供氧↑;<br>'+
+      '② <b>下一拍收缩前放气</b> — 左室后负荷↓(SVR 约 −8%) → 每搏量↑、心肌耗氧↓、MAP 净升。<br>'+
+      '反搏比例 1:1 / 1:2 / 1:3:1:2 时隔拍反搏 — ART 波形上一拍有反搏波(舒张期鼓包)、一拍没有。'+
+      '需要自身有搏动才能触发:室颤 / 室扑 / 停搏 / 无脉时球囊不充气(面板提示「未触发」),先除颤/复苏再开。'));
+    const g2=grp(b,'实时数值');
+    g2.appendChild(h('div','note',
+      'IABP '+(I.on?'<b style="color:#ffb400">反搏中 · 1:'+clamp(Math.round(I.ratio||1),1,3)+'</b>':'<b>已停止</b>')+' · '+
+      (I.on?(S.pulsePresent?'触发正常':'无脉 → 球囊未充气(无法触发)'):'—')+'<br>'+
+      '自身收缩压 '+(I.on&&S.pulsePresent?Math.round((S.sbp0!==undefined?S.sbp0:S.sbp)):Math.round(S.sbp))+' mmHg · 收缩压(反搏后) '+Math.round(S.sbp)+' mmHg · 舒张末压 '+Math.round(S.dbp)+' mmHg<br>'+'反搏压 '+Math.round((S.dbp0!==undefined?S.dbp0:S.dbp)+(S.iabpAug||0))+' mmHg(舒张末 + 增压)· MAP '+Math.round(S.map)+' mmHg<br>'+
+      '舒张期增压 +'+(I.on&&S.pulsePresent?Math.round(S.iabpAug||0):0)+' mmHg · 心率 '+Math.round(S.hr||0)+' bpm<br>'+
+      '心肌损伤 '+Math.round((S.inj&&S.inj.v)||0)+'% · 峰值 '+Math.round((S.inj&&S.inj.peak)||0)+'% · 可挽回上限 '+Math.round((S.inj&&S.inj.recCap)||0)+'%'));
+    b.appendChild(h('div','note','<b>对心肌损伤</b>:IABP 提高冠脉灌注 → 可挽回上限 +12%(没做支架时最多 +18%)并加快修复(τ≈20 s);'+
+      '与 PCI 支架、ECMO、极化液(胰岛素+葡萄糖)叠加,最多能挽回峰值损伤的 85%,剩下的坏死/瘢痕不可逆。'));
+  });
+}
+/* ══ [新 2027-01-01] 心导管室 · 冠脉造影 / PCI 支架 面板 ══ */
+function openPci(){
+  const P=S.pci||(S.pci={stage:0,done:false,vs:[],t:0});
+  const culp0=pciCulpritList();
+  if(P.done&&culp0.length){ P.stage=0; P.done=false; P.vs=culp0.slice(); P.t=0; }   /* 又发新心梗 → 重新走流程 */
+  openSheet('心导管室 · 冠脉造影 / PCI 支架',(b)=>{
+    const w=h('div','defibwrap');
+    w.innerHTML=
+      '<div class="dfb" id="pciDev" style="--amb:#8fe8ff">'+
+        '<div class="dtop"><div class="dbrand">PHILIPS<i>Azurion 7</i><em>DSA · 冠脉造影 / 经皮冠脉介入 PCI</em></div>'+
+        '<div class="dleds"><span class="dled on"></span>FLUORO<span class="dled" id="pciLed"></span>PCI</div></div>'+
+        '<div class="dscr"><canvas id="pciScope" style="height:17rem"></canvas>'+
+        '<div class="dosd" style="text-shadow:0 0 .25rem rgba(143,232,255,.8)">'+
+          '<div class="tl"><b id="pciStageTx" style="font-size:.7rem">未造影</b></div>'+
+          '<div class="tr"><span>HR</span><b id="pciHrTx">72</b></div>'+
+          '<div class="bl"><span id="pciVesTx"></span></div>'+
+          '<div class="br"><span id="pciTimiTx"></span></div>'+
+        '</div></div>'+
+      '</div>';
+    b.appendChild(w);
+    const scr=w.querySelector('#pciScope'), c2=scr.getContext('2d');
+    let tm=setInterval(()=>{
+      const sh=document.getElementById('sheet');
+      if(!scr.isConnected||!sh.classList.contains('on')){ clearInterval(tm); return; }
+      const fit=()=>{ const cw=scr.clientWidth||334, ch=scr.clientHeight||230;
+        const w2=Math.max(160,Math.round(cw/1.35)), h2=Math.max(120,Math.round(ch/1.35));
+        if(scr.width!==w2||scr.height!==h2){ scr.width=w2; scr.height=h2; } };
+      fit();
+      const LW=scr.width, LH=scr.height;
+      const st=P.stage, culp=(P.vs&&P.vs.length)?P.vs:[];
+      c2.fillStyle='#05080b'; c2.fillRect(0,0,LW,LH);
+      /* 心影(透视底图) */
+      c2.fillStyle='rgba(150,64,64,.20)'; c2.strokeStyle='rgba(255,170,170,.14)'; c2.lineWidth=1;
+      c2.beginPath(); c2.ellipse(LW*0.50,LH*0.55,LW*0.30,LH*0.40,0.25,0,TAU); c2.fill(); c2.stroke();
+      c2.fillStyle='rgba(255,255,255,.28)'; c2.font=Math.round(LH*0.045)+'px monospace';
+      c2.textAlign='left'; c2.fillText('LAO 30° · CRA 0°', LW*0.03, LH*0.92);
+      const keys=['LAD','LCX','RCA'];
+      keys.forEach(k=>{
+        const V=PCI_V[k], isC=culp.indexOf(k)>=0;
+        const px=(p)=>[p[0]*LW,p[1]*LH];
+        /* 分支 */
+        V.br.forEach(bp=>{
+          c2.strokeStyle=st>=1?'rgba(190,235,255,'+(isC?0.30:0.42)+')':'rgba(120,150,170,.12)';
+          c2.lineWidth=1; c2.beginPath();
+          for(let i=0;i<=12;i++){ const p=px(pciPtOn(bp,i/12)); if(i===0)c2.moveTo(p[0],p[1]); else c2.lineTo(p[0],p[1]); }
+          c2.stroke();
+        });
+        const drawSeg=(u0,u1,style,lw)=>{ c2.strokeStyle=style; c2.lineWidth=lw; c2.lineCap='round'; c2.beginPath();
+          const n=Math.max(4,Math.round((u1-u0)*30));
+          for(let i=0;i<=n;i++){ const p=px(pciPtOn(V.pts,u0+(u1-u0)*i/n)); if(i===0)c2.moveTo(p[0],p[1]); else c2.lineTo(p[0],p[1]); }
+          c2.stroke(); };
+        if(st<1){ drawSeg(0,1,'rgba(130,160,180,.16)',2); return; }
+        if(!isC){ drawSeg(0,1,'rgba(190,235,255,.50)',2.4); return; }
+        if(st===1){           /* 造影:近端造影剂充盈,闭塞处截断(TIMI 0) */
+          drawSeg(0,V.oc,'#dff4ff',3); drawSeg(V.oc,1,'rgba(120,140,150,.18)',1);
+          const p=px(pciPtOn(V.pts,V.oc));
+          c2.fillStyle='#ff5b5b'; c2.beginPath(); c2.arc(p[0],p[1],LH*0.032,0,TAU); c2.fill();
+          c2.fillStyle='#fff'; c2.font='700 '+Math.round(LH*0.045)+'px monospace'; c2.fillText('✕',p[0]-LH*0.016,p[1]+LH*0.016);
+        }else if(st===2){    /* 球囊扩张:闭塞段球囊,远端少量显影(TIMI 1–2) */
+          drawSeg(0,Math.max(0,V.oc-0.04),'#dff4ff',3);
+          const u0=Math.max(0,V.oc-0.10), u1=Math.min(1,V.oc+0.14);
+          const pulse=0.75+0.25*Math.sin(S.t*9);
+          drawSeg(u0,u1,'rgba(255,210,63,'+(0.55+0.35*pulse).toFixed(2)+')',7);
+          drawSeg(V.oc,1,'rgba(190,235,255,.35)',1.6);
+          const p=px(pciPtOn(V.pts,V.oc));
+          c2.fillStyle='#ffd23f'; c2.font='700 '+Math.round(LH*0.04)+'px monospace';
+          c2.fillText('球囊 '+Math.round(pulse*10)+' atm', p[0]+LH*0.06, p[1]);
+        }else{               /* 支架:整条通畅 + 支架网眼 + 流动的造影剂光点(TIMI 3) */
+          drawSeg(0,1,'rgba(200,240,255,.35)',5);
+          drawSeg(0,1,'#eaf8ff',2.6);
+          const s0=Math.max(0,V.oc-0.12), s1=Math.min(1,V.oc+0.16);
+          for(let i=0;i<=10;i++){ const p=px(pciPtOn(V.pts,s0+(s1-s0)*i/10));
+            c2.fillStyle='rgba(143,232,255,.85)'; c2.fillRect(p[0]-1,p[1]-LH*0.02,2,LH*0.04); }
+          for(let i=0;i<7;i++){ const u=((S.t*0.22+i/7)%1); const p=px(pciPtOn(V.pts,u));
+            c2.fillStyle='rgba(230,248,255,.9)'; c2.beginPath(); c2.arc(p[0],p[1],LH*0.013,0,TAU); c2.fill(); }
+        }
+      });
+      /* 罪犯血管标注 */
+      if(st>=1){
+        culp.forEach(k=>{
+          const V=PCI_V[k]; const p=pciPtOn(V.pts,V.oc);
+          const X=p[0]*LW, Y=p[1]*LH;
+          let tx, col;
+          if(st===1){ tx=V.n.split(' ')[0]+' 闭塞 TIMI 0'; col='#ff7a7a'; }
+          else if(st===2){ tx='球囊扩张 TIMI 1–2'; col='#ffd23f'; }
+          else { tx='支架 · TIMI 3'; col='#8fe8ff'; }
+          c2.font='700 '+Math.round(LH*0.046)+'px monospace';
+          c2.textAlign=(X>LW*0.58)?'right':'left';
+          c2.fillStyle=col;
+          c2.fillText(tx, (X>LW*0.58)?(X-LH*0.05):(X+LH*0.05), Y+LH*0.015);
+        });
+        c2.textAlign='left';
+      }
+      const q=id=>w.querySelector(id);
+      q('#pciLed').classList.toggle('on',st>0);
+      q('#pciHrTx').textContent=S.pulsePresent?Math.round(S.hr||0):'--';
+      q('#pciStageTx').textContent=st===0?'未造影':(st===1?'造影 · TIMI 0':(st===2?'球囊扩张 · TIMI 1–2':'支架植入 · TIMI 3'));
+      q('#pciVesTx').textContent=(P.vs&&P.vs.length)?P.vs.map(k=>PCI_V[k].n).join(' + '):(P.done?'已开通':'未见罪犯血管');
+      q('#pciTimiTx').textContent=st>=1?('血流 TIMI '+(st===1?'0':(st===2?'1–2':'3'))):'';
+    },120);
+    const g=grp(b,'手术步骤');
+    const st=P.stage;
+    const culpNow=pciCulpritList();
+    if(st===0){
+      if(!culpNow.length){
+        g.appendChild(h('div','note','当前没有 ST 段抬高的心梗 → <b>没有罪犯血管,不需要 PCI</b>。<br>可以先用「心律选择」或菜单里「心梗 — 前壁/下壁/侧壁 ST 抬高」诱发 STEMI,再回来做支架。'));
+      }else{
+        g.appendChild(h('div','note','拟行 PCI:罪犯血管 <b>'+culpNow.map(k=>PCI_V[k].n+'('+PCI_V[k].walls.join('/')+')').join(' + ')+'</b>'));
+        const ob=h('div','btn pri','① 冠脉造影(打造影剂)');
+        ob.onclick=()=>{ const list=pciCulpritList();
+          if(!list.length){ toast('未见 ST 段抬高 — 没有罪犯血管,无需 PCI'); return; }
+          S.pci.vs=list; S.pci.stage=1; S.pci.t=S.t;
+          log('冠脉造影 — '+list.map(k=>PCI_V[k].n).join(' + ')+' 急性闭塞(TIMI 0 级)');
+          trendEvent('冠脉造影'); toast('造影完成 — 发现罪犯血管急性闭塞'); openPci(); };
+        g.appendChild(ob);
+      }
+    }else if(st===1){
+      const ob=h('div','btn pri','② 球囊扩张(预扩张病变)');
+      ob.onclick=()=>pciBalloon(); g.appendChild(ob);
+    }else if(st===2){
+      const ob=h('div','btn dan','③ 植入支架(开通血管)');
+      ob.onclick=()=>pciStent(); g.appendChild(ob);
+    }else{
+      g.appendChild(h('div','note','<b style="color:#8fe8ff">✓ 支架已植入</b> — 血流恢复 TIMI 3 级。ST 段将在几秒内逐渐回落(已形成的病理性 Q 波保留);再灌注后 18 s 内可能出现再灌注心律失常(R-on-T → 室速/室颤),注意监护。'));
+    }
+    b.appendChild(h('div','note','<b>PCI 冠脉支架</b>流程:造影 → 球囊扩张 → 植入支架。罪犯血管按 ST 抬高壁定位:前壁→左前降支 LAD,下壁/正后壁→右冠 RCA,侧壁→左回旋支 LCX。<br>'+
+      '开通后:① 该壁 ST 抬高目标归零 → ST 逐渐回落;② 停止心肌损伤继续积累,可挽回上限立即升到峰值损伤的 55%(修复很快 τ≈4 s);③ 18 s 内再灌注心律失常风险。<br>'+
+      '当前心肌损伤 '+Math.round((S.inj&&S.inj.v)||0)+'% · 峰值 '+Math.round((S.inj&&S.inj.peak)||0)+'% · 可挽回上限 '+Math.round((S.inj&&S.inj.recCap)||0)+'% pt'));
+  });
+}
 function openEcmo(){
   openSheet('ECMO 体外膜肺氧合 (VA)',(b)=>{
     const E=S.ecmo||(S.ecmo={on:false,rpm:3000,flow:0,sweep:3.5,fio2:0.6,batt:100});
