@@ -1194,3 +1194,34 @@ ICU 生理监护模拟器 · 交付包
    · 夜班治疗时监护仪顶栏 ptName 前加 1.3rem 难度脸头像(.tbFace)。
 ④ 验证:node --check 通过;73 病例回归 cases 73 / bad [] / errs [];
    Playwright(1280×820 + 390×844):挑战卡 73 张都有 .chSev 表情且图片 naturalWidth>0;夜班图例 11 张全加载;6 个不同难度病人卡片分别显示 极轻/偏重/危重/病重/极危/濒死;进 ICU 后 #ptName 头像 img 加载成功;pageerror 空
+
+
+第四十七节 玩家自创难度脸(37 档表情梯度)(2027-01-01)
+① 来源:抖音「欧米伽3」《几何冲刺难度脸素材》视频(2026-12-26,https://www.iesdouyin.com/share/video/7723543977619149931)
+   —— 抖音「胡闹医院」系列视频底部那条「表情梯度 · 共 33 档」用的就是这一套玩家自创/P图难度脸(官方 12 张之外的那批)。
+   做法:ffmpeg 2fps 缩略帧逐帧比对帧差 → 切成 37 个静态镜头段(每段 4~15 s)→ 取每段中点帧(1282×720)
+   → 按四边环带中位色当背景色,alpha = clamp((|像素−背景|−12)/30) 抠成透明底 → 取非透明 bbox 居中裁正方形 → 256×256 LANCZOS
+   → 96px 版再做 64 色 FASTOCTREE 量化(37 张总共只 97 KB,base64 约 130 KB,单文件不依赖外部图片)。
+   顺序 = 视频播放顺序 = 从好(轻)到危(重):01 没事(FINE) 02 轻松(CHILL) 03 还行(OKAY) 04 普通(USUAL) 05 轻微(MILD) 06 轻症(LIGHT) 07 小病(MINOR) 08 微恙(UNEASY)
+   09 平常(SO-SO) 10 皱眉(FROWN) 11 动怒(ANGRY) 12 不妙(OMEN) 13 警觉(ALERT) 14 紧张(NERVOUS) 15 危险(DANGER) 16 严峻(GRAVE)
+   17 危急(CRITICAL) 18 急危(SEVERE) 19 病重(ILL) 20 暴走(RAMPAGE) 21 重症(INTENSE) 22 极重(HEAVY) 23 濒危(DYING) 24 濒死(NEAR DEATH)
+   25 凶险(PERIL) 26 残影(AFTERIMAGE) 27 余齿(TEETH) 28 余瞳(EYES) 29 死相(DEATH MASK) 30 灰化(ASHEN) 31 寒星(COLD STAR) 32 红瞳(RED EYES)
+   33 糊面(BLUR) 34 狂笑(TROLL) 35 红眼(RED GAZE) 36 伪笑(FAKE SMILE) 37 归零(VOID) —— 每档配了自己的颜色(绿→蓝→黄→橙→红→灰白)。
+② 数据(HTML 内,紧挨旧 GD_FACE_SRC 之前):
+   · GD_FAN_SRC = {  'f00'..'f36': dataURL }  37 张 96px 透明底表情
+   · GD_FAN_TIERS = [ {k:'na',lab:'未评估',en:'NA',c:'#9db2c4'}, {k:'f00',lab:'没事',en:'FINE',c:'#ffe94d'}, …第 1~37 档 ]
+   · GD_SET:默认 'fan'(自创 37 档);'off' = 沿用旧官方 12 档;选择存 localStorage(icu_gdfaceset)
+   · gdSevList() 返回当前表情集;gdSevOf(coef):fan 模式下把难度系数 1.0~9.8 线性摊到 1~37 档 = 1 + round((coef−1.0)/8.8×36)
+     (1.0→第1档 没事,5.0→第17档 危急,9.8→第37档 归零);off 模式还是原来 0.8 一档的 11 档阈值。
+   · gdSevInfo(coef) 返回 {i,k,lab,en,c,src};gdFaceImg(k,cls,title) 的 src 先查 GD_FAN_SRC 再查 GD_FACE_SRC(两套都能显示)。
+   · buildGdLegend():图例条左侧新加「自创 37 档 / 官方 12 档」两个小按钮(lgSw/lgBtn),点一下立刻重建图例、
+     刷新打开着的挑战卡片 renderChallenge()、刷新夜班总台 nightRender(),并记住选择。
+③ CSS(</style></head> 前):.ngLegend 改单行横向滑动(flex-wrap:nowrap;overflow-x:auto;细滚动条 + iOS 惯性滚动);
+   .lgSw 粘在左侧(自创/官方切换按钮),.lgBtn 选中态青色;.lgF/.lgT/.lgArrow 不压缩。
+   挑战卡(表情+档位名)、夜班病人卡(2.35rem 表情 + 「病情程度 · lab · en」+ --dc 色条)、夜班监护仪顶栏头像(.tbFace)全部自动换成自创 37 档。
+④ 表情包(单独交付):ICU模拟器/表情包/玩家自创难度脸/(透明底_256 37 张按 01_f00_FINE.png 命名 / 透明底_96 / 预览图.png / 说明.txt);
+   主目录「几何冲刺难度脸_预览.png」换成官方 12 + 自创 37 合成总预览;「几何冲刺难度脸表情包.zip」重打 = 两套脸(49 张)一起。
+⑤ 验证:node --check 通过;73 病例回归 cases 73 / bad [] / errs [];
+   Playwright(1280×820 + 390×844):默认 GD_SET=fan;gdSevOf→[1,17,37]「没事…归零」;挑战卡 73 张 .chSev 表情全部 naturalWidth>0;
+   夜班图例 37 张全加载且可横向滑动(桌面 1501>1142,手机 1101>369);塞 6 个不同系数病人 → 轻松/皱眉/危险/濒死/红瞳/归零;
+   点「官方 12 档」→ 图例 11 张 + 病人卡立刻变回 极轻/较轻/偏重/病重/极危/濒死,localStorage=off;点回「自创 37 档」→ 恢复;顶栏 .tbFace 正常;pageerror 空。
