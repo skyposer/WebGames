@@ -688,6 +688,72 @@ body[data-acc] .grp>h4{color:var(--acc)}
 /* 心律面板:带渲染图的标签(图 = 本模拟器离线实拍的该心律波形,120×32) */
 .chip.rhyChip{display:flex;flex-direction:column;align-items:stretch;gap:.2rem;width:6.75rem;padding:.3rem .35rem;border-radius:.45rem;font-size:.68rem;line-height:1.25;text-align:center}
 .chip.rhyChip .rhyTh{display:block;width:100%;height:auto;border-radius:.2rem;background:#000;border:0.0625rem solid #1b2833}
+
+/* ══ [新 2027-01-01] 夜班 · 无尽模式 ══ */
+#pgNight{position:fixed;inset:0;z-index:8100;display:none;flex-direction:column;color:var(--ink);
+  background:
+    radial-gradient(90% 60% at 10% 0%,rgba(90,120,255,.13),transparent 62%),
+    radial-gradient(80% 60% at 95% 8%,rgba(255,170,40,.11),transparent 60%),
+    #05070a;
+  overscroll-behavior:contain}
+#pgNight.on{display:flex}
+.ngStats{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .65rem;font-size:.62rem;color:#9db2c4;justify-content:flex-end;flex:0 1 auto}
+.ngStats b{color:#eaf4fc;font-variant-numeric:tabular-nums;font-size:.78rem}
+.ngEnd{background:#1a2430;border:.0625rem solid var(--line);color:#ffb4a8;border-radius:.4rem;padding:.22rem .55rem;font-size:.6rem;cursor:pointer}
+.ngEnd:hover{background:#243040}
+.ngBoard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;max-width:88rem;margin:0 auto;align-items:start}
+.ngCol{background:#0a1017;border:.0625rem solid #1a2836;border-radius:.75rem;padding:.5rem;display:flex;flex-direction:column;gap:.5rem;min-height:9rem}
+.ngCol.er{border-top:.1875rem solid #d9822b}
+.ngCol.icu{border-top:.1875rem solid #c77dff}
+.ngCol.ward{border-top:.1875rem solid #39d7f2}
+.ngColH{display:flex;align-items:baseline;justify-content:space-between;padding:.1rem .15rem .2rem}
+.ngColH b{font-size:.82rem;color:#eef5fb;letter-spacing:.03rem}
+.ngColH span{font-size:.58rem;color:#8ea3b5}
+.ngEmpty{color:#56697b;font-size:.64rem;text-align:center;padding:1.1rem 0}
+.ngCard{position:relative;display:flex;flex-direction:column;gap:.35rem;padding:.55rem .6rem .55rem .8rem;border-radius:.65rem;background:#0e1620;border:.0625rem solid #1d2c3a}
+.ngCard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:.22rem;background:var(--dc,#39ff88);border-radius:.65rem 0 0 .65rem}
+.ngCard .top{display:flex;align-items:center;gap:.32rem;flex-wrap:wrap}
+.ngCard .chCoef{font-size:.56rem}
+.ngCard .chCat{font-size:.56rem}
+.ngWho{font-size:.62rem;color:#b9cbdb;margin-left:auto;white-space:nowrap}
+.ngCard h3{margin:0;font-size:.8rem;color:#f1f7fc;font-weight:700;line-height:1.3}
+.ngDesc{margin:0;font-size:.6rem;color:#7f95a8;line-height:1.5}
+.ngTtd{display:flex;align-items:center;gap:.35rem;font-size:.6rem}
+.ngTtd .bar{flex:1;height:.32rem;border-radius:.16rem;background:#16222d;overflow:hidden}
+.ngTtd .bar i{display:block;height:100%;border-radius:.16rem;transition:width .2s linear}
+.ngTtd b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ngSt{font-size:.64rem;font-weight:700;line-height:1.4}
+.ngBtns{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.15rem}
+.ngB{flex:1 1 auto;min-width:5.2rem;border-radius:.45rem;border:.0625rem solid #24384b;background:#16222e;color:#dce9f5;font-size:.62rem;padding:.4rem .4rem;cursor:pointer;font-weight:700;font-family:inherit}
+.ngB.pri{background:linear-gradient(180deg,#2a7fd0,#1c5ea3);border-color:#3f8fd8;color:#fff}
+.ngB.ok{background:linear-gradient(180deg,#23935a,#176a41);border-color:#38b378;color:#fff}
+.ngB.dan{background:linear-gradient(180deg,#c2413a,#8f2c27);border-color:#e06055;color:#fff}
+.ngB:active{transform:scale(.97)}
+.ngOver{grid-column:1/-1;max-width:34rem;margin:1.4rem auto;text-align:center;background:#0c141d;border:.0625rem solid #22364a;border-radius:.9rem;padding:1.1rem 1rem 1rem}
+.ngOver h2{margin:.2rem 0 .8rem;font-size:1.15rem;color:#ffe6b0}
+.ngOvGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin:.5rem 0 .8rem}
+.ngOvGrid div{background:#0f1a25;border:.0625rem solid #1d2c3a;border-radius:.6rem;padding:.55rem .2rem;display:flex;flex-direction:column;gap:.2rem}
+.ngOvGrid b{font-size:1.05rem;font-variant-numeric:tabular-nums}
+.ngOvGrid span{font-size:.58rem;color:#8ea3b5}
+.ngOver p{font-size:.64rem;color:#7f95a8;line-height:1.6}
+.ngOvBtns{display:flex;gap:.5rem;justify-content:center;margin-top:.6rem;flex-wrap:wrap}
+.ngOvBtns .ngB{flex:0 0 auto;min-width:7rem;padding:.5rem .8rem;font-size:.72rem}
+.hb.night{background:linear-gradient(180deg,#3d4bd6,#252e9a);border-color:rgba(255,255,255,.32);color:#fff}
+.hb.night:hover{background:linear-gradient(180deg,#4a58e8,#2d37b0)}
+#pgHome.nobg .hb.night{background:linear-gradient(180deg,#4452e0,#2b34aa);color:#fff;border-color:#3844c0}
+.ngTip{max-width:88rem;margin:.7rem auto 0;font-size:.6rem;color:#6f8496;line-height:1.65;text-align:center;padding:0 .4rem}
+@media(max-width:720px){
+  .ngBoard{grid-template-columns:1fr}
+  .ngStats{justify-content:flex-start;font-size:.58rem}
+  .ngOvGrid{grid-template-columns:repeat(2,1fr)}
+  .ngWho{margin-left:0}
+  #pgNight .chTop{flex-wrap:wrap;row-gap:.32rem}
+  #pgNight .chTitle b{font-size:.95rem;white-space:nowrap}
+  #pgNight .chTitle span{display:none}
+  #pgNight .ngStats{flex-basis:100%;justify-content:space-between;order:5;gap:.2rem .4rem}
+  .ngTip{text-align:left;font-size:.58rem}
+}
+html.rot90 .ngBoard{grid-template-columns:1fr}
 </style>
 </head>
 <body>
@@ -706,6 +772,8 @@ body[data-acc] .grp>h4{color:var(--acc)}
     <div class="homeBtns">
       <button class="hb primary" id="btnEnter"><span class="ic" data-ico="play"></span>进入监护</button>
       <button class="hb challenge" id="btnChallenge"><span class="ic" data-ico="trophy"></span>挑战模式</button>
+      <!-- [新 2027-01-01] 夜班 · 无尽模式入口 -->
+      <button class="hb night" id="btnNight"><span class="ic" data-ico="clock"></span>夜班模式</button>
       <button class="hb" id="btnSet"><span class="ic" data-ico="gear"></span>设置</button>
     </div>
     <div class="homeFoot">作者 · POSER</div>
@@ -730,10 +798,25 @@ body[data-acc] .grp>h4{color:var(--acc)}
   </div>
 </div>
 
+<!-- [新 2027-01-01] 夜班 · 无尽模式:值班总台(急诊待诊 / ICU / 普通病房) -->
+<div id="pgNight">
+  <div class="chTop">
+    <button class="chBack" id="nightBack"><span class="ic" data-ico="back"></span>返回</button>
+    <div class="chTitle"><b>夜班 · 无尽模式</b><span>急诊不断来病人 · 每人独立死亡倒计时 · 接诊入 ICU / 转普通病房 / 出院</span></div>
+    <div class="ngStats" id="ngStats"></div>
+  </div>
+  <div class="chBody">
+    <div class="ngBoard" id="ngBoard"></div>
+    <div class="ngTip">玩法:急诊病人各有独立倒计时 → 点「接诊 → 入 ICU」进监护抢救(除颤 / 给药 / CPR / ECMO 全都能用) → 点顶栏「夜班总台」回来 → 稳定后「转普通病房」→ 观察期满「办理出院」得分。不稳定的病人回台后倒计时继续走;普通病房可能病情恶化需转回 ICU;死亡满 5 人本班结束。</div>
+  </div>
+</div>
+
 <div id="app">
   <header class="topbar">
     <div class="pt"><b id="ptName">BED 01 · 张××</b><span id="ptMeta">男 68y 70kg</span></div>
     <button class="quizTop" id="quizBtn" style="display:none">交卷</button>
+    <!-- [新 2027-01-01] 夜班治疗中:顶栏一键回夜班总台 -->
+    <button class="quizTop" id="nightTop" style="display:none;background:linear-gradient(180deg,#4a58e8,#2b34aa);border-color:#5a68ff">夜班总台</button>
     <!-- [新 2027-01-01] 传感器连接状态小钮:没接全 → 红字;点开「传感器 / 导联连接」面板 -->
     <button class="sbtn warn" id="sensBtn" title="传感器 / 导联连接">未接 0/16</button>
     <!-- [新 2027-01-01] 横屏/竖屏 布局切换按钮(默认竖屏,点一下切横屏,再点切回竖屏) -->
@@ -2959,8 +3042,42 @@ function playShock(e){ if(!S.sound||!AC)return; const d=Math.min(.5,e/700);
   o.frequency.setValueAtTime(110,AC.currentTime); o.frequency.exponentialRampToValueAtTime(28,AC.currentTime+d);
   v.gain.setValueAtTime(.5,AC.currentTime); v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
   o.connect(v); v.connect(AC.destination); o.start(); o.stop(AC.currentTime+d+.02);
-  noise(.14,.35,900); }
+  noise(.14,.35,900); noise(.03,.45,4200); }   /* [新 2027-01-01] 高频爆裂「啪」 */
 function qrsBeep(){ if(!S.qrsSound)return; const f=clamp(1500-S.hr*4,600,1700); beep(f,.045,.045); }
+
+/* [新 2027-01-01] 全套声光 · 分级报警音
+   高级(红):急促 3+2 声(988 → 740 Hz),每 ~1.5 s 一轮
+   中级(黄):3 声 660 Hz,每 ~2.4 s 一轮
+   低级(青):2 声 523 Hz,每 ~4.8 s 一轮
+   静音键(空格 / 消音)期间不出声;夜班总台打开时不出报警音(后台旧病人不打扰值班台) */
+let _alarmPatT=0;
+function alarmAudio(A){
+  if(!S.sound||!AC) return;
+  const pgn=document.getElementById('pgNight'); if(pgn&&pgn.classList.contains('on')) return;
+  if(S.silenced&&Date.now()<S.silenceUntil) return;
+  if(!A||!A.length) return;
+  const hp=A[0].hp;
+  const now=performance.now();
+  const gap=(hp===2)?1500:(hp===1)?2400:4800;
+  if(now-(_alarmPatT||0)<gap) return;
+  _alarmPatT=now;
+  if(hp===2){
+    beep(988,.085,.08); setTimeout(()=>beep(988,.085,.08),130); setTimeout(()=>beep(988,.085,.08),260);
+    setTimeout(()=>beep(740,.1,.08),470); setTimeout(()=>beep(740,.1,.08),610);
+  }else if(hp===1){
+    beep(660,.09,.06); setTimeout(()=>beep(660,.09,.06),170); setTimeout(()=>beep(660,.09,.06),340);
+  }else{
+    beep(523,.12,.05); setTimeout(()=>beep(523,.12,.05),230);
+  }
+}
+/* [新 2027-01-01] CPR 按压节拍器:每按一下「嗒」一声;每满一个按压-通气周期(默认 30:2)高音提醒通气 */
+function cprClick(){
+  if(!S.sound||!AC) return;
+  S.cpr._cnt=(S.cpr._cnt||0)+1;
+  const R=Math.max(1,Math.round(S.cpr.ratio||30));
+  if(S.cpr._cnt>=R){ S.cpr._cnt=0; beep(1568,.09,.07); }
+  else beep(1046,.035,.05);
+}
 
 /* ---------- 报警 ---------- */
 const ALARM_RULES=[
@@ -4356,7 +4473,7 @@ function physStep(dt){
   if(S.cpr.active){
     const ph=(S.t*(S.cpr.rate/60))%1;
     cpr=Math.exp(-Math.pow((ph-0.5)/0.16,2))*0.95;
-    if(ph<0.5&&S.t-S.cpr.lastT>60/S.cpr.rate*0.45){ S.cpr.lastT=S.t; if(Math.random()<.25) noise(.05,.05,600); }
+    if(ph<0.5&&S.t-S.cpr.lastT>60/S.cpr.rate*0.45){ S.cpr.lastT=S.t; if(Math.random()<.25) noise(.05,.05,600); cprClick(); }
   }
   // 心电:只写纯净形态(噪声与伪差在渲染时叠加,绝不写进缓冲区)
   const asys=curRhythm().asys&&!curRhythm().org;
@@ -6230,6 +6347,7 @@ function homeBgPick(kind){
   inp.click();
 }
 function goHome(){
+  if(typeof NIGHT!=='undefined'&&NIGHT.treating){ nightBackToDesk(); return; }   /* [新 2027-01-01] 夜班治疗中 → 回夜班总台 */
   const pg=document.getElementById('pgHome'); if(!pg) return;
   closeSheet(); closeDrawer();
   chActive=null; updateQuizBtn();
@@ -6245,7 +6363,7 @@ function goMonitor(){
     setTimeout(()=>{
       try{
         const sh=document.getElementById('sheet'), home=document.getElementById('pgHome');
-        if(sh&&!sh.classList.contains('on')&&home&&home.classList.contains('off')) openSens();
+        if(sh&&!sh.classList.contains('on')&&home&&home.classList.contains('off')&&!anySensOn()) openSens();   /* [改 2027-01-01] 380ms 内已接上全部传感器(如夜班病例)就不再弹 */
       }catch(e){}
     },380);
   }
@@ -6963,6 +7081,384 @@ function renderChallenge(){
   if(cnt) cnt.innerHTML=CH_CASES.length+' 个病例<br>排名 #1 = 最难';
   const sw=document.getElementById('chHideSw');
   if(sw) sw.classList.toggle('on', !!chHideDx);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   [新 2027-01-01] 夜班 · 无尽模式(NIGHT)
+   · 首页「夜班模式」→ 值班总台:急诊待诊 / ICU(2 床) / 普通病房(8 床)
+   · 急诊不断来新病人(从 73 个挑战病例里按难度加权抽),每人有独立的死亡倒计时 ttd
+   · 「接诊 → 入 ICU」把病人装进监护仪(完全复用挑战病例的 applyChallengeCase),亲自抢救
+   · 顶栏「夜班总台」/ 主屏 可随时回值班台;回台时按当前生理状态判定:
+       死亡 / 稳定(可转普通病房) / 仍危重(按当前 MAP·SpO₂·心律 估算剩余时间继续倒数)
+   · 普通病房:观察恢复 → 可出院(+分数);小概率病情恶化需转回 ICU;ICU/普房满床会拦住
+   · 死亡满 maxDeaths(5)人 → 夜班结束结算;无尽 = 一直撑到死满为止(时间越久来得越快、病越重靠加权自然体现)
+   ═══════════════════════════════════════════════════════════════════ */
+const NG_SURNAME=['张','王','李','赵','刘','陈','杨','黄','周','吴','徐','孙','胡','朱','高','林','何','郭','马','罗','梁','宋','郑','谢','韩','唐','冯','于','董','萧'];
+const NIGHT={on:false,over:false,paused:false,t:0,last:0,pts:[],nextId:1,spawnT:6,
+  deaths:0,maxDeaths:5,cured:0,score:0,finalScore:0,
+  activeId:null,treating:false,icuCap:2,wardCap:8,erCap:8,timer:null};
+
+function nightPatient(id){ for(const p of NIGHT.pts){ if(p.id===id) return p; } return null; }
+function nightErList(){ return NIGHT.pts.filter(p=>p.state==='er'); }
+function nightIcuList(){ return NIGHT.pts.filter(p=>p.state==='icu'); }
+function nightWardList(){ return NIGHT.pts.filter(p=>p.state==='ward'); }
+function nightIcuFree(){ return Math.max(0,NIGHT.icuCap-nightIcuList().length); }
+function nightWardFree(){ return Math.max(0,NIGHT.wardCap-nightWardList().length); }
+function nightAliveDx(){ return NIGHT.pts.filter(p=>p.state==='er'||p.state==='icu'||p.state==='ward').map(p=>p.dx); }
+function nightFmtT(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+
+function nightNewPatient(){
+  /* 按难度加权抽一个挑战病例(简单多、复合少);尽量不和在场病人撞诊断 */
+  const wCat={'简单':4.2,'复杂':2.4,'复合':1.7};
+  const busy=nightAliveDx();
+  let pick=null;
+  for(let k=0;k<12&&!pick;k++){
+    const ws=CH_CASES.map(c=>(wCat[c.cat]||2)*(0.75+Math.max(0,6-(c.coef||1))*0.055));
+    let tot=0; for(let i=0;i<ws.length;i++) tot+=ws[i];
+    let r=Math.random()*tot, i=0;
+    for(;i<ws.length;i++){ r-=ws[i]; if(r<=0) break; }
+    const c=CH_CASES[Math.min(i,CH_CASES.length-1)];
+    if(busy.indexOf(c.name)>=0) continue;
+    pick=c;
+  }
+  if(!pick) pick=CH_CASES[(Math.random()*CH_CASES.length)|0];
+  const idx=CH_CASES.indexOf(pick), pt=pick.pt||{};
+  const coef=pick.coef||3;
+  /* 死亡倒计时:独立计算 —— 难度系数越高,留给你的时间越短(45~215 s) */
+  const ttd=Math.round(clamp(235-coef*16,45,215));
+  return { id:NIGHT.nextId++, idx, dx:pick.name, desc:pick.desc, cat:pick.cat, coef, tier:pick.tier,
+    name:NG_SURNAME[(Math.random()*NG_SURNAME.length)|0]+'××', sex:pt.sex||'M', age:pt.age||62,
+    state:'er', ttd, ttdMax:ttd, arrT:NIGHT.t, note:'',
+    stable:false, treated:0, wardT:0, wardNeed:0, ready:false, bad:false };
+}
+function nightScheduleSpawn(){
+  const base=clamp(20-NIGHT.t/18,7.5,20);
+  NIGHT.spawnT=base*rnd(0.72,1.25);
+}
+function nightDing(freq){
+  try{ audioInit(); }catch(e){}
+  if(!S.sound) return;
+  beep(freq||1320,.09,.06); setTimeout(()=>beep((freq||1320)*0.75,.12,.05),130);
+}
+function nightKill(p,where){
+  if(!p||p.state==='dead') return;
+  p.state='dead'; p.ttd=0; p.deadWhere=where||'';
+  NIGHT.deaths++;
+  try{ toast('✝ '+p.name+' · '+p.dx+' — '+(where||'死亡')); }catch(e){}
+  try{ beep(220,.5,.09); }catch(e){}
+  if(NIGHT.deaths>=NIGHT.maxDeaths) nightGameOver();
+}
+/* 回台时按当前监护生理状态估算还能撑多久 */
+function nightEstTTD(){
+  const rh=curRhythm();
+  if(S.dead||(typeof S.deathT==='number'&&S.deathT>90)) return 0;
+  if(rh.vf||rh.flutterV||(rh.asys&&!rh.org)) return 40;
+  const m=S.map||0, sp=S.spo2||0;
+  return Math.round(clamp(50+(m-45)*1.6+(sp-85)*1.1,18,150));
+}
+function nightStableNow(){
+  const rh=curRhythm();
+  if(S.dead||!S.pulsePresent) return false;
+  if(rh.wide||rh.vf||rh.flutterV||rh.asys) return false;
+  if((S.map||0)<65||(S.spo2||0)<88) return false;
+  if(S.inj&&S.inj.v>=70) return false;
+  return true;
+}
+/* [新 2027-01-01] 夜班:离开监护时把整台监护仪的病人状态做快照,回 ICU「继续治疗」时原样恢复
+   (心律 / 药物效果 fx / 心搏 BEATS / 损伤·IABP·PCI / 各通道环形缓冲 全部保留,不再重置回病例初始状态) */
+function nightSnapState(){
+  try{
+    const bufs=[]; for(let i=0;i<12;i++) bufs.push(ecgBuf[i].slice());
+    return { S:JSON.stringify(S), fx:JSON.stringify(fx), beats:JSON.stringify(BEATS), motion:JSON.stringify(MOTION),
+      trend:JSON.stringify(TREND), tev:JSON.stringify(TEVENTS), elec:JSON.stringify(_elecFx),
+      bufs:bufs, bufPleth:bufPleth.slice(), bufArt:bufArt.slice(), bufResp:bufResp.slice(),
+      bufCO2:bufCO2.slice(), bufEEG:bufEEG.slice(), gIdx:gIdx };
+  }catch(e){ return null; }
+}
+function nightRestoreState(sn){
+  if(!sn) return false;
+  try{
+    const keepView=(S.view?JSON.parse(JSON.stringify(S.view)):null);
+    const keepSound=S.sound, keepQrs=S.qrsSound, keepTS=S.timeScale;
+    const base0=JSON.parse(S_INIT);
+    Object.keys(S).forEach(k=>{ if(!(k in base0)) delete S[k]; });
+    Object.keys(base0).forEach(k=>{ S[k]=base0[k]; });
+    const sv=JSON.parse(sn.S);
+    Object.keys(sv).forEach(k=>{ S[k]=sv[k]; });
+    if(keepSound!==undefined) S.sound=keepSound;
+    if(keepQrs!==undefined) S.qrsSound=keepQrs;
+    if(keepTS!==undefined) S.timeScale=keepTS;
+    if(keepView) S.view=keepView;
+    const bfx=JSON.parse(sn.fx||'{}'); for(const k in fx) delete fx[k]; Object.keys(bfx).forEach(k=>{ fx[k]=bfx[k]; });
+    BEATS.length=0; (JSON.parse(sn.beats||'[]')).forEach(x=>BEATS.push(x));
+    MOTION.length=0; (JSON.parse(sn.motion||'[]')).forEach(x=>MOTION.push(x));
+    TREND.length=0; (JSON.parse(sn.trend||'[]')).forEach(x=>TREND.push(x));
+    TEVENTS.length=0; (JSON.parse(sn.tev||'[]')).forEach(x=>TEVENTS.push(x));
+    const be=JSON.parse(sn.elec||'{}'); Object.keys(_elecFx).forEach(k=>{ delete _elecFx[k]; }); Object.keys(be).forEach(k=>{ _elecFx[k]=be[k]; });
+    for(let i=0;i<12;i++){ if(sn.bufs&&sn.bufs[i]&&ecgBuf[i]) ecgBuf[i].set(sn.bufs[i]); }
+    if(sn.bufPleth) bufPleth.set(sn.bufPleth); if(sn.bufArt) bufArt.set(sn.bufArt); if(sn.bufResp) bufResp.set(sn.bufResp);
+    if(sn.bufCO2) bufCO2.set(sn.bufCO2); if(sn.bufEEG) bufEEG.set(sn.bufEEG);
+    gIdx=sn.gIdx||0;
+    return true;
+  }catch(e){ return false; }
+}
+function nightEnterIcu(id){
+  const p=nightPatient(id); if(!p||NIGHT.over) return;
+  const wasEr=(p.state==='er');
+  if(wasEr&&nightIcuFree()<=0){ toast('ICU 床位已满('+NIGHT.icuCap+'/'+NIGHT.icuCap+')— 先把稳定的病人转普通病房'); return; }
+  audioInit();
+  const resume=!!p.snap;
+  p.state='icu'; p.note='';
+  NIGHT.activeId=p.id; NIGHT.treating=true;
+  const pg=document.getElementById('pgNight'); if(pg) pg.classList.remove('on');
+  if(resume&&nightRestoreState(p.snap)){
+    p.snap=null;
+    chActive=null; updateQuizBtn();
+    closeSheet(); closeDrawer();
+    goMonitor(); buildRows(); renderDrawer(); relayoutNow();
+    try{ SWEEP.init=false; }catch(e){}
+    const nt0=document.getElementById('nightTop'); if(nt0) nt0.style.display='inline-flex';
+    const pn0=document.getElementById('ptName'); if(pn0) pn0.textContent='BED ICU · '+p.name+' · '+p.dx;
+    log('夜班 · 继续治疗 · '+p.name+' · '+p.dx);
+    toast('夜班 · 继续治疗 '+p.name+'（上次抢救进度已恢复）');
+    return;
+  }
+  applyChallengeCase(p.idx);
+  chActive=null; updateQuizBtn();                 // 夜班不弹挑战「交卷」
+  try{ sensSetAll(true); }catch(e){}              // 夜班直接全接上电极和探头,不折腾接线
+  const nt=document.getElementById('nightTop'); if(nt) nt.style.display='inline-flex';
+  const pn=document.getElementById('ptName'); if(pn) pn.textContent='BED ICU · '+p.name+' · '+p.dx;
+  log('夜班 · '+(wasEr?'急诊接诊':'ICU 继续治疗')+' · '+p.name+' · '+p.dx);
+  toast('夜班 · '+(wasEr?'接诊 ':'ICU 继续治疗 ')+p.name+' — '+p.dx);
+}
+function nightBackToDesk(){
+  if(!NIGHT.on) return;
+  if(NIGHT.treating){
+    const p=nightPatient(NIGHT.activeId);
+    NIGHT.treating=false; NIGHT.activeId=null;
+    if(p){
+      const dead=!!S.dead||(typeof S.deathT==='number'&&S.deathT>95);
+      if(dead){ p.state='icu'; nightKill(p,'ICU 抢救无效'); }
+      else{
+        p.treated=(p.treated||0)+1;
+        p.snap=nightSnapState();               /* 冻结当前抢救进度,回来继续 */
+        p.stable=nightStableNow();
+        if(p.stable){ p.ttd=null; p.note='生命体征平稳 — 可转普通病房'; }
+        else { p.ttd=nightEstTTD(); p.note='仍不稳定 — 需继续处理(倒计时继续)'; }
+        if(!NIGHT.over) toast(p.name+(p.stable?' 已稳定 — 可转普通病房':' 仍不稳定 — 剩余 '+Math.round(p.ttd)+' s'));
+      }
+    }
+    const nt=document.getElementById('nightTop'); if(nt) nt.style.display='none';
+  }
+  closeSheet(); closeDrawer();
+  NIGHT.paused=false; NIGHT.last=performance.now();
+  nightShowDesk();
+  nightRender();
+}
+function nightToWard(id){
+  const p=nightPatient(id); if(!p) return;
+  if(p.state!=='icu'||!p.stable){ toast('病人还不稳定 — 先继续治疗'); return; }
+  if(nightWardFree()<=0){ toast('普通病房满床('+NIGHT.wardCap+'/'+NIGHT.wardCap+')'); return; }
+  p.state='ward'; p.wardT=0; p.wardNeed=rnd(26,46); p.ready=false; p.bad=false; p.ttd=null; p.stable=false; p.note=''; p.snap=null;
+  log('夜班 · '+p.name+' 转普通病房(观察 '+Math.round(p.wardNeed)+' s)');
+  toast(p.name+' 已转入普通病房 — 观察 '+Math.round(p.wardNeed)+' s 后可出院');
+  nightRender();
+}
+function nightBackIcu(id){
+  const p=nightPatient(id); if(!p||p.state!=='ward'||!p.bad) return;
+  if(nightIcuFree()<=0){ toast('ICU 床位已满 — 先腾一张床'); return; }
+  p.state='icu'; p.bad=false; p.stable=false; p.ttd=null; p.note='转入 ICU — 等待处理';
+  log('夜班 · '+p.name+' 病情恶化 — 转回 ICU');
+  toast(p.name+' 已转回 ICU — 快进监护处理');
+  nightRender();
+}
+function nightDischarge(id){
+  const p=nightPatient(id); if(!p||p.state!=='ward') return;
+  if(!p.ready){ toast('还在观察期 — 再等一会儿'); return; }
+  const add=10+Math.round((p.coef||1)*3);
+  NIGHT.cured++; NIGHT.score+=add;
+  NIGHT.pts=NIGHT.pts.filter(x=>x!==p);
+  try{ nightDing(1568); }catch(e){}
+  log('夜班 · '+p.name+' 康复出院 (+'+add+' 分)');
+  toast('✓ '+p.name+' 康复出院 — +'+add+' 分');
+  nightRender();
+}
+function nightGameOver(){
+  if(NIGHT.over) return;
+  NIGHT.over=true; NIGHT.treating=false; NIGHT.activeId=null;
+  const nt=document.getElementById('nightTop'); if(nt) nt.style.display='none';
+  NIGHT.finalScore=NIGHT.score+Math.floor(NIGHT.t/3);
+  try{ const b=+(localStorage.getItem('icu_night_best_v1')||0); if(NIGHT.finalScore>b) localStorage.setItem('icu_night_best_v1',String(NIGHT.finalScore)); }catch(e){}
+  closeSheet(); closeDrawer();
+  nightShowDesk(); nightRender();
+  try{ beep(330,.6,.09); setTimeout(()=>beep(247,.8,.09),300); }catch(e){}
+}
+function nightShowDesk(){ const pg=document.getElementById('pgNight'); if(pg) pg.classList.add('on'); }
+function nightStart(){
+  try{ audioInit(); }catch(e){}
+  NIGHT.on=true; NIGHT.over=false; NIGHT.paused=false; NIGHT.t=0; NIGHT.last=performance.now();
+  NIGHT.pts=[]; NIGHT.nextId=1; NIGHT.deaths=0; NIGHT.cured=0; NIGHT.score=0; NIGHT.finalScore=0;
+  NIGHT.activeId=null; NIGHT.treating=false; NIGHT.spawnT=5;
+  if(!NIGHT.timer) NIGHT.timer=setInterval(nightTick,250);
+  const nt=document.getElementById('nightTop'); if(nt) nt.style.display='none';
+  nightShowDesk(); nightRender();
+  try{ toast('夜班开始 — 急诊病人马上就到'); }catch(e){}
+}
+function openNight(){
+  try{ audioInit(); }catch(e){}
+  if(NIGHT.on&&!NIGHT.over){
+    NIGHT.paused=false; NIGHT.last=performance.now();
+    nightShowDesk(); nightRender(); return;
+  }
+  nightStart();
+}
+function nightCloseDesk(){
+  if(NIGHT.on&&!NIGHT.over){
+    NIGHT.paused=true;
+    const pg=document.getElementById('pgNight'); if(pg) pg.classList.remove('on');
+    toast('夜班已暂停 — 再点「夜班模式」继续本班');
+    return;
+  }
+  NIGHT.on=false;
+  const pg=document.getElementById('pgNight'); if(pg) pg.classList.remove('on');
+  goHome();
+}
+function nightCard(p,kind){
+  const c=h('div','ngCard');
+  c.style.setProperty('--dc',(p.tier&&p.tier.c)||'#39ff88');
+  const sexTxt=(p.sex==='M'?'男':'女')+' '+p.age+'y';
+  let body='',btns='';
+  if(kind==='er'){
+    const ratio=clamp((p.ttd||0)/Math.max(1,p.ttdMax),0,1);
+    const col=ratio>0.5?'#39ff88':(ratio>0.22?'#ffd23f':'#ff5b5b');
+    body='<div class="ngTtd"><span class="bar"><i style="width:'+(ratio*100).toFixed(1)+'%;background:'+col+'"></i></span><b style="color:'+col+'">剩余 '+Math.max(0,Math.round(p.ttd))+' s</b></div>'+
+         '<p class="ngDesc">'+p.desc+'</p>';
+    btns='<button class="ngB pri" data-ng="icu" data-id="'+p.id+'">接诊 → 入 ICU</button>';
+  }else if(kind==='icu'){
+    let st,sc;
+    if(p.stable){ st='✓ 生命体征平稳 — 可转普通病房'; sc='#39ff88'; }
+    else { st='⚠ 仍不稳定 · 剩余 '+Math.max(0,Math.round(p.ttd==null?60:p.ttd))+' s'; sc='#ff9d3d'; }
+    body='<div class="ngSt" style="color:'+sc+'">'+st+'</div><p class="ngDesc">'+p.desc+'</p>';
+    btns='<button class="ngB pri" data-ng="treat" data-id="'+p.id+'">继续治疗(进监护)</button>'+
+         (p.stable?'<button class="ngB ok" data-ng="ward" data-id="'+p.id+'">转普通病房</button>':'');
+  }else if(kind==='ward'){
+    if(p.bad){
+      body='<div class="ngSt" style="color:#ff5b5b">⚠ 病情恶化 — 需转回 ICU · 剩余 '+Math.max(0,Math.round(p.ttd||0))+' s</div><p class="ngDesc">'+p.desc+'</p>';
+      btns='<button class="ngB dan" data-ng="backicu" data-id="'+p.id+'">转回 ICU</button>';
+    }else if(p.ready){
+      body='<div class="ngSt" style="color:#39ff88">✓ 观察期满 — 可以出院</div><p class="ngDesc">'+p.desc+'</p>';
+      btns='<button class="ngB ok" data-ng="out" data-id="'+p.id+'">办理出院 (+'+(10+Math.round((p.coef||1)*3))+' 分)</button>';
+    }else{
+      const r=clamp((p.wardT||0)/Math.max(1,p.wardNeed),0,1);
+      body='<div class="ngTtd"><span class="bar"><i style="width:'+(r*100).toFixed(1)+'%;background:#39d7f2"></i></span><b style="color:#39d7f2">观察中 '+Math.max(0,Math.ceil(p.wardNeed-p.wardT))+' s</b></div><p class="ngDesc">'+p.desc+'</p>';
+    }
+  }
+  c.innerHTML='<div class="top"><span class="chCat">'+p.cat+'</span><span class="chCoef">难度 '+(p.coef||0).toFixed(1)+'</span><span class="ngWho">'+p.name+' · '+sexTxt+'</span></div>'+
+              '<h3>'+p.dx+'</h3>'+body+'<div class="ngBtns">'+btns+'</div>';
+  return c;
+}
+function nightOverCard(){
+  const c=h('div','ngOver');
+  const fs=NIGHT.finalScore||0;
+  c.innerHTML='<h2>🌅 夜班结束</h2>'+
+    '<div class="ngOvGrid">'+
+      '<div><b>'+nightFmtT(NIGHT.t)+'</b><span>坚持时长</span></div>'+
+      '<div><b style="color:#39ff88">'+NIGHT.cured+'</b><span>康复出院</span></div>'+
+      '<div><b style="color:#ff5b5b">'+NIGHT.deaths+'</b><span>死亡</span></div>'+
+      '<div><b>'+fs+'</b><span>最终得分</span></div>'+
+    '</div>'+
+    '<p>得分 = 出院奖励 + 坚持时长 ÷ 3。夜班越久,急诊来得越快、重病人越多。死满 '+NIGHT.maxDeaths+' 人本班结束。</p>'+
+    '<div class="ngOvBtns"><button class="ngB pri" id="ngAgain">再来一班</button><button class="ngB" id="ngLeave">返回首页</button></div>';
+  return c;
+}
+function nightBindOver(){
+  const a=document.getElementById('ngAgain'); if(a) a.onclick=()=>nightStart();
+  const l=document.getElementById('ngLeave'); if(l) l.onclick=()=>{ NIGHT.on=false; const pg=document.getElementById('pgNight'); if(pg) pg.classList.remove('on'); goHome(); };
+}
+function nightRender(){
+  const pg=document.getElementById('pgNight'); if(!pg||!pg.classList.contains('on')) return;
+  const stats=document.getElementById('ngStats');
+  if(stats){
+    const best=+(localStorage.getItem('icu_night_best_v1')||0);
+    stats.innerHTML='<span>夜班时长 <b>'+nightFmtT(NIGHT.t)+'</b></span><span>出院 <b style="color:#39ff88">'+NIGHT.cured+'</b></span>'+
+      '<span>死亡 <b style="color:#ff5b5b">'+NIGHT.deaths+'/'+NIGHT.maxDeaths+'</b></span>'+
+      '<span>得分 <b>'+NIGHT.score+'</b></span>'+(best?('<span>最高 '+best+'</span>'):'')+
+      (NIGHT.over?'':'<button class="ngEnd" id="ngEndBtn">结束本班</button>');
+    const eb=document.getElementById('ngEndBtn'); if(eb) eb.onclick=()=>{ if(!NIGHT.over) nightGameOver(); };
+  }
+  const board=document.getElementById('ngBoard'); if(!board) return;
+  const scWrap=board.parentElement||null;
+  const scTop=scWrap?scWrap.scrollTop:0;
+  if(NIGHT.over){ board.innerHTML=''; board.appendChild(nightOverCard()); nightBindOver(); return; }
+  const er=nightErList().slice().sort((a,b)=>a.ttd-b.ttd), icu=nightIcuList(), ward=nightWardList();
+  board.innerHTML='';
+  const mkCol=(title,sub,list,emptyTxt,kind,cls)=>{
+    const col=h('div','ngCol '+(cls||''));
+    col.innerHTML='<div class="ngColH"><b>'+title+'</b><span>'+sub+'</span></div>';
+    if(!list.length) col.appendChild(h('div','ngEmpty',emptyTxt));
+    list.forEach(p=>col.appendChild(nightCard(p,kind)));
+    return col;
+  };
+  board.appendChild(mkCol('🚑 急诊待诊','候诊 '+er.length+'/'+NIGHT.erCap,er,'急诊暂时没人 — 马上就来','er','er'));
+  board.appendChild(mkCol('🛏 ICU 病房','床位 '+icu.length+'/'+NIGHT.icuCap,icu,'ICU 空床','icu','icu'));
+  board.appendChild(mkCol('🏥 普通病房','床位 '+ward.length+'/'+NIGHT.wardCap,ward,'普通病房空床','ward','ward'));
+  if(scWrap) scWrap.scrollTop=scTop;
+  board.querySelectorAll('button[data-ng]').forEach(btn=>{
+    btn.onclick=(ev)=>{
+      if(ev&&ev.stopPropagation) ev.stopPropagation();
+      const id=+btn.getAttribute('data-id'), act=btn.getAttribute('data-ng');
+      if(act==='icu'||act==='treat') nightEnterIcu(id);
+      else if(act==='ward') nightToWard(id);
+      else if(act==='backicu') nightBackIcu(id);
+      else if(act==='out') nightDischarge(id);
+    };
+  });
+}
+function nightTick(){
+  if(!NIGHT.on||NIGHT.over||NIGHT.paused) return;
+  const now=performance.now();
+  let dt=(now-(NIGHT.last||now))/1000;
+  NIGHT.last=now;
+  if(!(dt>0)) return;
+  if(dt>1.5) dt=1.5;
+  NIGHT.t+=dt;
+  /* ① 急诊新病人到达(待诊满员就稍后再来) */
+  if(nightErList().length<NIGHT.erCap){
+    NIGHT.spawnT-=dt;
+    if(NIGHT.spawnT<=0){
+      const p=nightNewPatient(); NIGHT.pts.push(p);
+      nightDing(1320); nightScheduleSpawn();
+      if(NIGHT.treating){ try{ toast('🚑 急诊新到: '+p.name+' · '+p.dx+' ('+Math.round(p.ttd)+' s)'); }catch(e){} }
+    }
+  }else NIGHT.spawnT=2;
+  /* ② 每个病人各自的倒计时 / 病程 */
+  const snapshot=NIGHT.pts.slice();
+  for(const p of snapshot){
+    if(p.state==='er'){
+      p.ttd-=dt; if(p.ttd<=0) nightKill(p,'急诊候诊期间死亡');
+    }else if(p.state==='icu'){
+      if(!(NIGHT.treating&&NIGHT.activeId===p.id)&&p.ttd!=null){ p.ttd-=dt; if(p.ttd<=0) nightKill(p,'ICU 未及时处理死亡'); }
+    }else if(p.state==='ward'){
+      p.wardT+=dt;
+      if(p.bad){ if(p.ttd!=null){ p.ttd-=dt; if(p.ttd<=0) nightKill(p,'普通病房病情恶化死亡'); } }
+      else if(p.ready){ /* 等办出院 */ }
+      else{
+        if(p.wardT>=p.wardNeed){
+          p.ready=true; p.note='观察期满 — 可出院';
+          try{ nightDing(1480); }catch(e){}
+          if(!NIGHT.treating) try{ toast('✓ '+p.name+' 观察期满 — 可以办理出院'); }catch(e){}
+        }else if(Math.random()<dt*0.0055*(0.5+(p.coef||1)*0.10)){
+          p.bad=true; p.ttd=Math.round(clamp(70-(p.coef||1)*4,25,60));
+          try{ log('夜班 · '+p.name+' 普通病房病情恶化!'); }catch(e){}
+          try{ beep(880,.2,.07); }catch(e){}
+          if(!NIGHT.treating) try{ toast('⚠ '+p.name+' 在普通病房病情恶化 — 需转回 ICU'); }catch(e){}
+        }
+      }
+    }
+  }
+  if(NIGHT.over) return;
+  nightRender();
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -9328,14 +9824,12 @@ function frameStep(nowArg){
   if(S.sigDirty&&(S.t-S.sigDirtyAt)>0.08) renderBuf(13);
   // 12导联页
   if(document.getElementById('pg12').classList.contains('on')){ uiAcc+=dtR; if(uiAcc>1/30){uiAcc=0;draw12();} }
-  // 报警音频
+  // 报警音频:高级 / 中级 / 低级 分级提示音(静音键有效)
   alarmAcc+=dtR;
   if(alarmAcc>1.1){
     alarmAcc=0;
     const A=(S.activeAlarms||[]);
-    const hp=A.find(a=>a.hp===2);
-    if(hp&&!(S.silenced&&Date.now()<S.silenceUntil)){ beep(1180,.28,.06); setTimeout(()=>beep(880,.28,.06),300); }
-    else if(A.length&&!(S.silenced&&Date.now()<S.silenceUntil)) beep(760,.1,.035);
+    alarmAudio(A);
   }
   // 充电音渐强
   if(S.defib.st==='charging'&&toneO&&AC) toneO.frequency.value=140+(S.defib.e/360)*420+S.defib.ch*90;
@@ -9398,6 +9892,11 @@ function frameStep(nowArg){
   /* 挑战答题:顶栏交卷按钮 / 隐藏诊断开关 / 每日一例 */
   const qb=document.getElementById('quizBtn');
   if(qb) qb.onclick=openQuiz;
+  /* [新 2027-01-01] 夜班 · 无尽模式:首页入口 / 顶栏夜班总台 / 值班台返回 / 主循环定时器 */
+  const nbtn=document.getElementById('btnNight'); if(nbtn) nbtn.onclick=openNight;
+  const ntop=document.getElementById('nightTop'); if(ntop) ntop.onclick=()=>nightBackToDesk();
+  const nback=document.getElementById('nightBack'); if(nback) nback.onclick=nightCloseDesk;
+  if(!NIGHT.timer) NIGHT.timer=setInterval(nightTick,250);
   const hsw=document.getElementById('chHideSw');
   if(hsw) hsw.onclick=()=>{ chHideDx=!chHideDx; chHideDxSet(chHideDx); renderChallenge(); toast(chHideDx?'已开启:隐藏诊断(考试模式)':'已关闭:卡片显示诊断'); };
   const cdl=document.getElementById('chDaily');
