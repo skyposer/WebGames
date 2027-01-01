@@ -1178,3 +1178,19 @@ ICU 生理监护模拟器 · 交付包
    Playwright(桌面 1280×820 + 手机 390×844 各跑一遍):首页夜班按钮→值班台 3 列→新病人到达→接诊入 ICU(autosens、无弹窗、无交卷、ptName/夜班总台正常)→
    回总台判定 still unstable 带 ttd→稳定后转普房→观察期满出院(+30~38 分)→普房恶化转回 ICU→ICU 满床拦截 toast→
    声光冒烟 hp2/hp1/hp0/cpr/shock 无报错→死满结算面板+再来一班→暂停/继续;快照恢复测试:改装窦性+药效 norad+损伤 42% 离开再回来 S.t 连续(5.13→7.06)、fx=norad、inj=42 保留;pageerror 空
+
+
+第四十六节 几何冲刺难度脸表情包 → 病情程度(2027-01-01)
+① 来源:抖音「胡闹医院」系列视频(原作者 @Papyrus / 扎啤医院)用「几何冲刺难度脸」当表情梯度表示病情程度(放射科那期底部「表情梯度 从最好到最差·共 33 档」)。
+   本作下载并内嵌了 12 张 Geometry Dash 2.2 官方难度脸透明底 PNG(来源 GitHub AutoNick/diff-faces 渲染图,已裁掉星星/金币只留脸):
+   00_na(未评估)/01_auto(极轻)/02_easy(轻)/03_normal(较轻)/04_hard(中等)/05_harder(偏重)/06_insane(重症)/07_easyDemon(危重)/08_mediumDemon(病重)/09_hardDemon(病危)/10_insaneDemon(极危)/11_extremeDemon(濒死)
+   表情包文件在 ICU模拟器/表情包/几何冲刺难度脸/(透明底_256 / 透明底_96 / 预览图.png / 说明.txt),并打包为 几何冲刺难度脸表情包.zip
+② 病情程度映射:gdSevOf(coef) 把难度系数 1.0~9.8 按 0.8 一档切成 11 档(1 极轻 … 11 濒死),gdSevInfo(coef) 返回 {k,lab,en,c,src}
+   数据:GD_FACE_SRC(12 张脸 base64 内嵌,单文件不依赖外部图片)+ GD_SEV(档位名/颜色);gdFaceImg(k,cls,title) 生成 <img class="gdFace …">
+③ 显示位置:
+   · 挑战模式病例卡片:顶部 [#排名][分类] 后新增「难度脸 + 病情程度文字」(如 😈 濒死),再是「难度系数」;
+   · 夜班总台病人卡片:标题左边 2.35rem 难度脸,下面加一行「病情程度 · 病重 · Medium Demon」,左侧色条 --dc 也改用该档表情色;
+   · 夜班总台顶部新增「表情梯度」图例条(#ngLegend,好→危,11 张脸 + 中文档位,手机上自动换行);
+   · 夜班治疗时监护仪顶栏 ptName 前加 1.3rem 难度脸头像(.tbFace)。
+④ 验证:node --check 通过;73 病例回归 cases 73 / bad [] / errs [];
+   Playwright(1280×820 + 390×844):挑战卡 73 张都有 .chSev 表情且图片 naturalWidth>0;夜班图例 11 张全加载;6 个不同难度病人卡片分别显示 极轻/偏重/危重/病重/极危/濒死;进 ICU 后 #ptName 头像 img 加载成功;pageerror 空
