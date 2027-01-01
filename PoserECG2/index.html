@@ -722,6 +722,7 @@ body[data-acc] .grp>h4{color:var(--acc)}
 .ngTtd .bar{flex:1;height:.32rem;border-radius:.16rem;background:#16222d;overflow:hidden}
 .ngTtd .bar i{display:block;height:100%;border-radius:.16rem;transition:width .2s linear}
 .ngTtd b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ngBrain .bt{white-space:nowrap;color:#b9cbdb;font-weight:700}
 .ngSt{font-size:.64rem;font-weight:700;line-height:1.4}
 .ngBtns{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.15rem}
 .ngB{flex:1 1 auto;min-width:5.2rem;border-radius:.45rem;border:.0625rem solid #24384b;background:#16222e;color:#dce9f5;font-size:.62rem;padding:.4rem .4rem;cursor:pointer;font-weight:700;font-family:inherit}
@@ -779,15 +780,63 @@ html.rot90 .ngBoard{grid-template-columns:1fr}
   .ngLegend .lgArrow{display:none}
   .ngFace{width:2.05rem;height:2.05rem}
 }
-/* [新 2027-01-01 v47] 37 档自创难度脸表情梯度条:单行横向滑动 + 「自创 37 档 / 官方 12 档」切换按钮 */
-.ngLegend{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#2a3a4a transparent;-webkit-overflow-scrolling:touch}
-.ngLegend::-webkit-scrollbar{height:.28rem}
-.ngLegend::-webkit-scrollbar-thumb{background:#2a3a4a;border-radius:.2rem}
-.ngLegend .lgSw{display:flex;gap:.18rem;flex:0 0 auto;margin-right:.22rem;position:sticky;left:0;background:#0a1017;padding-right:.22rem;z-index:2}
+/* [新 2027-01-01 v47.1] 37 档自创难度脸表情梯度条:自动折行全部显示 + 「自创 37 档 / 官方 12 档」切换按钮 */
+.ngLegend{flex-wrap:wrap;overflow:visible;row-gap:.38rem}
+.ngLegend .lgSw{display:flex;gap:.18rem;flex:0 0 auto;margin-right:.22rem;padding-right:.1rem}
 .ngLegend .lgBtn{font:inherit;font-size:.52rem;font-weight:700;color:#9db2c4;background:#111a24;border:.0625rem solid #24344a;border-radius:.35rem;padding:.16rem .34rem;cursor:pointer;white-space:nowrap}
 .ngLegend .lgBtn.on{color:#0b1016;background:#39d7f2;border-color:#5fe8ff}
 .ngLegend .lgF{flex:0 0 auto}
 .ngLegend .lgT,.ngLegend .lgArrow{flex:0 0 auto}
+/* [新 2027-01-01 v49] 夜班参数栏(.ngCfg):当前病人难度 + 接诊间隔 */
+.ngCfg{max-width:88rem;margin:0 auto .5rem;display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;background:#0a1017;border:.0625rem solid #1a2836;border-radius:.65rem;padding:.3rem .55rem}
+.ngCfg .ngCfgGrp{display:flex;align-items:center;gap:.2rem;flex-wrap:wrap}
+.ngCfg .ngCfgLbl{font-size:.56rem;color:#9db2c4;font-weight:700;white-space:nowrap;margin-right:.08rem}
+.ngCfg .ngCfgBtn{font:inherit;font-size:.52rem;font-weight:700;color:#9db2c4;background:#111a24;border:.0625rem solid #24344a;border-radius:.35rem;padding:.16rem .38rem;cursor:pointer;white-space:nowrap}
+.ngCfg .ngCfgBtn.on{color:#0b1016;background:#39d7f2;border-color:#5fe8ff}
+/* [新 2027-01-01 v52] 夜班接诊间隔滑条(6 s ~ 10 分钟) */
+.ngCfg .ngCfgRange{width:7.5rem;height:1.05rem;accent-color:#39d7f2;cursor:pointer;flex:0 0 auto;vertical-align:middle}
+.ngCfg .ngCfgIvVal{font-size:.52rem;font-weight:700;color:#39d7f2;min-width:3.4rem;white-space:nowrap}
+@media(max-width:720px){ .ngCfg .ngCfgRange{width:6rem} }
+.ngCfg .ngCfgHint{font-size:.5rem;color:#6d8196;margin-left:auto;white-space:nowrap}
+@media(max-width:720px){ .ngCfg{gap:.3rem;padding:.28rem .35rem} .ngCfg .ngCfgHint{display:none} }
+/* [新 2027-01-01 v50] 夜班遗体卡 + 顶栏下一位急诊提示 */
+.ngCard.dead{opacity:.86;background:#0c0d11;border-style:dashed}
+.ngCard.dead h3{text-decoration:line-through;text-decoration-color:#6a6a73}
+.ngCard.dead .ngFace{filter:grayscale(.35) brightness(.92)}
+.ngStats .ngNext{color:#9db2c4}
+.ngStats .ngNext b{color:#39d7f2}
+
+/* [新 2027-01-01 v53] 夜班突发事件横幅(批量伤员/急救高峰/停电/护士呼叫/设备报警) */
+.ngEvt{max-width:88rem;margin:0 auto .45rem;display:none;align-items:center;gap:.5rem;flex-wrap:wrap;background:#1a1208;border:.0625rem solid #6b4a1a;border-radius:.5rem;padding:.3rem .55rem;font-size:.56rem;color:#ffd58a;line-height:1.35}
+.ngEvt .evBad{color:#ff8c5a;font-weight:800}
+.ngEvt .evWarn{color:#ffd23f;font-weight:800}
+.ngEvt .evMsg{font-weight:700}
+
+/* [新 2027-01-01 v54] 夜班中央监护大屏:所有病人监护视角拼成一面墙 */
+.ngWallBox{max-width:88rem;margin:0 auto .5rem;background:#020806;border:.0625rem solid #1b4035;border-radius:.55rem;overflow:hidden;box-shadow:0 0 1.1rem rgba(0,255,170,.07),inset 0 0 1.2rem rgba(0,0,0,.55)}
+.ngWallHd{display:flex;align-items:center;gap:.55rem;padding:.32rem .6rem;background:linear-gradient(90deg,#081913,#030e0a);border-bottom:.0625rem solid #12332a}
+.ngWallHd b{font-size:.58rem;color:#7dffc4;letter-spacing:.08em;font-weight:800;flex:0 0 auto}
+.ngWallHd span{font-size:.48rem;color:#6d8c80;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ngWallBtn{background:#0b2a22;border:.0625rem solid #1f5a48;color:#8affe0;border-radius:.3rem;padding:.16rem .48rem;font-size:.48rem;cursor:pointer;flex:0 0 auto}
+.ngWallBox.collapsed .ngWall{display:none}
+.ngWall{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.42rem;padding:.45rem;max-height:47vh;overflow:auto;background:radial-gradient(ellipse at 50% 0%,#06140f,#010504 70%)}
+.ngWallEmpty{grid-column:1/-1;padding:1.2rem .5rem;text-align:center;color:#48695c;font-size:.55rem;letter-spacing:.04em}
+.ngTile{background:#010705;border:.0625rem solid #1a3a30;border-radius:.38rem;overflow:hidden;min-width:0;box-shadow:inset 0 0 .5rem rgba(0,0,0,.7);transition:border-color .2s,box-shadow .2s}
+.ngTileHd{display:flex;align-items:center;gap:.3rem;height:1.25rem;padding:0 .36rem;background:#04100c;border-bottom:.0625rem solid #122e26;white-space:nowrap;overflow:hidden}
+.ngTileHd .ngZone{font-style:normal;font-size:.44rem;font-weight:800;padding:.08rem .28rem;border-radius:.22rem;background:#17352c;color:#8fffd0;flex:0 0 auto}
+.ngTileHd .ngZone.er{background:#3a2a12;color:#ffcf7a}
+.ngTileHd .ngZone.icu{background:#3a1414;color:#ff8a8a}
+.ngTileHd .ngZone.ward{background:#122c3a;color:#8ad8ff}
+.ngTileHd .ngZone.dead{background:#24282a;color:#a0a8ae}
+.ngTileHd b{font-size:.5rem;color:#d8ece2;font-weight:700;flex:0 0 auto}
+.ngTileHd em{font-style:normal;font-size:.46rem;color:#7b9b8f;overflow:hidden;text-overflow:ellipsis;flex:1;text-align:right;min-width:0}
+.ngTile canvas{display:block;width:100%;height:auto;background:#010705}
+.ngTile.alarm-y{border-color:#ad841f;box-shadow:0 0 .45rem rgba(255,207,80,.25),inset 0 0 .5rem rgba(0,0,0,.7)}
+.ngTile.alarm-r{border-color:#d34040;box-shadow:0 0 .65rem rgba(255,70,70,.55),inset 0 0 .5rem rgba(0,0,0,.7);animation:ngWallAlarm .9s ease-in-out infinite}
+.ngTile.dead{border-color:#343a3d;filter:saturate(.5)}
+.ngTile.dead .ngTileHd{background:#0b0d0e}
+@keyframes ngWallAlarm{0%,100%{border-color:#d34040;box-shadow:0 0 .55rem rgba(255,70,70,.45)}50%{border-color:#ff8a7a;box-shadow:0 0 1rem rgba(255,90,70,.8)}}
+@media(max-width:720px){.ngWall{grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem;padding:.3rem;max-height:42vh}.ngWallHd b{font-size:.52rem}.ngWallHd span{display:none}}
 </style>
 </head>
 <body>
@@ -836,14 +885,23 @@ html.rot90 .ngBoard{grid-template-columns:1fr}
 <div id="pgNight">
   <div class="chTop">
     <button class="chBack" id="nightBack"><span class="ic" data-ico="back"></span>返回</button>
-    <div class="chTitle"><b>夜班 · 无尽模式</b><span>急诊不断来病人 · 每人独立死亡倒计时 · 接诊入 ICU / 转普通病房 / 出院</span></div>
+    <div class="chTitle"><b>夜班 · 无尽模式</b><span>急诊不断来病人 · 每人独立生理循环(没打开抢救也会自己演变 · 循环崩溃后脑死亡进程涨到 100% 才死) · 接诊入 ICU / 转普通病房 / 出院</span></div>
     <div class="ngStats" id="ngStats"></div>
   </div>
   <div class="chBody">
     <!-- [新 2027-01-01] 表情梯度图例(几何冲刺难度脸:好 → 危) -->
     <div class="ngLegend" id="ngLegend"></div>
+    <!-- [新 2027-01-01 v49] 夜班参数:当前病人难度 / 接诊间隔 -->
+    <div class="ngCfg" id="ngCfg"></div>
+    <!-- [新 2027-01-01 v53] 夜班突发事件横幅 -->
+    <div class="ngEvt" id="ngEvt"></div>
+    <!-- [新 2027-01-01 v54] 夜班中央监护大屏:所有病人的监护视角拼成一面墙 -->
+    <div class="ngWallBox" id="ngWallBox">
+      <div class="ngWallHd"><b>📺 中央监护大屏</b><span id="ngWallSub">实时监护视角 · 0 位病人</span><button class="ngWallBtn" id="ngWallTgl" type="button">收起</button></div>
+      <div class="ngWall" id="ngWall"></div>
+    </div>
     <div class="ngBoard" id="ngBoard"></div>
-    <div class="ngTip">玩法:急诊病人各有独立倒计时 → 点「接诊 → 入 ICU」进监护抢救(除颤 / 给药 / CPR / ECMO 全都能用) → 点顶栏「夜班总台」回来 → 稳定后「转普通病房」→ 观察期满「办理出院」得分。不稳定的病人回台后倒计时继续走;普通病房可能病情恶化需转回 ICU;死亡满 5 人本班结束。</div>
+    <div class="ngTip">玩法:每个病人各有自己独立的一套体征循环(血压 / 血氧 / 心率 / 乳酸 / 心肌损伤 / 脑死亡进程 / 心律各推各的;循环崩溃后脑死亡进程涨到 100% 才死亡,不是看现实时间倒计时;没打开抢救界面也会持续演变) → 点「接诊 → 入 ICU」进监护抢救(除颤 / 给药 / CPR / ECMO 全都能用) → 点顶栏「夜班总台」回来 → 稳定后「转普通病房」→ 观察期满「办理出院」得分。不稳定的病人回台后按他自己从监护仪同步回来的体征继续恶化;普通病房可能病情恶化需转回 ICU;死亡满 5 人本班结束。死亡病人会留在原处(占着床位/候诊位)并固定显示「归零」表情,点卡片上的「清除遗体」才移走;上方参数栏可调「当前病人难度」与「接诊间隔」:预设按钮或直接拖滑条(6 s ~ 10 分钟),顶栏右侧有「下一位急诊」倒计时提示。监护中可进菜单 →「手术室 · 外科处置」做心包穿刺抽积液 / 开窗 / 游离壁破裂修补 / 胸腔闭式引流 / 主动脉夹层手术(A 型升主动脉置换、B 型 TEVAR,成功率按病情)。夜班会随机发生突发事件:批量伤员 / 急救高峰 / 停电 / 护士呼叫 / 设备报警(顶部橙色横幅提示,停电时监测受限、病情推进略快)。</div>
   </div>
 </div>
 
@@ -899,6 +957,7 @@ html.rot90 .ngBoard{grid-template-columns:1fr}
     <div class="ecoTabs" id="ecoTabs">
       <button class="ecoTab on" data-v="a4c">心尖四腔</button>
       <button class="ecoTab" data-v="ivc">剑突下 IVC</button>
+      <button class="ecoTab" data-v="aorta">主动脉长轴</button>
     </div>
     <button class="btn" onclick="echoClose()" style="padding:6px 12px">返回</button></div>
   <div class="pb">
@@ -1119,6 +1178,17 @@ const S={
   iabp:{on:false,ratio:1},
   /* [新 2027-01-01] 心导管室 PCI 支架:stage 0 未造影 / 1 造影 / 2 球囊扩张 / 3 支架植入; vs=罪犯血管列表; done=已开通 */
   pci:{stage:0,done:false,vs:[],t:0},
+  /* [新 2027-01-01 v52] 心梗游离壁破裂(心包积血)+ 外科处置记录:
+     on=活动性破裂出血中; t=破裂后经过秒数; size=出血口大小(0.75~1.15);
+     sealed=已修补; drain=已置管持续引流(穿刺/开窗); leakMul=出血倍率(修补失败会变大);
+     risk=当前每秒破裂概率; puncT=上次穿刺时间; ops=手术次数 */
+  rupture:{on:false,t:0,size:0,sealed:false,drain:false,leakMul:1,risk:0,puncT:-999,ops:0,sealT:-1},
+  /* [新 2027-01-01 v53] 主动脉夹层 + 长期高血压暴露:
+     on=夹层存在; type='A'|'B'; repaired=已手术修复(不再破裂); t=确诊后经过秒数;
+     htnT=累计高血压负荷(秒·权重,会缓慢回落); rupt=已破裂; ruptT=破裂后秒数;
+     pleural=左侧胸腔积血(0~1, B型破裂); expose=未夹层者的高血压暴露积分(长时间高→易发夹层);
+     formRisk=新发夹层风险(/s); risk=当前每秒破裂概率; ops=手术次数 */
+  aod:{on:false,type:'',repaired:false,t:0,htnT:0,rupt:false,ruptT:0,pleural:0,expose:0,formRisk:0,risk:0,ops:0},
   /* revive = 心室电活动恢复进度(0~1);pressT = 连续有效按压累计秒数;
      vfToVt = 室颤在按压下自行组织成室速的概率(每秒,默认 1%) */
   cpr:{active:false,rate:110,depth:5,lastT:0,ratio:30,revive:0,pressT:0,vfToVt:0.01},
@@ -4496,6 +4566,8 @@ function physStep(dt){
   brainStep(dt);            /* [新 2027-01-03] 脑死亡进程:随循环灌注状态推进/恢复 */
   elecStep(dt);             /* [新 2027-01-03] 电解质/离子药:实时改血 K/Ca/Mg/Na(联动心电图、化验、EEG) */
   myoinjStep(dt);           /* [新 2027-01-01] 心肌损伤积累/修复(PCI、IABP、ECMO、极化液)+ 再灌注心律失常 */
+  ruptureStep(dt);          /* [新 2027-01-01 v52] 心梗游离壁破裂概率累积 + 心包积血 + 填塞反应(PEA) */
+  aodStep(dt);              /* [新 2027-01-01 v53] 主动脉夹层:长期高血压暴露→新发/随时破裂 + 并发症 */
   // 心律触发
   /* 触发比较必须留一点容差:nextBeat = S.t + rr 是浮点加法,
      而 S.t 是逐帧累加 dt(1/60)得到的。
@@ -5603,11 +5675,12 @@ function labPanel(){
   L.ctni=Math.max(0,(mi>0.01?0.04+mi*17.5:0.01+is*0.12)+((S.inj&&S.inj.v)||0)*0.22);     // 心梗 → cTnI 显著升高;PCI 开通后按残留心肌损伤缓慢回落
   L.bnp=Math.round(clamp(36+(S.land.lvh||0)*260+clamp(1-S.contract,0,0.7)*1350
       +Math.max(0,vol-100)*16+(S.lesion.tamp?600:0)+(S.lesion.pe?420:0),10,9000));
-  L.dd=clamp(0.21+(S.lesion.pe?5.0:0)+(S.lesion.tamp?1.2:0)+(S.lesion.tension?0.9:0)+mi*0.7,0.1,20);
+  L.dd=clamp(0.21+(S.lesion.pe?5.0:0)+(S.lesion.tamp?1.2:0)+(S.lesion.tension?0.9:0)+((S.aod&&S.aod.on)?5.5:0)+mi*0.7,0.1,20);
   L.lac=S.lactate;
   /* 床旁超声 / 胸片 */
   const ef=Math.round(clamp((0.60*S.contract)*(S.lesion&&S.lesion.pe?0.9:1)*100,8,75));
   const tamp=(S.lesion&&S.lesion.tamp)?1:0, pe=(S.lesion&&S.lesion.pe)?1:0, ten=(S.lesion&&S.lesion.tension)?1:0;
+  const tampV=clamp((S.lesion&&S.lesion.tamp)||0,0,1);   /* [v52] 心包积液量 0~1(用于分级描述) */
   // 返回 [名称, 值文本, 参考范围, 是否异常级别 0正常 1轻度 2明显异常]
   return {
     cbc:[
@@ -5632,12 +5705,12 @@ function labPanel(){
     ],
     us:[
       ['左室射血分数 EF', ef+' %','≥55%', ef<45?2:(ef<55?1:0)],
-      ['心包积液', tamp?'中–大量积液,右室舒张期塌陷(+)':'未见积液', '', tamp?2:0],
+      ['心包积液', tampV>0.02?((tampV<0.30?'少量积液':(tampV<0.68?'中等量积液':'中–大量积液'))+((S.rupture&&S.rupture.on)?' · 血性(凝血块)':(S.rupture&&S.rupture.sealed?' · 游离壁破裂已修补':''))+(tampV>=0.68?',右室舒张期塌陷(+)':'')+(S.rupture&&S.rupture.drain?' · 已置管引流':'')):'未见积液', '', tampV>0.02?(tampV>=0.68?2:1):0],
       ['右心', pe?'右室扩大,室间隔左移(McConnell 征 +)':'右室内径正常', '', pe?2:0],
       ['下腔静脉', vol<86?'塌陷,呼吸变异 >50%(容量不足)':'充盈,呼吸变异正常', '', vol<86?1:0],
       ['肺部', ten?'左侧肺滑动征消失,纵隔右移(张力性气胸)':'双侧肺滑动征存在', '', ten?2:0],
     ],
-    cxr: ten?'左侧大量气胸,纵隔向右移位,左肺压缩':(tamp?'心影增大呈烧瓶形,双肺清晰':(pe?'肺动脉段突出,肺野清晰':'双肺纹理清晰,心影不大')),
+    cxr: ten?'左侧大量气胸,纵隔向右移位,左肺压缩':((S.aod&&S.aod.on&&!S.aod.repaired)?(S.aod.type==='A'?'纵隔增宽,主动脉弓影扩大,心影增大':'纵隔增宽,降主动脉影增宽'):(tamp?'心影增大呈烧瓶形,双肺清晰':(pe?'肺动脉段突出,肺野清晰':'双肺纹理清晰,心影不大'))),
     ecg:[['心率',Math.round(S.hr||0)+' bpm',''],['心律',rhyName(),''],['QTc',Math.round((S.qtc||0)*1000)+' ms',''],['K⁺/Mg²⁺',L.k.toFixed(1)+' / '+L.mg.toFixed(1)+' mmol/L','']],
   };
 }
@@ -6221,7 +6294,24 @@ function echoUpdateInfo(){
   const ie=document.getElementById('echoInfo'), ne=document.getElementById('echoNote');
   if(!ie) return;
   let hh='', note='';
-  if(ECHO.view==='ivc'){
+  if(ECHO.view==='aorta'){
+    const aod=aodEnsure();
+    const diss=aod.on&&!aod.repaired;
+    const flap=diss?('内膜片(+) · '+aod.type+' 型'):(aod.on&&aod.repaired?'术后 · 已修复':'未见内膜片');
+    hh+=cell('升主动脉', diss&&aod.type==='A'?'增宽 · 见内膜片':'内径正常', diss&&aod.type==='A'?'#ff6b63':'');
+    hh+=cell('降主动脉', diss&&aod.type==='B'?'增宽 · 见内膜片':'内径正常', diss&&aod.type==='B'?'#ff6b63':'');
+    hh+=cell('内膜片', flap, diss?'#ff6b63':(aod.on&&aod.repaired?'#39ff88':''));
+    hh+=cell('心包积液', tamp>0.05?(tamp>0.30?'中–大量 · 右室塌陷':'少量'):'未见', tamp>0.05?'#ffd23f':'');
+    if(diss){
+      note='主动脉腔内可见随心动周期飘动的线状强回声 —— 撕裂的内膜片,将管腔分隔为真腔与假腔。'+
+        (aod.type==='A'?'累及升主动脉:Stanford A 型,随时可破入心包致心脏压塞,需紧急外科手术。':'累及降主动脉:Stanford B 型,严格控制心率/血压,高危或破裂时行 TEVAR。')+
+        (aod.rupt?' 已破裂!':'');
+    }
+    else if(aod.on&&aod.repaired) note='主动脉夹层术后改变:破口已修复(人工血管 / TEVAR 支架),管腔内未见游离飘动的内膜片。';
+    else if(tamp>0.05) note='主动脉弓及降主动脉壁光滑、管腔内未见内膜片;心包腔见少量液性暗区。';
+    else note='主动脉弓、升/降主动脉管径正常,壁光滑,腔内未见异常回声或内膜片 —— 正常胸骨上窝主动脉弓长轴切面。';
+    if(!S.pulsePresent) note='无有效机械收缩(室颤/停搏)—— 主动脉搏动消失,需立即 CPR / 除颤。';
+  } else if(ECHO.view==='ivc'){
     const st=echoIvcState(), vari=Math.round(st.collapse*100), small=st.cm<1.5;
     hh+=cell('下腔静脉内径', st.cm.toFixed(1)+' cm', small?'#ffd23f':'');
     hh+=cell('吸气塌陷率', vari+' %', vari>50?'#ffd23f':'');
@@ -6247,13 +6337,146 @@ function echoUpdateInfo(){
   }
   ie.innerHTML=hh; ne.textContent=note;
 }
+/* ---------- [新 2027-01-01 v53] 胸骨上窝 · 主动脉弓长轴(夹层时可见飘动内膜片) ---------- */
+function echoFrameAorta(){
+  const W=ECHO.W,H=ECHO.H,DW=ECHO.DW,DH=ECHO.DH,ctx=ECHO.ctx,img=ECHO.img,data=img.data;
+  const A=ECHO.ga,D=ECHO.gd,X=ECHO.gx,Y=ECHO.gy,V=ECHO.gv;
+  echoSpkInit();
+  const aod=aodEnsure();
+  const tamp=clamp(S.lesion.tamp||0,0,1);
+  const hr=S.hr||72;
+  const rr=(S.lastRR>0.25&&S.lastRR<2.5)?S.lastRR:60/Math.max(30,hr);
+  let ph=0.72;
+  if(S.rPeak>=0&&S.pulsePresent){ ph=(S.t-S.rPeak)/rr; ph-=Math.floor(ph); }
+  const puls=S.pulsePresent?Math.sin(TAU*ph):0.12*Math.sin(S.t*6);
+  const flapVis=!!aod.on&&!aod.repaired;
+  const flapType=(aod.type==='B')?'B':'A';
+  const pXS=2/W, pYS=2*ECHO.yh/H;
+  /* 主动脉弓中心线折线(屏幕单位:x 向右∈[-1,1],y 向下∈[-yh,yh]);升→弓→降半径渐细 */
+  const ARC=[
+    [-0.625,0.545, 0.150],[-0.608,0.300, 0.150],[-0.575,0.030, 0.148],[-0.495,-0.170, 0.144],
+    [-0.330,-0.315, 0.139],[-0.090,-0.365, 0.134],[ 0.150,-0.350, 0.129],[ 0.350,-0.245, 0.123],
+    [ 0.485,-0.070, 0.117],[ 0.545,0.130, 0.113],[ 0.575,0.350, 0.110],[ 0.590,0.555, 0.108]
+  ];
+  const wall=0.019;
+  const rpaX=0.065, rpaY=0.115, rpaR=0.072;            /* 弓下右肺动脉横断面 */
+  const laX=0.055, laY=0.455, laRX=0.275, laRY=0.135;  /* 弓下深部左房 */
+  const wT=0.011/pXS;
+  const flapAmp=1-0.35*clamp(aod.ops||0,0,1);
+  for(let i=0,n=W*H;i<n;i++){
+    const o=i*4;
+    if(!V[i]){ data[o]=0; data[o+1]=0; data[o+2]=0; data[o+3]=255; continue; }
+    const d=D[i], x=X[i], y=Y[i];
+    const spk=echoSpk(x*48+13.1+y*25, y*44+7.7+d*28);
+    let g=(8+22*spk*spk)*(1.05-0.28*d);
+    /* 1) 左房 / 右肺动脉:暗腔 + 薄亮壁 */
+    const sdLA=echoSDs(x,y,laX,laY,laRX,laRY,pXS,pYS);
+    if(sdLA<1.5){
+      const oc=echoCl(0.5-sdLA), ic=echoCl(0.5-(sdLA+wT));
+      g=echoMix(g, 178, oc-ic); g=echoMix(g, 8+4*spk, ic);
+    }
+    const sdRpa=echoSDs(x,y,rpaX,rpaY,rpaR,rpaR,pXS,pYS);
+    if(sdRpa<1.5){
+      const oc=echoCl(0.5-sdRpa), ic=echoCl(0.5-(sdRpa+wT));
+      g=echoMix(g, 186, oc-ic); g=echoMix(g, 8+4*spk, ic);
+    }
+    /* 2) 主动脉管壁 + 管腔(折线胶囊并集) */
+    let covW=0, covL=0;
+    for(let k=0;k<ARC.length-1;k++){
+      const a1=ARC[k], a2=ARC[k+1];
+      const rm=(a1[2]+a2[2])*0.5;
+      const co=echoSegCov(x,y,a1[0],a1[1],a2[0],a2[1],rm+wall);
+      if(co>covW) covW=co;
+      const ci=echoSegCov(x,y,a1[0],a1[1],a2[0],a2[1],rm);
+      if(ci>covL) covL=ci;
+    }
+    if(covW>0) g=echoMix(g, 176+8*Math.min(1,covW), covW*0.93);
+    if(covL>0) g=echoMix(g, 8+4*spk, covL);
+    /* 3) 夹层撕裂的内膜片:随心跳飘动的线状强回声,分隔真腔/假腔 */
+    if(flapVis){
+      const oscA=0.026*puls*flapAmp, oscB=0.022*Math.sin(TAU*ph-0.7)*flapAmp;
+      let fc=0;
+      if(flapType==='A'){
+        const pts=[[-0.632+oscA,0.500],[-0.615+oscA,0.290],[-0.585+oscA*0.9,0.075],[-0.525+oscA*0.6,-0.115],[-0.410+oscA*0.3,-0.235]];
+        for(let k=0;k<pts.length-1;k++){
+          const c=echoSegCov(x,y,pts[k][0],pts[k][1],pts[k+1][0],pts[k+1][1],0.0085);
+          if(c>fc) fc=c;
+        }
+        const c2=echoSegCov(x,y,0.110,-0.360+0.014*puls,0.245,-0.330+0.014*puls,0.0075);
+        if(c2>fc) fc=c2;
+      }else{
+        const pts=[[0.520+oscB*0.5,-0.035],[0.560+oscB,0.140],[0.590+oscB,0.350],[0.602+oscB*0.8,0.520]];
+        for(let k=0;k<pts.length-1;k++){
+          const c=echoSegCov(x,y,pts[k][0],pts[k][1],pts[k+1][0],pts[k+1][1],0.0090);
+          if(c>fc) fc=c;
+        }
+      }
+      if(fc>0) g=echoMix(g, 218, fc*0.98);
+    }
+    /* 4) 术后:人工血管 / TEVAR 支架(强回声线) */
+    if(aod.on&&aod.repaired){
+      let gc=0;
+      if(aod.type==='A'){
+        const pts=[[-0.640,0.470],[-0.622,0.250],[-0.590,0.040],[-0.520,-0.140]];
+        for(let k=0;k<pts.length-1;k++){ const c=echoSegCov(x,y,pts[k][0],pts[k][1],pts[k+1][0],pts[k+1][1],0.006); if(c>gc)gc=c; }
+      }else{
+        const pts=[[0.525,-0.020],[0.560,0.150],[0.590,0.360],[0.600,0.520]];
+        for(let k=0;k<pts.length-1;k++){ const c=echoSegCov(x,y,pts[k][0],pts[k][1],pts[k+1][0],pts[k+1][1],0.006); if(c>gc)gc=c; }
+      }
+      if(gc>0) g=echoMix(g, 206, gc*0.9);
+    }
+    /* 5) 散斑 × 衰减 → 写像素 */
+    let v=g*(0.64+0.74*spk)*(1.08-0.30*d)*(1-0.11*x*x);
+    if(d<0.20) v+=14*Math.exp(-Math.pow((d-0.065)/0.05,2))*(0.5+0.7*spk);
+    data[o]=data[o+1]=data[o+2]=v>255?255:v;
+    data[o+3]=255;
+  }
+  echoBlur();
+  ECHO.octx.putImageData(img,0,0);
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle='#000'; ctx.fillRect(0,0,DW,DH);
+  ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(ECHO.off,0,0,DW,DH);
+  echoOverlay(ctx,'胸骨上窝 · 主动脉弓长轴','3.5 MHz · 18 cm');
+  const spx=(xx,yy)=>[(xx+1)*0.5*DW,((yy/ECHO.yh)+1)*0.5*DH];
+  if(flapVis){
+    const tp=(flapType==='A')?spx(-0.585,0.06):spx(0.592,0.330);
+    const lp=(flapType==='A')?spx(-0.335,-0.010):spx(0.365,0.270);
+    ctx.save();
+    ctx.strokeStyle='#ffd23f'; ctx.fillStyle='#ffd23f'; ctx.lineWidth=1.3;
+    ctx.beginPath(); ctx.moveTo(lp[0],lp[1]); ctx.lineTo(tp[0],tp[1]); ctx.stroke();
+    ctx.beginPath(); ctx.arc(tp[0],tp[1],2.6,0,TAU); ctx.fill();
+    ctx.font='600 12px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.textAlign='left';
+    const txx=lp[0]+(flapType==='A'?4:-4);
+    if(flapType!=='A') ctx.textAlign='right';
+    ctx.fillText('内膜片 · 飘动',txx,lp[1]-4);
+    ctx.font='600 10.5px Menlo,Consolas,monospace'; ctx.fillStyle='#ffb37a';
+    ctx.fillText('INTIMAL FLAP +  (Stanford '+flapType+')',txx,lp[1]+10);
+    ctx.restore();
+  }else if(aod.on&&aod.repaired){
+    const tp=(aod.type==='A')?spx(-0.585,0.10):spx(0.588,0.34);
+    ctx.save();
+    ctx.fillStyle='#8fe8ff'; ctx.font='600 11px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.textAlign='center';
+    ctx.fillText(aod.type==='A'?'人工血管 · 破口已修复':'TEVAR 支架 · 破口已封堵',tp[0],tp[1]-12);
+    ctx.restore();
+  }else if(tamp>0.10){
+    ctx.save();
+    ctx.fillStyle='rgba(255,210,63,.85)'; ctx.font='600 11px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.textAlign='right'; ctx.fillText('心包少量积液 →',DW-18,DH-52);
+    ctx.restore();
+  }
+  echoEcgStrip(ctx);
+  echoReadout(ctx);
+}
 function echoFrame(now){
   const pg=document.getElementById('pgEcho');
   if(!pg||!pg.classList.contains('on')){ ECHO.raf=0; return; }
   ECHO.raf=requestAnimationFrame(echoFrame);
   if(now-ECHO.last<38) return;
   ECHO.last=now;
-  if(ECHO.view==='ivc') echoFrameIVC(); else echoFrameA4C();
+  if(ECHO.view==='ivc') echoFrameIVC(); else if(ECHO.view==='aorta') echoFrameAorta(); else echoFrameA4C();
   if(now>ECHO.infoT){ ECHO.infoT=now+280; echoUpdateInfo(); }
 }
 function echoOpen(view){
@@ -6597,6 +6820,94 @@ function buildGdLegend(){
     try{ const pc=document.getElementById('pgChallenge'); if(pc&&pc.classList.contains('on')) renderChallenge(); }catch(e){}
     try{ if(typeof NIGHT!=='undefined'&&NIGHT.on) nightRender(); }catch(e){}
   }; });
+}
+
+/* [新 2027-01-01 v48] 病情程度「实时评估」:按病人当前生理状态算严重度 t(0~1),再映射到当前表情集的档位
+   · 死亡 → t=1 → 当前表情集最后一个表情(自创 37 档 = 归零 / 官方 12 档 = Extreme Demon)
+   · 各指标按「噪声或」合成:心律(VF/室扑/停搏/宽 QRS 室速/无脉)权重 0.92, MAP 0.55, SpO₂ 0.55,
+     心率 0.25, 乳酸 0.30, 心肌损伤 inj.v 0.30, GCS 0.35 —— 任何一项明显恶化都会把表情推向更狰狞的一档 */
+function gdStateT(st){
+  if(!st) return null;
+  if(st.dead || (typeof st.deathT==='number' && st.deathT>90)) return 1;
+  const cc=x=>Math.max(0,Math.min(1,x));
+  const R=(typeof RHY!=='undefined' && RHY[st.rhythmForce||st.rhythm]) ? RHY[st.rhythmForce||st.rhythm] : null;
+  let rh=0.04;
+  if(R){
+    if(R.vf) rh=0.95;
+    else if(R.flutterV) rh=0.90;
+    else if(R.asys && !R.org) rh=1.0;
+    else if(R.asys) rh=0.82;
+    else if(R.wide) rh=0.85;
+    else rh=0.04;
+  }
+  if(st.pulsePresent===false) rh=Math.max(rh,0.93);
+  const map=+st.map||0, sp=+st.spo2||0, hr=+st.hr||0;
+  const mapS = map>=70 ? 0 : cc((70-map)/50);
+  const spS  = sp>=94 ? 0 : cc((94-sp)/34);
+  let hrS=0;
+  if(st.pulsePresent!==false && hr>0){ if(hr<50) hrS=cc((50-hr)/50)*0.6; else if(hr>110) hrS=cc((hr-110)/110)*0.8; }
+  const lacS=cc(((+(st.lactate)||0)-2)/6);
+  const injV=(st.inj && typeof st.inj==='object') ? (+st.inj.v||0) : (+st.inj||0);
+  const injS=cc(injV/100);
+  const gcsS=cc((15-(+(st.gcs)||15))/12);
+  const sev=1-(1-0.92*rh)*(1-0.55*mapS)*(1-0.55*spS)*(1-0.25*hrS)*(1-0.30*lacS)*(1-0.30*injS)*(1-0.35*gcsS);
+  return cc(sev);
+}
+function gdSevInfoT(t,live){
+  const L=gdSevList();
+  const c=Math.max(0,Math.min(1,+t||0));
+  let i;
+  if(GD_SET==='fan') i=1+Math.round(c*(L.length-2));
+  else i=1+Math.min(10,Math.floor(c*11));
+  i=Math.max(1,Math.min(L.length-1,i));
+  const z=L[i];
+  return { i:i, k:z.k, lab:z.lab, en:z.en, c:z.c, src:(GD_FAN_SRC[z.k]||GD_FACE_SRC[z.k]), live:!!live, t:c };
+}
+function gdSevDeadInfo(){
+  const L=gdSevList(), z=L[L.length-1];
+  return { i:L.length-1, k:z.k, lab:z.lab, en:z.en, c:z.c, src:(GD_FAN_SRC[z.k]||GD_FACE_SRC[z.k]), live:true, t:1, dead:true };
+}
+/* 夜班病人当前状态 → 表情档位:
+   正在监护(NIGHT.treating 且就是当前病人)→ 用实时 S;
+   刚从监护回来还有快照 p.snap → 用快照里的 S；
+   没有快照(急诊候诊/普通病房/从未进 ICU) → 按难度系数 + 当前阶段(候诊倒计时逼近/恶化/观察/平稳)估一个 t。
+   已死亡(p.state==='dead')→ 固定最后一个表情。 */
+function nightPatSev(p){
+  if(p && p.state==='dead') return gdSevDeadInfo();
+  let t=null, live=false;
+  if(p && typeof NIGHT!=='undefined' && NIGHT.treating && NIGHT.activeId===p.id && typeof S!=='undefined'){
+    t=gdStateT(S); live=true;
+  }else if(p && p.phys && typeof nightPhysState==='function'){
+    try{
+      const z=gdStateT(nightPhysState(p));
+      const bb=clamp(+((p.phys&&p.phys.brain)||0)/100,0,1);
+      if(z!=null){ t=Math.min(0.985,Math.max(z,bb*0.985)); live=true; }
+    }catch(e){}
+  }else if(p && p.snap && p.snap.S){
+    try{ t=gdStateT(JSON.parse(p.snap.S)); if(t!=null) live=true; }catch(e){}
+  }
+  if(t==null && p){
+    const base=Math.max(0,Math.min(1,((+p.coef||1)-1.0)/8.8));
+    if(p.state==='er'){ const br=clamp(+((p.phys&&p.phys.brain)||0)/100,0,1); t=base+(1-base)*0.30*br; }
+    else if(p.state==='icu'){ t = p.stable ? base*0.45 : Math.min(1, base+0.06); }
+    else if(p.state==='ward'){ t = p.bad ? Math.min(1, base+0.22) : (p.ready ? base*0.35 : base*0.65); }
+    else t=base;
+    t=Math.min(0.985,t);   /* 活着的人永远到不了最后一档(最后一个表情只留给死亡) */
+  }
+  if(t==null) t=0.2;
+  if(t>=0.999) return gdSevDeadInfo();
+  return gdSevInfoT(Math.min(0.985,t), live);
+}
+/* 夜班监护仪顶栏头像:每 250ms(nightTick)按当前 S 重算表情;死亡 → 最后一个表情 */
+function nightUpdateTopFace(){
+  if(typeof NIGHT==='undefined' || !NIGHT.on || !NIGHT.treating) return;
+  const p=nightPatient(NIGHT.activeId); if(!p) return;
+  const pn=document.getElementById('ptName'); if(!pn) return;
+  const sv=nightPatSev(p);
+  const key=sv.k+'|'+sv.lab+'|'+(sv.dead?'1':'0')+'|'+(sv.live?'1':'0');
+  if(pn.getAttribute('data-fv')===key) return;
+  pn.setAttribute('data-fv',key);
+  pn.innerHTML=gdFaceImg(sv.k,'tbFace',sv.en+' · '+sv.lab+(sv.dead?' · 已死亡':''))+'BED ICU · '+p.name+' · '+p.dx;
 }
 const CH_CASES=[
 /* ────────────── 简单 ────────────── */
@@ -7057,6 +7368,20 @@ const CH_CASES=[
  desc:'突发头晕黑矇 · 窦性心律中反复出现 2~3 s 长间歇，间歇内无 P 波、无 QRS',
  leads:['II','V1','PLTH'], rhythm:'sinusPause', vent:{pvcRate:0},
  base:{hrBase:70, rr:14, temp:36.7}},
+/* [新 2027-01-01 v53] 主动脉夹层 A 型 / B 型:长时间维持高血压 → 随时可破裂(无高血压也有基础概率);超声可见内膜片 */
+{name:'急性主动脉夹层（A 型）', cat:'复合', coef:9.1,
+ pt:{sex:'M',age:61,weight:78,hb:140},
+ desc:'突发撕裂样胸背痛 · 双上肢血压差 28 mmHg · 主动脉瓣区舒张期杂音，心包少量积液，难控性高血压',
+ leads:['II','V1','ART','PLTH'], rhythm:'sinus',
+ lesion:{tamp:0.12},
+ aod:{on:true,type:'A'},
+ base:{hrBase:96, rr:22, temp:36.7, contract:1.08, svr:30, vol:100}},
+{name:'急性主动脉夹层（B 型）', cat:'复杂', coef:7.8,
+ pt:{sex:'M',age:56,weight:74,hb:138},
+ desc:'突发撕裂样背部/腰背痛 · 双上肢血压对称、左下肢脉搏减弱，顽固性高血压',
+ leads:['II','V1','ART','PLTH'], rhythm:'sinus',
+ aod:{on:true,type:'B'},
+ base:{hrBase:88, rr:20, temp:36.8, contract:1.0, svr:28, vol:100}},
 ];
 /* 难度排名:系数从高到低,#1 = 最难;颜色按难度档位 */
 (function(){
@@ -7145,6 +7470,8 @@ const CH_ANS={
  'Ⅱ度Ⅰ型房室阻滞（文氏）':{tx:'停用减慢房室传导药物,必要时阿托品;下壁心梗合并者多为可逆,观察',why:'PR 逐拍延长直至一个 P 波不下传(QRS 脱漏):Ⅱ度Ⅰ型(文氏)房室阻滞,多位于房室结,常见于下壁心梗/迷走张力增高。'},
  'Ⅱ度Ⅱ型房室阻滞（3:2）':{tx:'莫氏Ⅱ型进展为三度阻滞风险高 → 备临时起搏,避免减慢房室传导药物',why:'PR 恒定、突然脱漏 QRS(无 PR 延长):Ⅱ度Ⅱ型(莫氏Ⅱ),多位于希氏束-束支系统,常提示广泛传导系统病变。'},
  '窦性停搏（窦房阻滞）':{tx:'寻找病因(窦房结功能不全/药物过量/高钾/迷走);有症状者植入起搏器',why:'长间歇期间无 P 波、无 QRS,间歇前后均为窦性心律:窦性停搏/窦房阻滞;房室阻滞时长间歇内仍可见 P 波。'},
+ '急性主动脉夹层（A 型）':{tx:'绝对卧床、静脉 β 阻滞剂(艾司洛尔)控制心率<60、硝普钠控制血压(SBP 100–120),急诊外科升主动脉置换/Bentall 手术',why:'撕裂样胸背痛 + 双上肢血压差 + 主动脉瓣舒张期杂音 + 心包积液:Stanford A 型夹层累及升主动脉,随时可破入心包→心脏压塞,需紧急手术。'},
+ '急性主动脉夹层（B 型）':{tx:'严格控制心率(β 阻滞剂)与血压(硝普钠),充分镇痛;复杂/破裂时行 TEVAR 胸主动脉腔内修复',why:'撕裂样背痛、双下肢脉搏减弱而双上肢对称、顽固高血压:Stanford B 型夹层累及降主动脉,首选药物控制血压心率,高危/破裂考虑 TEVAR。'},
 };
 (function(){ CH_CASES.forEach(c=>{ c.ans=CH_ANS[c.name]||{tx:'对症支持治疗',why:c.desc}; }); })();
 
@@ -7203,6 +7530,7 @@ function applyChallengeCase(idx){
   if(c.ecgDrug) Object.assign(S.ecgDrug, c.ecgDrug);
   if(c.isch) Object.assign(S.isch, c.isch);
   if(c.lesion) Object.assign(S.lesion, c.lesion);
+  if(c.aod) Object.assign(S.aod, c.aod);          /* [新 2027-01-01 v53] 主动脉夹层 A/B 型 */
   if(c.vent) Object.assign(S.vent, c.vent);
   if(c.prog) Object.assign(S.prog, c.prog);
   if(c.cheat) Object.assign(S.cheat, c.cheat);
@@ -7307,12 +7635,25 @@ function renderChallenge(){
 const NG_SURNAME=['张','王','李','赵','刘','陈','杨','黄','周','吴','徐','孙','胡','朱','高','林','何','郭','马','罗','梁','宋','郑','谢','韩','唐','冯','于','董','萧'];
 const NIGHT={on:false,over:false,paused:false,t:0,last:0,pts:[],nextId:1,spawnT:6,
   deaths:0,maxDeaths:5,cured:0,score:0,finalScore:0,
-  activeId:null,treating:false,icuCap:2,wardCap:8,erCap:8,timer:null};
+  activeId:null,treating:false,icuCap:2,wardCap:8,erCap:8,timer:null,
+  evNext:55,evTxt:'',evShowT:0,evLog:[],outageT:0,surgeT:0,wallOpen:true};   /* [v53] 夜班突发事件; [v54] wallOpen=中央监护大屏展开 */
+/* [新 2027-01-01 v49] 夜班可调参数:当前病人难度(diff: auto/简单/复杂/复合) + 接诊间隔(interval: 0=自动,秒数) */
+NIGHT.cfg={diff:'auto',interval:0};
+try{ const _nc=JSON.parse(localStorage.getItem('icu_night_cfg_v1')||'{}'); if(_nc&&typeof _nc==='object'){ if(['auto','简单','复杂','复合'].indexOf(_nc.diff)>=0) NIGHT.cfg.diff=_nc.diff; if(+_nc.interval>0) NIGHT.cfg.interval=+_nc.interval; } }catch(e){}
+function nightCfgSave(){ try{ localStorage.setItem('icu_night_cfg_v1',JSON.stringify(NIGHT.cfg)); }catch(e){} }
 
 function nightPatient(id){ for(const p of NIGHT.pts){ if(p.id===id) return p; } return null; }
-function nightErList(){ return NIGHT.pts.filter(p=>p.state==='er'); }
-function nightIcuList(){ return NIGHT.pts.filter(p=>p.state==='icu'); }
-function nightWardList(){ return NIGHT.pts.filter(p=>p.state==='ward'); }
+/* [新 2027-01-01 v50] 列表把「遗体」也算进去:遗体站在原列、占着床位/候诊位,直到手动清除 */
+function nightErList(){ return NIGHT.pts.filter(p=>p.state==='er'||(p.state==='dead'&&(p.deadCol||'er')==='er')); }
+function nightIcuList(){ return NIGHT.pts.filter(p=>p.state==='icu'||(p.state==='dead'&&p.deadCol==='icu')); }
+function nightWardList(){ return NIGHT.pts.filter(p=>p.state==='ward'||(p.state==='dead'&&p.deadCol==='ward')); }
+function nightClearDead(id){
+  const p=nightPatient(id); if(!p||p.state!=='dead') return;
+  NIGHT.pts=NIGHT.pts.filter(x=>x!==p);
+  log('夜班 · 已清除遗体 · '+p.name+' · '+p.dx);
+  toast('已清除 · '+p.name+' · '+p.dx);
+  nightRender();
+}
 function nightIcuFree(){ return Math.max(0,NIGHT.icuCap-nightIcuList().length); }
 function nightWardFree(){ return Math.max(0,NIGHT.wardCap-nightWardList().length); }
 function nightAliveDx(){ return NIGHT.pts.filter(p=>p.state==='er'||p.state==='icu'||p.state==='ward').map(p=>p.dx); }
@@ -7321,28 +7662,36 @@ function nightFmtT(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+':'+
 function nightNewPatient(){
   /* 按难度加权抽一个挑战病例(简单多、复合少);尽量不和在场病人撞诊断 */
   const wCat={'简单':4.2,'复杂':2.4,'复合':1.7};
+  const diff=(NIGHT.cfg&&NIGHT.cfg.diff)||'auto';   /* [新 2027-01-01 v49] 病人难度可调:auto=按权重;或固定只抽 简单/复杂/复合 */
   const busy=nightAliveDx();
   let pick=null;
   for(let k=0;k<12&&!pick;k++){
-    const ws=CH_CASES.map(c=>(wCat[c.cat]||2)*(0.75+Math.max(0,6-(c.coef||1))*0.055));
+    const ws=CH_CASES.map(c=>((diff==='auto'||c.cat===diff)?((wCat[c.cat]||2)*(0.75+Math.max(0,6-(c.coef||1))*0.055)):0));
     let tot=0; for(let i=0;i<ws.length;i++) tot+=ws[i];
+    if(!(tot>0)) break;
     let r=Math.random()*tot, i=0;
     for(;i<ws.length;i++){ r-=ws[i]; if(r<=0) break; }
     const c=CH_CASES[Math.min(i,CH_CASES.length-1)];
     if(busy.indexOf(c.name)>=0) continue;
     pick=c;
   }
-  if(!pick) pick=CH_CASES[(Math.random()*CH_CASES.length)|0];
+  if(!pick){
+    const pool=(diff==='auto')?CH_CASES:CH_CASES.filter(c=>c.cat===diff);
+    const arr=pool.length?pool:CH_CASES;
+    pick=arr[(Math.random()*arr.length)|0];
+  }
   const idx=CH_CASES.indexOf(pick), pt=pick.pt||{};
   const coef=pick.coef||3;
-  /* 死亡倒计时:独立计算 —— 难度系数越高,留给你的时间越短(45~215 s) */
-  const ttd=Math.round(clamp(235-coef*16,45,215));
+  /* [v56] 不再按现实时间给死亡倒计时:时间只定他自身体征的恶化速度,死亡由循环崩溃 + 脑死亡进程 100% 决定 */
+  const nph=nightPhysInit(pick);
   return { id:NIGHT.nextId++, idx, dx:pick.name, desc:pick.desc, cat:pick.cat, coef, tier:pick.tier,
     name:NG_SURNAME[(Math.random()*NG_SURNAME.length)|0]+'××', sex:pt.sex||'M', age:pt.age||62,
-    state:'er', ttd, ttdMax:ttd, arrT:NIGHT.t, note:'',
+    state:'er', ttd:null, ttdMax:null, arrT:NIGHT.t, note:'', phys:nph,
     stable:false, treated:0, wardT:0, wardNeed:0, ready:false, bad:false };
 }
 function nightScheduleSpawn(){
+  const iv=+(NIGHT.cfg&&NIGHT.cfg.interval)||0;
+  if(iv>0){ NIGHT.spawnT=iv*rnd(0.9,1.1); return; }   /* [新 2027-01-01 v49] 手动设置的接诊间隔(秒) */
   const base=clamp(20-NIGHT.t/18,7.5,20);
   NIGHT.spawnT=base*rnd(0.72,1.25);
 }
@@ -7353,6 +7702,8 @@ function nightDing(freq){
 }
 function nightKill(p,where){
   if(!p||p.state==='dead') return;
+  p.deadCol=p.state;   /* [新 2027-01-01 v50] 遗体留在原来那一列(急诊/ICU/病房)站着,占着位置,要点「清除」才移走 */
+  p.deadAt=NIGHT.t;
   p.state='dead'; p.ttd=0; p.deadWhere=where||'';
   NIGHT.deaths++;
   try{ toast('✝ '+p.name+' · '+p.dx+' — '+(where||'死亡')); }catch(e){}
@@ -7373,10 +7724,222 @@ function nightStableNow(){
   if(rh.wide||rh.vf||rh.flutterV||rh.asys) return false;
   if((S.map||0)<65||(S.spo2||0)<88) return false;
   if(S.inj&&S.inj.v>=70) return false;
+  if(S.lesion&&(S.lesion.tamp||0)>0.25) return false;                       /* [v52] 心包填塞未解除不能算稳定 */
+  if(S.rupture&&S.rupture.on&&!S.rupture.sealed) return false;              /* [v52] 游离壁破裂还在出血不能转病房 */
+  if(S.aod&&S.aod.on&&!S.aod.repaired) return false;                        /* [v53] 未修复的主动脉夹层随时可破裂,不能算稳定 */
   return true;
 }
 /* [新 2027-01-01] 夜班:离开监护时把整台监护仪的病人状态做快照,回 ICU「继续治疗」时原样恢复
    (心律 / 药物效果 fx / 心搏 BEATS / 损伤·IABP·PCI / 各通道环形缓冲 全部保留,不再重置回病例初始状态) */
+/* [新 2027-01-01 v51] 夜班「每个病人自己的生理循环」:
+   · 每个病人创建时都有自己的 p.phys(独立的一套体征:血压/MAP、SpO₂、HR、乳酸、GCS、心肌损伤、心律、室颤计时 vfT、停搏计时 deadT、恶化速度 pace/jit、自己的运行时间 ownT)
+   · nightTick 每次 tick 对每个病人单独调 nightPhysStep(p,dt):各按各自的 pace×jit 掉压、掉血氧、涨乳酸…
+     血压掉到 20 左右自己转室速(vt)→ 掉到 14/血氧 48 自己转室颤(vf)→ 室颤撑 12 s 或血压 <4 转停搏(ag)→
+     停搏后 deadT 累加 ≥4 s 才 nightKill —— 死亡完全由这个病人自己的循环状态决定,不再靠统一 ttd 倒计时
+   · 稳定(ICU stable / 病房未恶化)→ 自己停住并慢慢好转;普通病房恶化时用 nightPhysSetPace 重新定自己的恶化速度
+   · 从监护仪回来时 nightPhysFromS 把真实 S 的指标同步进 p.phys 接着跑
+   · p.ttd 现在只是 p.phys 算出来的「预计剩余秒数」的缓存(卡片显示用),不再是死亡判据 */
+function nightPhysSetPace(ph,T){
+  T=Math.max(10,T);
+  ph.T=T;
+  ph.rm=Math.max(0.06,Math.max(0,ph.map-4))/T;      // mmHg / s
+  ph.rs=Math.max(0.02,Math.max(0,ph.spo2-26))/T;    // % / s
+  ph.rl=Math.max(0.005,Math.max(0,7.2-ph.lac))/T;
+  ph.rg=Math.max(0.005,Math.max(0,ph.gcs-3))/T;
+  ph.ri=Math.max(0.05,Math.max(0,88-ph.inj))/T;
+  ph.rhr=Math.max(0.01,Math.max(3,140-ph.hr))/T;
+  ph.etaMax=T;
+}
+function nightPhysPerf(ph){
+  if(!ph) return 0;
+  if(ph.rh==='vf'||ph.rh==='vfl'||ph.rh==='ag') return 0;
+  const m=+ph.map||0, sp=+ph.spo2||0;
+  if(m>=45 && sp>=60) return 1;
+  if(m>=20) return 0.5;
+  return 0;
+}
+function nightPhysPerfLabel(ph){
+  const pf=nightPhysPerf(ph);
+  if(pf>=1) return '循环稳定';
+  if(pf>0) return '低灌注 · 循环不稳';
+  return '循环崩溃 · 无有效灌注';
+}
+function nightPhysBrainStep(p,ph,dt){
+  const perf=nightPhysPerf(ph);
+  ph.perf=perf;
+  if(perf>=1){
+    ph.collapseT=Math.max(0,(ph.collapseT||0)-dt);
+    ph.brain=clamp((ph.brain||0)-dt*0.55*(1+(ph.map>70?0.35:0)),0,100);
+  }else if(perf>0){
+    ph.collapseT=(ph.collapseT||0)+dt;
+    ph.brain=clamp((ph.brain||0)+dt*0.15,0,100);
+  }else{
+    ph.collapseT=(ph.collapseT||0)+dt;
+    ph.brain=clamp((ph.brain||0)+dt*0.80,0,100);
+  }
+  if((ph.brain||0)>=100){
+    nightKill(p, nightDeathWhere(p)+' · 脑死亡(循环崩溃)');
+    return true;
+  }
+  return false;
+}
+function nightPhysInit(pick){
+  const coef=clamp(+(pick&&pick.coef)||3,1,10);
+  const base=(pick&&pick.base)||{};
+  const t0=clamp((coef-1)/8.8,0,0.985);
+  let rh0='sinus';
+  try{
+    const R=(pick&&pick.rhythm&&typeof RHY!=='undefined')?RHY[pick.rhythm]:null;
+    if(R){
+      if(R.vf) rh0='vf';
+      else if(R.flutterV) rh0='vfl';
+      else if(R.asys&&!R.org) rh0='ag';
+      else if(R.wide) rh0='vt';
+    }
+  }catch(e){}
+  const ph={
+    map:Math.round(clamp(94-64*t0, 28, 96)),
+    spo2:Math.round(clamp(98-16*t0, 76, 99)),
+    hr:Math.round(clamp((base.hrBase||72)*(1+0.5*t0), 46, 190)),
+    lac:+(0.8+5.4*t0).toFixed(1),
+    gcs:Math.round(clamp(15-11*t0, 4, 15)),
+    inj:Math.round(clamp(82*t0, 0, 82)),
+    rh:rh0, deadT:0, vfT:0, ownT:0, jit:rnd(0.86,1.16), coef:coef, mapCap:0,
+    brain:0, collapseT:0, perf:null
+  };
+  if(rh0==='vf'||rh0==='vfl'||rh0==='ag'){
+    ph.map=Math.min(ph.map,18);
+    ph.spo2=Math.min(ph.spo2,72);
+  }
+  ph.mapCap=Math.min(96, ph.map+12);   /* 稳定后自己最多恢复到比入院时好一点的水平 */
+  const T0=clamp(235-16*coef,45,215);
+  nightPhysSetPace(ph,T0);
+  ph.eta=T0;
+  return ph;
+}
+function nightPhysState(p){
+  const ph=p.phys;
+  return { map:ph.map, spo2:ph.spo2, hr:ph.hr, lactate:ph.lac, inj:{v:ph.inj}, gcs:ph.gcs,
+    rhythm:ph.rh, pulsePresent:(ph.rh!=='vf'&&ph.rh!=='vfl'&&ph.rh!=='ag'), deathT:0,
+    brain:(ph.brain||0), perf:nightPhysPerf(ph) };
+}
+function nightDeathWhere(p){
+  if(p.state==='er') return '急诊候诊期间死亡';
+  if(p.state==='icu') return 'ICU 未及时处理死亡';
+  if(p.state==='ward') return '普通病房病情恶化死亡';
+  return '死亡';
+}
+function nightPhysStep(p,dt){
+  const ph=p.phys; if(!ph) return;
+  ph.ownT+=dt;
+  if(p.state!=='er'&&p.state!=='icu'&&p.state!=='ward') return;
+  if((ph.brain||0)>=100){ nightKill(p, nightDeathWhere(p)+' · 脑死亡(循环崩溃)'); return; }
+  const stable=(p.state==='icu'&&p.stable)||(p.state==='ward'&&!p.bad);
+  if(stable){
+    /* 稳定/观察期:自己的体征自己慢慢恢复一点,不恶化 */
+    if(ph.map<Math.max(ph.mapCap||96, ph.map)) ph.map=Math.min(Math.max(ph.mapCap||96, ph.map), ph.map+dt*0.25);
+    ph.spo2=Math.min(99, ph.spo2+dt*0.25);
+    ph.hr=ph.hr+dt*0.4*((78>ph.hr)?1:-1);
+    ph.lac=Math.max(0.8, ph.lac-dt*0.01);
+    ph.gcs=Math.min(15, ph.gcs+dt*0.02);
+    if(ph.rh==='vt'&&ph.map>=22) ph.rh='sinus';
+    ph.eta=null; p.ttd=null;
+    if(nightPhysBrainStep(p,ph,dt)) return;
+    return;
+  }
+  const k=dt*ph.jit;
+  ph.map=Math.max(0, ph.map-ph.rm*k);
+  ph.spo2=Math.max(18, ph.spo2-ph.rs*k);   /* 血氧跟着自己的时间轴一起往下走(不再提前触发室颤) */
+  ph.lac=Math.min(12, ph.lac+ph.rl*k);
+  ph.gcs=Math.max(3, ph.gcs-ph.rg*k);
+  ph.inj=Math.min(100, ph.inj+ph.ri*k);
+  if(ph.map>50) ph.hr=Math.min(190, ph.hr+ph.rhr*k*0.5);
+  else ph.hr=Math.max(28, ph.hr-dt*3.2);
+  /* 心律按这个病人自己的体征演变 */
+  if(ph.rh==='sinus'||ph.rh==='sinusT'){
+    if(ph.map<22 || ph.spo2<55) ph.rh='vt';
+    else if(ph.map<30 && Math.random()<dt*0.012) ph.rh='vt';
+  }else if(ph.rh==='vt'){
+    if(ph.map<14 || ph.spo2<32 || (ph.map<24 && Math.random()<dt*0.015)) ph.rh='vf';
+  }else if(ph.rh==='vf'||ph.rh==='vfl'){
+    ph.map=Math.max(0, ph.map-dt*Math.max(4,ph.rm*6)*k);
+    ph.spo2=Math.max(18, ph.spo2-dt*2.2*k);
+    ph.vfT+=dt;
+    if(ph.vfT>=12 || ph.map<4) ph.rh='ag';
+  }
+  if(ph.rh==='ag'){
+    ph.deadT+=dt;
+    ph.map=Math.max(0, ph.map-Math.max(6,ph.rm*8)*k);
+    ph.spo2=Math.max(18, ph.spo2-dt*0.8);
+  }
+  /* [v56] 死亡不再看现实时间/旧的 deadT 4 秒/统一倒计时:
+     循环崩溃(无脉或 MAP<20、SpO₂<60 等无有效灌注)持续 → 脑死亡进程上涨到 100% 才死亡;
+     循环恢复(有灌注)时脑死亡进程回落。每个病人各自算各自的 p.phys,不打开抢救界面也照常推进。 */
+  if(nightPhysBrainStep(p,ph,dt)) return;
+  ph.eta=Math.max(0,(100-(ph.brain||0))/0.80);   /* 仅兼容旧字段的估算,不是死亡判据 */
+  p.ttd=null;
+}
+/* [v56] 把夜班病人独立循环里已经演变到的状态带进真实监护仪:
+   即使之前没打开过抢救界面,接诊时也按他现在的 MAP/HR/SpO₂/乳酸/GCS/心肌损伤/脑死亡进程/心律开始,
+   不再重置回挑战病例的初始基线;继续治疗恢复快照后同样叠加等待期间自己循环的变化。 */
+function nightApplyPhysToS(p){
+  const ph=p&&p.phys; if(!ph||typeof S==='undefined') return;
+  if(!S.brain) S.brain={proc:0};
+  S.brain.proc=clamp(+ph.brain||0,0,100);
+  S.lactate=clamp(+ph.lac||0.8,0,20);
+  S.gcs=clamp(Math.round(+ph.gcs||15),3,15);
+  if(S.inj){ S.inj.v=clamp(+ph.inj||0,0,100); if(!(S.inj.peak>=S.inj.v)) S.inj.peak=S.inj.v; }
+  const pr=ph.rh||'sinus';
+  try{
+    let cur=RHY[S.rhythmForce||S.rhythm]||RHY.sinus;
+    if(pr==='vf'){ if(!cur.vf) setRhythm('vf'); }
+    else if(pr==='vfl'){ if(!cur.flutterV) setRhythm('vfl'); }
+    else if(pr==='ag'){ if(!(cur.asys&&!cur.org)) setRhythm('asys'); }
+    else if(pr==='vt'){ if(!cur.wide) setRhythm('vt'); }
+  }catch(e){}
+  try{
+    if(pr!=='vf'&&pr!=='vfl'&&pr!=='ag'){
+      const R=RHY[S.rhythmForce||S.rhythm]||RHY.sinus;
+      const targetHr=clamp(+ph.hr||70,25,200);
+      if(!R.setHz) S.base.hrBase=clamp(targetHr/Math.max(0.3,R.rate||1),35,180);
+      S.hr=targetHr; S.hrShow=targetHr; S.vrate=targetHr;
+    }
+  }catch(e){}
+  try{
+    /* [v56] 室颤/室扑/停搏也把已演变的 MAP 带进真实监护仪(不再沿用病例初始 47~53) */
+    const curMap=+S.map||90, want=clamp(+ph.map||0,0,160);
+    if(curMap>5 && want>0) S.base.svr=clamp((+S.base.svr||17.5)*(want/curMap),4,45);
+    S.map=want;
+    S.pp=clamp(want*0.45,8,60);
+    S.sbp=clamp(want+S.pp*0.66,0,240);
+    S.dbp=clamp(want-S.pp*0.34,0,160);
+  }catch(e){}
+  try{
+    const sp=clamp(+ph.spo2||0,20,100);
+    S.spo2=sp; S.sao2=sp;
+    if(typeof S.pao2==='number') S.pao2=clamp(10+(sp-75)*1.1,18,600);
+  }catch(e){}
+  try{ markDirty(); }catch(e){}
+}
+function nightPhysFromS(p){
+  if(!p || typeof S==='undefined') return;
+  const ph=p.phys||(p.phys={map:90,spo2:98,hr:80,lac:1,gcs:15,inj:0,rh:'sinus',deadT:0,vfT:0,ownT:0,jit:1,etaMax:60,eta:60});
+  ph.map=clamp(+S.map||0,0,120);
+  ph.spo2=clamp(+S.spo2||0,0,100);
+  ph.hr=clamp(+S.hr||0,0,220);
+  ph.lac=clamp(+S.lactate||0.8,0,20);
+  ph.gcs=clamp(+S.gcs||15,3,15);
+  ph.inj=clamp(+((S.inj&&S.inj.v)||0),0,100);
+  let rh='sinus';
+  try{ const R=RHY[S.rhythmForce||S.rhythm]||RHY.sinus; if(R.vf) rh='vf'; else if(R.flutterV) rh='vfl'; else if(R.asys&&!R.org) rh='ag'; else if(R.wide) rh='vt'; }catch(e){}
+  ph.rh=rh; ph.vfT=0; ph.deadT=0;
+  ph.brain=clamp(+((S.brain&&S.brain.proc)||0),0,100);
+  ph.collapseT=0; ph.perf=nightPhysPerf(ph);
+  ph.mapCap=Math.max(+(ph.mapCap||0), ph.map+6, 60);
+  const T=clamp(nightEstTTD(),15,215);
+  nightPhysSetPace(ph,T);
+  ph.eta=T;
+}
 function nightSnapState(){
   try{
     const bufs=[]; for(let i=0;i<12;i++) bufs.push(ecgBuf[i].slice());
@@ -7424,12 +7987,13 @@ function nightEnterIcu(id){
   const pg=document.getElementById('pgNight'); if(pg) pg.classList.remove('on');
   if(resume&&nightRestoreState(p.snap)){
     p.snap=null;
+    try{ nightApplyPhysToS(p); }catch(e){}   /* [v56] 等待期间自己循环演变到的体征叠加到恢复的抢救状态上 */
     chActive=null; updateQuizBtn();
     closeSheet(); closeDrawer();
     goMonitor(); buildRows(); renderDrawer(); relayoutNow();
     try{ SWEEP.init=false; }catch(e){}
     const nt0=document.getElementById('nightTop'); if(nt0) nt0.style.display='inline-flex';
-    const sv0=gdSevInfo(p.coef);
+    const sv0=nightPatSev(p);
     const pn0=document.getElementById('ptName'); if(pn0) pn0.innerHTML=gdFaceImg(sv0.k,'tbFace',sv0.en+' · '+sv0.lab)+'BED ICU · '+p.name+' · '+p.dx;
     log('夜班 · 继续治疗 · '+p.name+' · '+p.dx);
     toast('夜班 · 继续治疗 '+p.name+'（上次抢救进度已恢复）');
@@ -7438,8 +8002,9 @@ function nightEnterIcu(id){
   applyChallengeCase(p.idx);
   chActive=null; updateQuizBtn();                 // 夜班不弹挑战「交卷」
   try{ sensSetAll(true); }catch(e){}              // 夜班直接全接上电极和探头,不折腾接线
+  try{ nightApplyPhysToS(p); }catch(e){}          /* [v56] 没打开抢救界面时也已经自己在演变,接诊按当前状态开始 */
   const nt=document.getElementById('nightTop'); if(nt) nt.style.display='inline-flex';
-  const sv1=gdSevInfo(p.coef);
+  const sv1=nightPatSev(p);
   const pn=document.getElementById('ptName'); if(pn) pn.innerHTML=gdFaceImg(sv1.k,'tbFace',sv1.en+' · '+sv1.lab)+'BED ICU · '+p.name+' · '+p.dx;
   log('夜班 · '+(wasEr?'急诊接诊':'ICU 继续治疗')+' · '+p.name+' · '+p.dx);
   toast('夜班 · '+(wasEr?'接诊 ':'ICU 继续治疗 ')+p.name+' — '+p.dx);
@@ -7451,14 +8016,18 @@ function nightBackToDesk(){
     NIGHT.treating=false; NIGHT.activeId=null;
     if(p){
       const dead=!!S.dead||(typeof S.deathT==='number'&&S.deathT>95);
+      const brainNow=+((S.brain&&S.brain.proc)||0);
       if(dead){ p.state='icu'; nightKill(p,'ICU 抢救无效'); }
+      else if(brainNow>=99.5){ p.state='icu'; if(p.phys) p.phys.brain=100; nightKill(p,'脑死亡(循环崩溃 · 不可逆)'); }
       else{
         p.treated=(p.treated||0)+1;
         p.snap=nightSnapState();               /* 冻结当前抢救进度,回来继续 */
+        try{ nightPhysFromS(p); }catch(e){}    /* [v51] 把监护仪里的真实指标同步进这个病人自己的生理循环 */
         p.stable=nightStableNow();
         if(p.stable){ p.ttd=null; p.note='生命体征平稳 — 可转普通病房'; }
-        else { p.ttd=nightEstTTD(); p.note='仍不稳定 — 需继续处理(倒计时继续)'; }
-        if(!NIGHT.over) toast(p.name+(p.stable?' 已稳定 — 可转普通病房':' 仍不稳定 — 剩余 '+Math.round(p.ttd)+' s'));
+        else { p.ttd=null; p.note='仍不稳定 — 脑死亡进程 '+Math.round((p.phys&&p.phys.brain)||0)+'%'; }
+        if((+((p.phys&&p.phys.brain)||0))>=99.5){ nightKill(p,'脑死亡(循环崩溃 · 不可逆)'); }
+        else if(!NIGHT.over) toast(p.name+(p.stable?' 已稳定 — 可转普通病房':' 仍不稳定 · 脑死亡进程 '+Math.round((p.phys&&p.phys.brain)||0)+'%'));
       }
     }
     const nt=document.getElementById('nightTop'); if(nt) nt.style.display='none';
@@ -7472,6 +8041,17 @@ function nightToWard(id){
   const p=nightPatient(id); if(!p) return;
   if(p.state!=='icu'||!p.stable){ toast('病人还不稳定 — 先继续治疗'); return; }
   if(nightWardFree()<=0){ toast('普通病房满床('+NIGHT.wardCap+'/'+NIGHT.wardCap+')'); return; }
+  try{
+    if(p.snap){
+      const wv=nightWallStripFromSnap(p.snap);
+      if(wv){
+        p.wallSnapWave=wv;
+        p.wallSnapFor=(p.treated||0);
+        p.wallSnapKey=(p.treated||0)+'|'+(p.snap.gIdx||0);
+        p.wallWave=wv;
+      }
+    }
+  }catch(e){}
   p.state='ward'; p.wardT=0; p.wardNeed=rnd(26,46); p.ready=false; p.bad=false; p.ttd=null; p.stable=false; p.note=''; p.snap=null;
   log('夜班 · '+p.name+' 转普通病房(观察 '+Math.round(p.wardNeed)+' s)');
   toast(p.name+' 已转入普通病房 — 观察 '+Math.round(p.wardNeed)+' s 后可出院');
@@ -7511,9 +8091,11 @@ function nightStart(){
   try{ audioInit(); }catch(e){}
   NIGHT.on=true; NIGHT.over=false; NIGHT.paused=false; NIGHT.t=0; NIGHT.last=performance.now();
   NIGHT.pts=[]; NIGHT.nextId=1; NIGHT.deaths=0; NIGHT.cured=0; NIGHT.score=0; NIGHT.finalScore=0;
-  NIGHT.activeId=null; NIGHT.treating=false; NIGHT.spawnT=5;
+  NIGHT.evNext=42+Math.random()*24; NIGHT.evTxt=''; NIGHT.evShowT=0; NIGHT.evLog=[]; NIGHT.outageT=0; NIGHT.surgeT=0; NIGHT.wallOpen=true;
+  NIGHT.activeId=null; NIGHT.treating=false; NIGHT.spawnT=((+(NIGHT.cfg&&NIGHT.cfg.interval)||0)>0? +NIGHT.cfg.interval:5);
   if(!NIGHT.timer) NIGHT.timer=setInterval(nightTick,250);
   const nt=document.getElementById('nightTop'); if(nt) nt.style.display='none';
+  try{ nightBuildCfg(); }catch(e){}
   nightShowDesk(); nightRender();
   try{ toast('夜班开始 — 急诊病人马上就到'); }catch(e){}
 }
@@ -7536,41 +8118,62 @@ function nightCloseDesk(){
   const pg=document.getElementById('pgNight'); if(pg) pg.classList.remove('on');
   goHome();
 }
+function nightBrainBar(p){
+  const ph=(p&&p.phys)||{}; const b=clamp(+ph.brain||0,0,100);
+  const col=b<25?'#39ff88':(b<55?'#ffd23f':(b<85?'#ff9d3d':'#ff5b5b'));
+  const note=b>=85?'不可逆':(b>=55?'深昏迷':(b>=25?'昏迷':'正常'));
+  return '<div class="ngTtd ngBrain"><span class="bt">脑死亡进程</span><span class="bar"><i style="width:'+b.toFixed(1)+'%;background:'+col+'"></i></span><b style="color:'+col+'">'+Math.round(b)+'% · '+note+'</b></div>';
+}
+function nightCycleLine(p){
+  const ph=(p&&p.phys)||{};
+  const pf=nightPhysPerf(ph);
+  const col=pf>=1?'#39ff88':(pf>0?'#ffd23f':'#ff5b5b');
+  return '<div class="ngSt" style="color:'+col+';font-size:.58rem;font-weight:600">循环: '+nightPhysPerfLabel(ph)+' · MAP '+Math.round(+ph.map||0)+' · SpO₂ '+Math.round(+ph.spo2||0)+' · HR '+Math.round(+ph.hr||0)+'</div>';
+}
 function nightCard(p,kind){
   const c=h('div','ngCard');
   c.style.setProperty('--dc',(p.tier&&p.tier.c)||'#39ff88');
   const sexTxt=(p.sex==='M'?'男':'女')+' '+p.age+'y';
+  /* [新 2027-01-01 v50] 遗体:留在原列站着,表情固定当前表情集最后一个(归零),只能点「清除」移走 */
+  if(p.state==='dead'){
+    const svd=nightPatSev(p);
+    c.classList.add('dead');
+    c.style.setProperty('--dc','#5c5c66');
+    c.innerHTML='<div class="top"><span class="chCat">'+p.cat+'</span><span class="chCoef">难度 '+(p.coef||0).toFixed(1)+'</span><span class="ngWho">'+p.name+' · '+sexTxt+'</span></div>'+
+      '<div class="ngHead">'+gdFaceImg(svd.k,'ngFace',svd.en+' · '+svd.lab+' · 已死亡')+'<div class="ngHtxt"><h3>'+p.dx+'</h3>'+
+      '<div class="ngSev" style="color:#9aa3ad">✝ 已死亡 · '+(p.deadWhere||'')+' · 点击下方「清除」移走</div></div></div>'+
+      '<p class="ngDesc">'+p.desc+'</p>'+
+      '<div class="ngBtns"><button class="ngB dan" data-ng="clear" data-id="'+p.id+'">清除遗体</button></div>';
+    return c;
+  }
   let body='',btns='';
   if(kind==='er'){
-    const ratio=clamp((p.ttd||0)/Math.max(1,p.ttdMax),0,1);
-    const col=ratio>0.5?'#39ff88':(ratio>0.22?'#ffd23f':'#ff5b5b');
-    body='<div class="ngTtd"><span class="bar"><i style="width:'+(ratio*100).toFixed(1)+'%;background:'+col+'"></i></span><b style="color:'+col+'">剩余 '+Math.max(0,Math.round(p.ttd))+' s</b></div>'+
-         '<p class="ngDesc">'+p.desc+'</p>';
+    body=nightBrainBar(p)+nightCycleLine(p)+'<p class="ngDesc">'+p.desc+'</p>';
     btns='<button class="ngB pri" data-ng="icu" data-id="'+p.id+'">接诊 → 入 ICU</button>';
   }else if(kind==='icu'){
     let st,sc;
     if(p.stable){ st='✓ 生命体征平稳 — 可转普通病房'; sc='#39ff88'; }
-    else { st='⚠ 仍不稳定 · 剩余 '+Math.max(0,Math.round(p.ttd==null?60:p.ttd))+' s'; sc='#ff9d3d'; }
-    body='<div class="ngSt" style="color:'+sc+'">'+st+'</div><p class="ngDesc">'+p.desc+'</p>';
+    else { st='⚠ 循环不稳定 — 需继续处理'; sc='#ff9d3d'; }
+    body='<div class="ngSt" style="color:'+sc+'">'+st+'</div>'+nightBrainBar(p)+nightCycleLine(p)+'<p class="ngDesc">'+p.desc+'</p>';
     btns='<button class="ngB pri" data-ng="treat" data-id="'+p.id+'">继续治疗(进监护)</button>'+
          (p.stable?'<button class="ngB ok" data-ng="ward" data-id="'+p.id+'">转普通病房</button>':'');
   }else if(kind==='ward'){
     if(p.bad){
-      body='<div class="ngSt" style="color:#ff5b5b">⚠ 病情恶化 — 需转回 ICU · 剩余 '+Math.max(0,Math.round(p.ttd||0))+' s</div><p class="ngDesc">'+p.desc+'</p>';
+      body='<div class="ngSt" style="color:#ff5b5b">⚠ 循环恶化 — 需转回 ICU</div>'+nightBrainBar(p)+nightCycleLine(p)+'<p class="ngDesc">'+p.desc+'</p>';
       btns='<button class="ngB dan" data-ng="backicu" data-id="'+p.id+'">转回 ICU</button>';
     }else if(p.ready){
-      body='<div class="ngSt" style="color:#39ff88">✓ 观察期满 — 可以出院</div><p class="ngDesc">'+p.desc+'</p>';
+      body='<div class="ngSt" style="color:#39ff88">✓ 观察期满 — 可以出院</div>'+nightBrainBar(p)+nightCycleLine(p)+'<p class="ngDesc">'+p.desc+'</p>';
       btns='<button class="ngB ok" data-ng="out" data-id="'+p.id+'">办理出院 (+'+(10+Math.round((p.coef||1)*3))+' 分)</button>';
     }else{
       const r=clamp((p.wardT||0)/Math.max(1,p.wardNeed),0,1);
-      body='<div class="ngTtd"><span class="bar"><i style="width:'+(r*100).toFixed(1)+'%;background:#39d7f2"></i></span><b style="color:#39d7f2">观察中 '+Math.max(0,Math.ceil(p.wardNeed-p.wardT))+' s</b></div><p class="ngDesc">'+p.desc+'</p>';
+      body='<div class="ngTtd"><span class="bar"><i style="width:'+(r*100).toFixed(1)+'%;background:#39d7f2"></i></span><b style="color:#39d7f2">观察中 '+Math.max(0,Math.ceil(p.wardNeed-p.wardT))+' s</b></div>'+nightBrainBar(p)+nightCycleLine(p)+'<p class="ngDesc">'+p.desc+'</p>';
     }
   }
-  const sv=gdSevInfo(p.coef);
+  const sv=nightPatSev(p);
   c.style.setProperty('--dc',sv.c);
   c.innerHTML='<div class="top"><span class="chCat">'+p.cat+'</span><span class="chCoef">难度 '+(p.coef||0).toFixed(1)+'</span><span class="ngWho">'+p.name+' · '+sexTxt+'</span></div>'+
               '<div class="ngHead">'+gdFaceImg(sv.k,'ngFace',sv.en+' · '+sv.lab)+'<div class="ngHtxt"><h3>'+p.dx+'</h3>'+
-              '<div class="ngSev" style="color:'+sv.c+'">病情程度 · '+sv.lab+' · '+sv.en+'</div></div></div>'+body+'<div class="ngBtns">'+btns+'</div>';
+              '<div class="ngSev" style="color:'+sv.c+'">病情程度 · '+sv.lab+' · '+sv.en+(sv.live?' · 实时':'')+'</div></div></div>'+body+'<div class="ngBtns">'+btns+'</div>';
   return c;
 }
 function nightOverCard(){
@@ -7591,6 +8194,416 @@ function nightBindOver(){
   const a=document.getElementById('ngAgain'); if(a) a.onclick=()=>nightStart();
   const l=document.getElementById('ngLeave'); if(l) l.onclick=()=>{ NIGHT.on=false; const pg=document.getElementById('pgNight'); if(pg) pg.classList.remove('on'); goHome(); };
 }
+/* [新 2027-01-01 v49] 夜班总台参数栏:当前病人难度(自动/简单/复杂/复合) + 接诊间隔(自动/6/10/15/20/30 s) */
+/* [新 2027-01-01 v52] 把接诊间隔秒数格式化:6 s ～ 10 分钟 */
+function nightIvTxt(v){
+  v=Math.max(0,Math.round(+v||0));
+  if(v<60) return v+' s';
+  const m=Math.floor(v/60), s=v%60;
+  return m+' 分'+(s?(' '+s+' s'):'');
+}
+function nightBuildCfg(){
+  const el=document.getElementById('ngCfg'); if(!el) return;
+  const cf=NIGHT.cfg||(NIGHT.cfg={diff:'auto',interval:0});
+  const diffs=[['auto','自动'],['简单','简单'],['复杂','复杂'],['复合','复合']];
+  const ivs=[[0,'自动'],[6,'6s'],[10,'10s'],[15,'15s'],[20,'20s'],[30,'30s'],[45,'45s'],[60,'60s'],[90,'90s'],[120,'120s'],[180,'180s']];   /* [v50] 间隔选项加长到 3 分钟 */
+  let html='<div class="ngCfgGrp"><span class="ngCfgLbl">当前病人难度</span>';
+  diffs.forEach(d=>{ html+='<button class="ngCfgBtn'+(cf.diff===d[0]?' on':'')+'" data-cfgdiff="'+d[0]+'">'+d[1]+'</button>'; });
+  html+='</div><div class="ngCfgGrp"><span class="ngCfgLbl">接诊间隔</span>';
+  ivs.forEach(v=>{ html+='<button class="ngCfgBtn'+(+cf.interval===v[0]?' on':'')+'" data-cfgiv="'+v[0]+'">'+v[1]+'</button>'; });
+  /* [新 2027-01-01 v52] 滑条:自己选接诊间隔,最少 6 s、最多 10 分钟(600 s) */
+  html+='<input type="range" class="ngCfgRange" id="ngCfgIvRange" min="6" max="600" step="1" value="'+((+cf.interval>0)?clamp(+cf.interval,6,600):20)+'" title="拖动选择接诊间隔(6 s ~ 10 分钟)">';
+  html+='<span class="ngCfgIvVal" id="ngCfgIvVal">'+((+cf.interval>0)?nightIvTxt(+cf.interval):'自动')+'</span>';
+  html+='</div><span class="ngCfgHint" id="ngCfgHint"></span>';
+  el.innerHTML=html;
+  const hint=()=>{ const h=document.getElementById('ngCfgHint'); if(!h) return;
+    const d=cf.diff==='auto'?'自动加权(简单多 · 复合少)':'只来「'+cf.diff+'」病例';
+    const iv=(+cf.interval>0)?('固定约 '+nightIvTxt(cf.interval)):'自动(随时间缩短)';
+    h.textContent='新到病人:'+d+' · 到达:'+iv; };
+  el.querySelectorAll('[data-cfgdiff]').forEach(b=>{ b.onclick=()=>{
+    cf.diff=b.getAttribute('data-cfgdiff')||'auto'; nightCfgSave(); nightBuildCfg();
+    try{ toast('夜班设置 · 当前病人难度: '+(cf.diff==='auto'?'自动':cf.diff)); }catch(e){}
+  }; });
+  el.querySelectorAll('[data-cfgiv]').forEach(b=>{ b.onclick=()=>{
+    cf.interval=+(b.getAttribute('data-cfgiv')||0); nightCfgSave(); nightBuildCfg();
+    NIGHT.spawnT=nightCfgNextSpawn();
+    try{ toast('夜班设置 · 接诊间隔: '+(cf.interval>0?('约 '+cf.interval+' s'):'自动')); }catch(e){}
+  }; });
+  hint();
+  /* [v52] 滑条事件:拖动时实时改间隔并更新数值(不重建面板,拖得动);松手保存并重排下一次到达 */
+  const rg=el.querySelector('#ngCfgIvRange');
+  if(rg){
+    rg.oninput=()=>{
+      cf.interval=clamp(Math.round(+rg.value||6),6,600);
+      const vv=el.querySelector('#ngCfgIvVal'); if(vv) vv.textContent=nightIvTxt(cf.interval);
+      el.querySelectorAll('[data-cfgiv]').forEach(x=>{ x.classList.toggle('on',+x.getAttribute('data-cfgiv')===cf.interval); });
+      hint();
+    };
+    rg.onchange=()=>{
+      cf.interval=clamp(Math.round(+rg.value||6),6,600);
+      nightCfgSave(); NIGHT.spawnT=nightCfgNextSpawn();
+      try{ toast('夜班设置 · 接诊间隔: 约 '+nightIvTxt(cf.interval)); }catch(e){}
+    };
+  }
+}
+function nightCfgNextSpawn(){
+  const iv=+(NIGHT.cfg&&NIGHT.cfg.interval)||0;
+  if(iv>0) return iv*rnd(0.9,1.1);
+  const base=clamp(20-NIGHT.t/18,7.5,20);
+  return base*rnd(0.72,1.25);
+}
+/* ══ [新 2027-01-01 v54] 夜班中央监护大屏:把所有在场病人的监护视角拼成一面墙 ══
+   · 每个病人一个 tile:标题条(床号/姓名/诊断) + canvas 小监护屏
+   · canvas 画 II 导联 ECG(窦性 P-QRS-T / 室速 / 室颤 / 停搏直线,按独立相位扫描式擦除)+ SpO₂ 波形 + HR/SpO₂/MAP 数字
+   · 右侧数字栏 + 边框随状态变色:正常绿、警告黄、危急红闪;死亡显示直线 +「--」+ ✝;每个病人相位/波形独立
+   · 与夜班生理循环实时联动:心电图心率/心律来自 p.phys(各病人自己的循环),大屏收起时自动停 rAF 省性能 */
+const NIGHT_WALL={tiles:{},raf:0,last:0};
+function nightWallAlarm(p){
+  if(p.state==='dead') return 'dead';
+  const ph=p.phys||{};
+  const rh=ph.rh||'sinus', hr=+ph.hr||0, sp=+ph.spo2||0, mp=+ph.map||0;
+  if(rh==='vf'||rh==='vfl'||rh==='ag'||sp<80||mp<45||(+ph.brain||0)>=85) return 'alarm-r';
+  if(rh==='vt'||hr>135||hr<48||sp<90||mp<60||(+ph.brain||0)>=55) return 'alarm-y';
+  return '';
+}
+function nightWallRhythm(rh){
+  if(rh==='vf') return '室颤 VF';
+  if(rh==='vfl') return '室扑 VFL';
+  if(rh==='vt') return '室速 VT';
+  if(rh==='ag') return '停搏 ASY';
+  if(rh==='sinusT') return '窦性心动过速';
+  return '窦性心律';
+}
+function nightWallEcgs(ph,p,tt,seed,dead){
+  if(dead||ph.rh==='ag') return 0.015*Math.sin(tt*2.1+seed);
+  const hr=clamp(+ph.hr||70,20,220), T=60/hr;
+  if(ph.rh==='vf'){
+    return 0.62*Math.sin(tt*31.3+seed)+0.34*Math.sin(tt*47.1+seed*1.7)+0.22*Math.sin(tt*17.3+seed*0.6)+0.13*Math.sin(tt*73.7+seed*2.1);
+  }
+  if(ph.rh==='vt'){
+    const q=((tt/T+seed)%1+1)%1;
+    return 0.95*Math.sin(TAU*q)+0.20*Math.sin(2*TAU*q+0.6);
+  }
+  const q=((tt/T+seed)%1+1)%1;
+  const g=(x,c,w)=>Math.exp(-((x-c)/w)*((x-c)/w));
+  return 0.11*g(q,0.14,0.028)-0.13*g(q,0.215,0.012)+1.05*g(q,0.25,0.013)-0.28*g(q,0.285,0.013)+0.27*g(q,0.48,0.052);
+}
+function nightWallPleth(ph,p,tt,seed,dead){
+  if(dead||ph.rh==='ag'||ph.rh==='vf') return 0;
+  const hr=clamp(+ph.hr||70,20,220), T=60/hr;
+  const q=((tt/T+seed*0.37)%1+1)%1;
+  const amp=clamp(((+ph.spo2||90)-45)/55,0.18,1);
+  let v=Math.pow(Math.max(0,Math.sin(Math.PI*Math.min(1,q/0.44))),1.1);
+  v+=0.26*Math.exp(-Math.pow((q-0.60)/0.085,2));
+  return v*amp;
+}
+
+/* [v55] 中央监护大屏改用病人自己的真实波形:
+   1) 已入过 ICU 的病人 — 直接从 nightSnapState() 保存的 12 导联 ecgBuf/bufPleth 里截 6 秒;
+   2) 还没入 ICU 的急诊/病房病人 — 临时借主监护仪同一套波形引擎(applyChallengeCase 的参数 + chWarmup)
+      按他自己的病例参数跑 6 秒,截 II 导联 + SpO₂ 后把主状态完整还原(不碰 UI/答题/监护仪页面);
+   3) 病情恶化到 VT/VF/停搏时,用同一个病例背景临时切到该心律再生成对应真实波形。 */
+function nightWallCanGen(){
+  try{
+    if(NIGHT.treating||!NIGHT.on||NIGHT.over) return false;
+    const pg=document.getElementById('pgNight');
+    return !!pg&&pg.classList.contains('on');
+  }catch(e){ return false; }
+}
+function nightWallBuildCaseWave(p,mode){
+  if(!nightWallCanGen()) return null;
+  if(typeof CH_CASES==='undefined'||!CH_CASES||!CH_CASES.length) return null;
+  let out=null;
+  let keep=null;
+  try{ keep=nightSnapState(); }catch(e){ keep=null; }
+  const keepElec=_elecFx;
+  const keepAcc=acc, keepUiAcc=uiAcc, keepAlarmAcc=alarmAcc;
+  const keepSound=S.sound, keepQrs=S.qrsSound, keepTS=S.timeScale;
+  const keepView=JSON.parse(JSON.stringify(S.view));
+  try{
+    const c=CH_CASES[p.idx]||{};
+    const b0=JSON.parse(S_INIT);
+    Object.keys(S).forEach(k=>{ if(!(k in b0)) delete S[k]; });
+    Object.keys(b0).forEach(k=>{ S[k]=b0[k]; });
+    for(const k in fx) delete fx[k];
+    BEATS.length=0; MOTION.length=0; TREND.length=0; TEVENTS.length=0; S._trAcc=0;
+    for(let i=0;i<12;i++) ecgBuf[i].fill(0);
+    bufPleth.fill(0); bufArt.fill(0); bufResp.fill(0); bufCO2.fill(0); bufEEG.fill(0);
+    gIdx=0; acc=0; uiAcc=0; alarmAcc=0;
+    _elecFx={k:0,ca:0,mg:0,na:0};
+    S.nextBeat=0.1; S.t=0;
+    const pt=c.pt||{};
+    if(pt.sex) S.sex=pt.sex;
+    if(pt.age!=null) S.age=pt.age;
+    if(pt.weight!=null) S.weight=pt.weight;
+    if(pt.hb!=null) S.hb=pt.hb;
+    if(c.base) Object.assign(S.base, c.base);
+    if(c.wave) Object.assign(S.wave, c.wave);
+    if(c.land) Object.assign(S.land, c.land);
+    if(c.pat) Object.assign(S.pat, c.pat);
+    if(c.elec) Object.assign(S.elec, c.elec);
+    if(c.ecgDrug) Object.assign(S.ecgDrug, c.ecgDrug);
+    if(c.isch) Object.assign(S.isch, c.isch);
+    if(c.lesion) Object.assign(S.lesion, c.lesion);
+    if(c.aod) Object.assign(S.aod, c.aod);
+    if(c.vent) Object.assign(S.vent, c.vent);
+    if(c.prog) Object.assign(S.prog, c.prog);
+    if(c.cheat) Object.assign(S.cheat, c.cheat);
+    if(c.fio2!=null) S.fio2=c.fio2;
+    if(c.lactate!=null) S.lactate=c.lactate;
+    if(c.paco2!=null) S.paco2=c.paco2;
+    if(c.leads&&c.leads.length) S.view.leads=c.leads.slice();
+    if(c.setup) c.setup(S);
+    S.landEff=Object.assign({ant:0,inf:0,lat:0,post:0,qwave:0,qant:0,qinf:0,qlat:0}, S.land);
+    S.ischEff=Object.assign({on:0,sev:0}, S.isch);
+    let rk=(mode==='base'||mode==='snap')?(c.rhythm||'sinus'):mode;
+    if(mode==='asys') rk='asys';
+    if(mode==='vfl') rk='vfl';
+    /* [v56] 室速模式优先用病例自己的室速类型(多形性/尖端扭转型/双向性),避免全被标成单形性室速 */
+    if(mode==='vt' && c.rhythm && RHY[c.rhythm] && RHY[c.rhythm].wide) rk=c.rhythm;
+    setRhythm(rk);
+    const rh=RHY[rk]||{};
+    if(rh.vf||rh.asys||rh.flutterV){ S.pulsePresent=false; S.arrestAt=S.t; }
+    if(rh.vf){ S.vfEnergy=rh.fine?0.22:1; S.vfAmp=vfAmpNow(); }
+    chWarmup(6);
+    const N=Math.min(BUFSZ,Math.round(6*FS));
+    const ecg=new Float32Array(N), pl=new Float32Array(N);
+    const leadII=(LI&&LI['II']!=null)?LI['II']:0;
+    const start=gIdx-N+1;
+    for(let k=0;k<N;k++){
+      const ix=gmod(start+k);
+      ecg[k]=ecgBuf[leadII][ix]||0;
+      pl[k]=bufPleth[ix]||0;
+    }
+    out={ecg:ecg,pleth:pl,label:((RHY[rk]&&RHY[rk].n)||(mode==='asys'?'停搏 ASY':'窦性心律')),mode:mode,hr0:clamp(+S.hr||70,25,220)};
+  }catch(e){ out=null; }
+  try{ if(keep) nightRestoreState(keep); }catch(e){}
+  _elecFx=keepElec;
+  acc=keepAcc; uiAcc=keepUiAcc; alarmAcc=keepAlarmAcc;
+  S.sound=keepSound; S.qrsSound=keepQrs; S.timeScale=keepTS; S.view=keepView;
+  return out;
+}
+function nightWallStripFromSnap(sn){
+  try{
+    if(!sn||!sn.bufs) return null;
+    const N=Math.min(BUFSZ,Math.round(6*FS));
+    const leadII=(LI&&LI['II']!=null)?LI['II']:0;
+    const b=sn.bufs[leadII]||sn.bufs[0]; if(!b) return null;
+    const ecg=new Float32Array(N), pl=new Float32Array(N);
+    const start=(sn.gIdx||0)-N+1;
+    for(let k=0;k<N;k++){
+      const ix=gmod(start+k);
+      ecg[k]=b[ix]||0;
+      pl[k]=(sn.bufPleth&&sn.bufPleth[ix])||0;
+    }
+    let label='监护记录', hr0=70;
+    try{
+      const sv=JSON.parse(sn.S||'{}');
+      const rk=sv.rhythmForce||sv.rhythm||'sinus';
+      const rr=RHY[rk];
+      if(rr&&rr.n) label=rr.n;
+      if(sv.dead) label='停搏 ASY';
+      if(sv.hr) hr0=clamp(+sv.hr||70,25,220);
+    }catch(e){}
+    return {ecg:ecg,pleth:pl,label:label,mode:'snap',hr0:hr0};
+  }catch(e){ return null; }
+}
+function nightWallEnsureWave(p){
+  if(!p) return null;
+  const ph=p.phys||{};
+  const r=ph.rh||'sinus';
+  let mode='base';
+  if(p.state==='dead'||r==='ag') mode='asys';
+  else if(r==='vf') mode='vf';
+  else if(r==='vfl') mode='vfl';
+  else if(r==='vt') mode='vt';
+  const key=p.idx+'|'+mode;
+  if(mode==='base'&&p.snap){
+    const sk=(p.treated||0)+'|'+(p.snap.gIdx||0);
+    if(p.wallSnapWave&&p.wallSnapKey===sk){
+      p.wallSnapFor=(p.treated||0);
+      p.wallWave=p.wallSnapWave;
+      return p.wallWave;
+    }
+    const wv0=nightWallStripFromSnap(p.snap);
+    if(wv0){
+      wv0.key=p.idx+'|snap|'+sk;
+      p.wallSnapWave=wv0; p.wallSnapKey=sk; p.wallSnapFor=(p.treated||0);
+      p.wallWave=wv0;
+      return wv0;
+    }
+  }
+  if(mode==='base'&&!p.snap&&p.wallSnapWave&&p.wallSnapFor===(p.treated||0)){
+    p.wallWave=p.wallSnapWave;
+    return p.wallWave;
+  }
+  if(p.wallWave&&p.wallWave.key===key&&p.wallWaveFor===(p.treated||0)) return p.wallWave;
+  if(!nightWallCanGen()) return p.wallWave||null;
+  const wv=nightWallBuildCaseWave(p,mode);
+  if(wv){ wv.key=key; p.wallWave=wv; p.wallWaveFor=(p.treated||0); }
+  return p.wallWave||null;
+}
+function nightWallDrawTile(tr,p,ctx,t){
+  const W=480,H=250;
+  const ph=p.phys||{};
+  const wv=(p.wallWave||null);
+  const dead=(p.state==='dead');
+  const hr=dead?0:clamp(Math.round(+ph.hr||0),0,250);
+  const sp=dead?0:clamp(Math.round(+ph.spo2||0),0,100);
+  const mp=dead?0:clamp(Math.round(+ph.map||0),0,200);
+  const rh=dead?'dead':(ph.rh||'sinus');
+  const crit=dead||rh==='vf'||rh==='vfl'||rh==='ag'||sp<80||mp<45||(+ph.brain||0)>=85;
+  const warn=!crit&&(rh==='vt'||hr>135||hr<48||sp<90||mp<60||(+ph.brain||0)>=55);
+  const seed=(p.id*1.37)%6.283;
+  /* [v56] 大屏缩略波形跟着这个病人自己循环的 HR 走:HR 越快扫描越快,变慢也平滑过渡(每个 tile 单独累计相位) */
+  if(tr._wt==null){ tr._wt=t; tr._lastT=t; }
+  let _dt=t-(tr._lastT==null?t:tr._lastT);
+  if(!(_dt>0)||_dt>0.6) _dt=0;
+  tr._lastT=t;
+  let _rate=1;
+  if(!dead&&wv&&ph.rh!=='vf'&&ph.rh!=='vfl'&&ph.rh!=='ag'&&wv.mode!=='vf'&&wv.mode!=='vfl'&&wv.mode!=='asys'&&wv.hr0){
+    _rate=clamp((+ph.hr||70)/(+wv.hr0||70),0.5,2.0);
+  }
+  tr._wt+=_dt*_rate;
+  const tw=tr._wt;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#010705'; ctx.fillRect(0,0,W,H);
+  /* 右侧数字栏底色 + 通道分隔线 */
+  ctx.fillStyle='rgba(8,22,17,.72)'; ctx.fillRect(348,0,W-348,H);
+  ctx.strokeStyle='rgba(70,140,115,.20)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(348.5,0); ctx.lineTo(348.5,H); ctx.stroke();
+  ctx.strokeStyle='rgba(70,140,115,.08)';
+  ctx.beginPath(); ctx.moveTo(8,131.5); ctx.lineTo(340,131.5); ctx.stroke();
+  /* 扫描式波形(直接按时间算,不存历史;扫到哪儿擦到哪儿,扫描头留一条细缝) */
+  const SW=3.4;
+  const x0=8, x1=338;
+  const drawTrace=(yBase,scale,valFn,color,lw)=>{
+    ctx.beginPath(); ctx.strokeStyle=color; ctx.lineWidth=lw; ctx.lineJoin='round'; ctx.lineCap='round';
+    let started=false;
+    for(let x=x0;x<=x1;x+=2){
+      const f=(x-x0)/(x1-x0);
+      const age=(((tw-f*SW)%SW)+SW)%SW;
+      if(age<0.022){ started=false; continue; }
+      const tt=tw-age;
+      let v=valFn(tt);
+      if(!isFinite(v)) v=0;
+      const y=yBase-v*scale;
+      if(started) ctx.lineTo(x,y); else { ctx.moveTo(x,y); started=true; }
+    }
+    ctx.stroke();
+  };
+  const stripAt=(arr,tt,off)=>{
+    if(!arr||!arr.length) return 0;
+    const n=arr.length, dur=n/FS;
+    let ts=(tt+off)%dur; if(ts<0) ts+=dur;
+    const pos=ts*FS, i0=Math.floor(pos)%n, i1=(i0+1)%n, fr=pos-Math.floor(pos);
+    return arr[i0]*(1-fr)+arr[i1]*fr;
+  };
+  const ecgCol=dead?'#3d5d50':(crit?'#ff6b63':(warn?'#ffd23f':'#4dff9a'));
+  if(wv&&wv.ecg&&wv.ecg.length){
+    drawTrace(72,26,(tt)=>clamp(stripAt(wv.ecg,tt,seed*0.9),-1.9,1.9),ecgCol,2.1);
+  }else{
+    drawTrace(76,33,(tt)=>nightWallEcgs(ph,p,tt,seed,dead),ecgCol,2.1);
+  }
+  const plCol=dead?'#2f4a52':(crit?'#ffb36b':'#4fd8ff');
+  if(wv&&wv.pleth&&wv.pleth.length){
+    drawTrace(200,34,(tt)=>clamp(stripAt(wv.pleth,tt,seed*0.7)-0.45,-1.3,1.5),plCol,2.0);
+  }else{
+    drawTrace(200,24,(tt)=>nightWallPleth(ph,p,tt,seed,dead),plCol,2.0);
+  }
+  /* 通道标签 + 心律 */
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+  ctx.font='600 11px "Barlow SemiCond",Menlo,Consolas,monospace';
+  ctx.fillStyle='#6c9a88'; ctx.fillText('II',10,20);
+  ctx.fillText('SpO₂',10,148);
+  ctx.fillStyle=dead?'#7b8489':(crit?'#ff8b84':(warn?'#ffd88a':'#74c9a8'));
+  ctx.font='700 12px "Barlow SemiCond","PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText(dead?'ASYSTOLE · 已死亡':((wv&&wv.label)||nightWallRhythm(rh)),10,241);
+  /* 数字栏:HR / SpO₂ / MAP */
+  ctx.fillStyle='#6c9a88'; ctx.font='700 12px "Barlow SemiCond",Menlo,Consolas,monospace';
+  ctx.fillText('HR',358,22);
+  ctx.fillStyle=dead?'#4d5b58':(crit?'#ff6b63':(warn?'#ffd23f':'#5dff9a'));
+  ctx.font='700 42px "Barlow SemiCond",Menlo,Consolas,monospace';
+  ctx.fillText(dead?'--':String(hr),358,62);
+  ctx.fillStyle='#6c9a88'; ctx.font='700 12px "Barlow SemiCond",Menlo,Consolas,monospace';
+  ctx.fillText('SpO₂',358,92);
+  ctx.fillStyle=dead?'#4d5b58':(sp<80?'#ff6b63':(sp<92?'#ffd23f':'#55dcff'));
+  ctx.font='700 36px "Barlow SemiCond",Menlo,Consolas,monospace';
+  ctx.fillText(dead?'--':String(sp),358,126);
+  ctx.fillStyle='#6c9a88'; ctx.font='700 12px "Barlow SemiCond",Menlo,Consolas,monospace';
+  ctx.fillText('MAP',358,154);
+  ctx.fillStyle=dead?'#4d5b58':(mp<50?'#ff6b63':(mp<65?'#ffd23f':'#eaf6ff'));
+  ctx.font='700 30px "Barlow SemiCond",Menlo,Consolas,monospace';
+  ctx.fillText(dead?'--':String(mp),358,184);
+  ctx.fillStyle='#547264'; ctx.font='600 10px "Barlow SemiCond",Menlo,Consolas,monospace';
+  ctx.fillText('mmHg',358,200);
+  ctx.fillStyle=dead?'#6e777c':(crit?'#ff9a92':'#4f7b6b');
+  ctx.font='700 10px "Barlow SemiCond","PingFang SC",sans-serif';
+  ctx.fillText(dead?'✝ 已死亡':(p.state==='er'?'急诊待诊':(p.state==='icu'?(p.stable?'ICU · 平稳':'ICU · 不稳定'):(p.bad?'病房 · 恶化':'病房 · 观察'))),358,236);
+}
+function nightWallLoop(ts){
+  const pg=document.getElementById('pgNight');
+  if(!NIGHT.on||NIGHT.over||NIGHT.paused||!NIGHT.wallOpen||!pg||!pg.classList.contains('on')){ NIGHT_WALL.raf=0; return; }
+  NIGHT_WALL.raf=requestAnimationFrame(nightWallLoop);
+  if(ts-NIGHT_WALL.last<45) return;
+  NIGHT_WALL.last=ts;
+  const t=ts/1000;
+  for(const id in NIGHT_WALL.tiles){
+    const tr=NIGHT_WALL.tiles[id];
+    const p=nightPatient(+id);
+    if(p){
+      try{ nightWallEnsureWave(p); }catch(e){}
+      if(tr._ctx) nightWallDrawTile(tr,p,tr._ctx,t);
+    }
+  }
+}
+function nightWallSync(){
+  const box=document.getElementById('ngWallBox'), wall=document.getElementById('ngWall');
+  if(!box||!wall) return;
+  if(NIGHT.over){ box.style.display='none'; return; }
+  box.style.display='';
+  box.classList.toggle('collapsed',!NIGHT.wallOpen);
+  const tgl=document.getElementById('ngWallTgl');
+  if(tgl){
+    tgl.textContent=NIGHT.wallOpen?'收起':'展开';
+    tgl.onclick=(ev)=>{ if(ev&&ev.stopPropagation) ev.stopPropagation(); NIGHT.wallOpen=!NIGHT.wallOpen; nightWallSync(); };
+  }
+  const sub=document.getElementById('ngWallSub');
+  const tiles=NIGHT_WALL.tiles;
+  if(sub) sub.textContent=NIGHT.wallOpen?('实时监护视角 · '+NIGHT.pts.length+' 位病人'+(NIGHT.outageT>0?' · ⚡ 备用电源供电中':'')+' · 绿色正常 / 黄色警告 / 红色危急'):('已收起 · '+NIGHT.pts.length+' 位病人(含遗体)');
+  if(!NIGHT.wallOpen){ if(NIGHT_WALL.raf){ cancelAnimationFrame(NIGHT_WALL.raf); NIGHT_WALL.raf=0; } return; }
+  const present={};
+  NIGHT.pts.forEach(p=>{
+    present[p.id]=1;
+    if(NIGHT.wallOpen){ try{ nightWallEnsureWave(p); }catch(e){} }
+    let tr=tiles[p.id];
+    if(!tr){
+      tr=document.createElement('div'); tr.className='ngTile'; tr.dataset.id=p.id;
+      tr.innerHTML='<div class="ngTileHd"><i class="ngZone"></i><b class="ngPName"></b><em class="ngPDx"></em></div><canvas width="480" height="250"></canvas>';
+      wall.appendChild(tr);
+      tr._cv=tr.querySelector('canvas'); tr._ctx=tr._cv.getContext('2d');
+      tr._zone=tr.querySelector('.ngZone'); tr._name=tr.querySelector('.ngPName'); tr._dx=tr.querySelector('.ngPDx');
+      tiles[p.id]=tr;
+    }
+    const col=p.state==='dead'?(p.deadCol||'er'):p.state;
+    const list=col==='er'?nightErList():(col==='icu'?nightIcuList():nightWardList());
+    const no=list.indexOf(p)+1;
+    tr._zone.textContent=(col==='er'?'急诊 ':col==='icu'?'ICU ':'病房 ')+no+(p.state==='dead'?' ✝':'');
+    tr._zone.className='ngZone '+col;
+    tr._name.textContent=p.name;
+    tr._dx.textContent=p.dx;
+    tr.className='ngTile'+(nightWallAlarm(p)?' '+nightWallAlarm(p):'');
+  });
+  Object.keys(tiles).forEach(id=>{ if(!present[id]){ try{ tiles[id].remove(); }catch(e){} delete tiles[id]; } });
+  const empty=wall.querySelector('.ngWallEmpty');
+  if(!NIGHT.pts.length){
+    if(!empty){ const em=document.createElement('div'); em.className='ngWallEmpty'; em.textContent='暂无病人 — 急诊一到，大屏自动出现监护'; wall.appendChild(em); }
+  }else if(empty) empty.remove();
+  if(NIGHT.wallOpen&&!NIGHT_WALL.raf) NIGHT_WALL.raf=requestAnimationFrame(nightWallLoop);
+  /* 立即画一帧,避免刚建 tile 时短暂黑屏 */
+  const t=performance.now()/1000;
+  for(const id in tiles){ const tr=tiles[id]; const p=nightPatient(+id); if(p&&tr._ctx) nightWallDrawTile(tr,p,tr._ctx,t); }
+}
 function nightRender(){
   const pg=document.getElementById('pgNight'); if(!pg||!pg.classList.contains('on')) return;
   const stats=document.getElementById('ngStats');
@@ -7599,14 +8612,24 @@ function nightRender(){
     stats.innerHTML='<span>夜班时长 <b>'+nightFmtT(NIGHT.t)+'</b></span><span>出院 <b style="color:#39ff88">'+NIGHT.cured+'</b></span>'+
       '<span>死亡 <b style="color:#ff5b5b">'+NIGHT.deaths+'/'+NIGHT.maxDeaths+'</b></span>'+
       '<span>得分 <b>'+NIGHT.score+'</b></span>'+(best?('<span>最高 '+best+'</span>'):'')+
+      '<span class="ngNext" title="下一位急诊病人到达倒计时">下一位急诊 <b>'+(nightErList().length<NIGHT.erCap?nightIvTxt(Math.max(0,Math.ceil(NIGHT.spawnT))):'急诊满员')+'</b></span>'+
       (NIGHT.over?'':'<button class="ngEnd" id="ngEndBtn">结束本班</button>');
     const eb=document.getElementById('ngEndBtn'); if(eb) eb.onclick=()=>{ if(!NIGHT.over) nightGameOver(); };
   }
+  const evEl=document.getElementById('ngEvt');
+  if(evEl){
+    let eh='';
+    if(NIGHT.outageT>0) eh+='<span class="evBad">⚡ 停电中 · 备用电源 '+Math.ceil(NIGHT.outageT)+' s(监测受限)</span>';
+    if(NIGHT.surgeT>0) eh+='<span class="evWarn">🚑 急救高峰 '+Math.ceil(NIGHT.surgeT)+' s(接诊间隔缩短)</span>';
+    if(NIGHT.evShowT>0&&NIGHT.evTxt) eh+='<span class="evMsg">'+NIGHT.evTxt+'</span>';
+    evEl.innerHTML=eh; evEl.style.display=eh?'flex':'none';
+  }
+  try{ nightWallSync(); }catch(e){}   /* [v54] 中央监护大屏:与夜班同一渲染节拍同步 tiles */
   const board=document.getElementById('ngBoard'); if(!board) return;
   const scWrap=board.parentElement||null;
   const scTop=scWrap?scWrap.scrollTop:0;
   if(NIGHT.over){ board.innerHTML=''; board.appendChild(nightOverCard()); nightBindOver(); return; }
-  const er=nightErList().slice().sort((a,b)=>a.ttd-b.ttd), icu=nightIcuList(), ward=nightWardList();
+  const er=nightErList().slice().sort((a,b)=>((a.state==='dead')-(b.state==='dead'))||(((+(b.phys&&b.phys.brain)||0)-(+(a.phys&&a.phys.brain)||0)))), icu=nightIcuList(), ward=nightWardList();
   board.innerHTML='';
   const mkCol=(title,sub,list,emptyTxt,kind,cls)=>{
     const col=h('div','ngCol '+(cls||''));
@@ -7627,8 +8650,80 @@ function nightRender(){
       else if(act==='ward') nightToWard(id);
       else if(act==='backicu') nightBackIcu(id);
       else if(act==='out') nightDischarge(id);
+      else if(act==='clear') nightClearDead(id);
     };
   });
+}
+/* ══ [新 2027-01-01 v53] 夜班 · 突发事件(批量伤员 / 急救高峰 / 停电 / 护士呼叫 / 设备报警) ══ */
+function nightEvBanner(txt){
+  NIGHT.evTxt=txt; NIGHT.evShowT=12;
+  NIGHT.evLog=NIGHT.evLog||[];
+  NIGHT.evLog.unshift('['+nightFmtT(NIGHT.t)+'] '+txt);
+  if(NIGHT.evLog.length>6) NIGHT.evLog.pop();
+  try{ toast('🎲 '+txt); }catch(e){}
+  try{ log('夜班突发事件 · '+txt); }catch(e){}
+}
+function nightEventTick(dt){
+  if(NIGHT.outageT>0) NIGHT.outageT=Math.max(0,NIGHT.outageT-dt);
+  if(NIGHT.surgeT>0) NIGHT.surgeT=Math.max(0,NIGHT.surgeT-dt);
+  if(NIGHT.evShowT>0) NIGHT.evShowT=Math.max(0,NIGHT.evShowT-dt);
+  NIGHT.evNext=(NIGHT.evNext==null?50:NIGHT.evNext)-dt;
+  if(NIGHT.evNext>0) return;
+  NIGHT.evNext=42+Math.random()*36;          /* 下一次突发事件 42~78 s 后,不定时 */
+  nightFireEvent();
+}
+function nightFireEvent(){
+  const r=Math.random();
+  if(r<0.30){
+    /* 批量伤员(车祸):急诊同时来 2~3 人,直到急诊满员 */
+    const erFree=NIGHT.erCap-nightErList().length;
+    if(erFree<=0){
+      NIGHT.surgeT=Math.max(NIGHT.surgeT,20);
+      nightEvBanner('急救高峰 — 急诊已满,救护车在门外排队(下一位提前到达)');
+    }else{
+      const n=Math.min(erFree, Math.random()<0.5?2:3);
+      const names=[];
+      for(let i=0;i<n;i++){ const p=nightNewPatient(); NIGHT.pts.push(p); names.push(p.name+'('+p.dx+')'); }
+      try{ nightDing(1560); }catch(e){}
+      nightEvBanner('批量伤员(车祸) — 急诊同时到达 '+n+' 人:'+names.join('、'));
+    }
+  }else if(r<0.50){
+    NIGHT.surgeT=Math.max(NIGHT.surgeT,30);
+    NIGHT.spawnT=Math.max(3,(NIGHT.spawnT||10)*0.5);
+    nightEvBanner('急救高峰 — 30 s 内接诊间隔缩短,下一位提前到达');
+  }else if(r<0.70){
+    NIGHT.outageT=12;
+    try{ nightDing(980); }catch(e){}
+    nightEvBanner('停电 — 备用电源供电 12 s:设备监测受限,各病人病情推进 ×1.2');
+  }else if(r<0.88){
+    const list=NIGHT.pts.filter(p=>p.state==='er'||p.state==='icu'||p.state==='ward');
+    if(list.length){
+      const p=list[(Math.random()*list.length)|0];
+      if(p.phys){
+        p.phys.map=Math.max(0,(p.phys.map||60)-5);
+        p.phys.spo2=Math.max(20,(p.phys.spo2||90)-3);
+        p.phys.lac=Math.min(12,(p.phys.lac||1)+0.3);
+      }
+      nightEvBanner('护士呼叫 — '+p.name+'('+p.dx+')躁动/输液泵报警,病情短暂加重');
+    }else{
+      NIGHT.spawnT=Math.max(2,(NIGHT.spawnT||8)-5);
+      nightEvBanner('值班安静 — 但下一位急诊正在加速赶来');
+    }
+  }else{
+    const list=NIGHT.pts.filter(p=>p.state==='icu'&&!(NIGHT.treating&&NIGHT.activeId===p.id));
+    if(list.length){
+      const p=list[0];
+      if(p.phys){
+        p.phys.map=Math.max(0,(p.phys.map||60)-4);
+        p.phys.hr=Math.min(200,(p.phys.hr||80)+8);
+      }
+      nightEvBanner('设备报警 — ICU '+p.name+' 心电导联接触不良,体征波动');
+    }else{
+      NIGHT.spawnT=Math.max(2,(NIGHT.spawnT||8)*0.6);
+      nightEvBanner('120 调度通知 — 有重病人在路上,下一位提前到达');
+    }
+  }
+  nightRender();
 }
 function nightTick(){
   if(!NIGHT.on||NIGHT.over||NIGHT.paused) return;
@@ -7638,25 +8733,25 @@ function nightTick(){
   if(!(dt>0)) return;
   if(dt>1.5) dt=1.5;
   NIGHT.t+=dt;
+  try{ nightEventTick(dt); }catch(e){}
   /* ① 急诊新病人到达(待诊满员就稍后再来) */
   if(nightErList().length<NIGHT.erCap){
     NIGHT.spawnT-=dt;
     if(NIGHT.spawnT<=0){
       const p=nightNewPatient(); NIGHT.pts.push(p);
       nightDing(1320); nightScheduleSpawn();
-      if(NIGHT.treating){ try{ toast('🚑 急诊新到: '+p.name+' · '+p.dx+' ('+Math.round(p.ttd)+' s)'); }catch(e){} }
+      try{ toast('🚑 急诊新到: '+p.name+' · '+p.dx+' · 难度 '+p.coef.toFixed(1)+' · 脑死亡进程 0%'); }catch(e){}   /* [v50] 在总台也弹提示 */
     }
   }else NIGHT.spawnT=2;
-  /* ② 每个病人各自的倒计时 / 病程 */
+  /* ② [新 2027-01-01 v51] 每个病人各自循环:各用自己的 p.phys 体征推进、自己判死(不再扣统一的 ttd 倒计时) */
   const snapshot=NIGHT.pts.slice();
+  const pdt=dt*(NIGHT.outageT>0?1.2:1);   /* [v53] 停电时监测受限,病情推进略快 */
   for(const p of snapshot){
-    if(p.state==='er'){
-      p.ttd-=dt; if(p.ttd<=0) nightKill(p,'急诊候诊期间死亡');
-    }else if(p.state==='icu'){
-      if(!(NIGHT.treating&&NIGHT.activeId===p.id)&&p.ttd!=null){ p.ttd-=dt; if(p.ttd<=0) nightKill(p,'ICU 未及时处理死亡'); }
-    }else if(p.state==='ward'){
+    if(p.state==='dead') continue;
+    if(NIGHT.treating&&NIGHT.activeId===p.id) continue;   /* 正在监护仪里的病人由真实 S 推进,回总台时 nightPhysFromS 同步回来 */
+    if(p.state==='ward'){
       p.wardT+=dt;
-      if(p.bad){ if(p.ttd!=null){ p.ttd-=dt; if(p.ttd<=0) nightKill(p,'普通病房病情恶化死亡'); } }
+      if(p.bad){ /* 恶化中:交给下面 nightPhysStep 自己推进 */ }
       else if(p.ready){ /* 等办出院 */ }
       else{
         if(p.wardT>=p.wardNeed){
@@ -7664,15 +8759,19 @@ function nightTick(){
           try{ nightDing(1480); }catch(e){}
           if(!NIGHT.treating) try{ toast('✓ '+p.name+' 观察期满 — 可以办理出院'); }catch(e){}
         }else if(Math.random()<dt*0.0055*(0.5+(p.coef||1)*0.10)){
-          p.bad=true; p.ttd=Math.round(clamp(70-(p.coef||1)*4,25,60));
+          p.bad=true; const Tb=clamp(70-(p.coef||1)*4,25,60); p.ttd=null;
+          if(p.phys){ try{ nightPhysSetPace(p.phys,Tb); p.phys.jit=rnd(0.86,1.16); }catch(e){} }
           try{ log('夜班 · '+p.name+' 普通病房病情恶化!'); }catch(e){}
           try{ beep(880,.2,.07); }catch(e){}
           if(!NIGHT.treating) try{ toast('⚠ '+p.name+' 在普通病房病情恶化 — 需转回 ICU'); }catch(e){}
         }
       }
     }
+    try{ nightPhysStep(p,pdt); }catch(e){}
+    if(NIGHT.over) return;
   }
   if(NIGHT.over) return;
+  try{ nightUpdateTopFace(); }catch(e){}   /* [新 2027-01-01 v48] 顶栏病情脸按当前 S 实时刷新(死亡→最后一个表情) */
   nightRender();
 }
 
@@ -7905,7 +9004,7 @@ const MENU=[
  {g:'监护 · 检查',i:'bars',n:'监护趋势',sub:'HR / 血压 / SpO₂ / 事件',f:()=>{closeDrawer();openTrend();}},
  {g:'监护 · 检查',i:'wave',n:'波形组合',sub:'心电 / 血氧 / 血压 / 脑电',f:()=>{closeDrawer();openPreset();}},
  {g:'监护 · 检查',i:'flask',n:'化验 / 检查',sub:'血常规·生化·心肌酶·超声',f:()=>{closeDrawer();openLabs();}},
- {g:'监护 · 检查',i:'wave',n:'床旁超声 · 动态',sub:'心尖四腔 / 下腔 IVC',f:()=>{closeDrawer();echoOpen('a4c');}},
+ {g:'监护 · 检查',i:'wave',n:'床旁超声 · 动态',sub:'心尖四腔 / 下腔 IVC / 主动脉长轴(内膜片)',f:()=>{closeDrawer();echoOpen('a4c');}},
  {g:'监护 · 检查',i:'wave',n:'脑电图机 · EEG 监护',sub:'4 通道 · 脑死亡进程 · 药物影响',f:()=>{closeDrawer();openEeg();}},   /* [新 2027-01-03] */
  {g:'监护 · 检查',i:'wave',n:'心电图特质(电解质/体温/药物)',f:()=>{closeDrawer();openECG();}},
  {g:'监护 · 检查',i:'doc',n:'病例报告',sub:'打印 / 存为 PDF',f:()=>{closeDrawer();openReport();}},
@@ -7921,6 +9020,8 @@ const MENU=[
  /* [新 2027-01-01] IABP 主动脉内球囊反搏 + 心导管室 PCI 支架 */
  {g:'治疗 · 设备',i:'wave',n:'IABP 主动脉内球囊反搏',sub:'1:1 / 1:2 / 1:3 · 反搏波 · 舒张期增压',f:()=>{closeDrawer();openIabp();}},
  {g:'治疗 · 设备',i:'heart',n:'心导管室 · PCI 支架',sub:'冠脉造影 · 球囊扩张 · 支架植入(TIMI 3)',f:()=>{closeDrawer();openPci();}},
+ /* [新 2027-01-01 v52] 手术室 · 外科处置(心包穿刺抽积液 / 开窗引流 / 游离壁破裂修补 / 胸腔闭式引流) */
+ {g:'治疗 · 设备',i:'heart',n:'手术室 · 外科处置',sub:'心包穿刺抽积液 · 心包开窗 · 游离壁破裂修补 · 胸腔闭式引流(成功率看病情)',f:()=>{closeDrawer();openSurgery();}},
  {g:'治疗 · 设备',i:'cuff',n:'无创血压',f:()=>{closeDrawer();openNibp();}},
  /* ── 连接 · 系统 ── */
  {g:'连接 · 系统',i:'plug',n:'传感器连接(接上/拔掉)',sub:'电极 · 血氧 · 袖带 · 体温 · 脑电',f:()=>{closeDrawer();openSens();}},
@@ -8318,6 +9419,14 @@ function openRhythm(){
     mk('心梗 — 前壁+下壁(多壁)',()=>{ S.land.ant=0.35; S.land.inf=0.35; S.land.qant=0.22; S.land.qinf=0.22; toast('前壁 + 下壁 STEMI(多壁受累)'); });
     mk('心梗 — 正后壁(V1–V3 镜像 ST 压低 + 高 R)',()=>{ S.land.post=0.32; toast('正后壁 STEMI — V1–V3 镜像改变'); });
     mk('解除心梗改变(逐渐消退)',()=>{ S.land.ant=0; S.land.inf=0; S.land.lat=0; S.land.post=0; S.land.qwave=0; S.land.qant=0; S.land.qinf=0; S.land.qlat=0; toast('心梗改变将逐渐消退'); });
+    /* [新 2027-01-01 v52] 游离壁破裂演示 + 直接缝合(对应手术室里的修补术) */
+    mk('心梗 — 游离壁破裂(心包积血)',()=>{ const R=ruptureEnsure(); R.sealed=false; R.on=false; ruptureStart(true); });
+    mk('游离壁破裂 — 已修补(直接缝合)',()=>{ const R=ruptureEnsure(); R.on=false; R.sealed=true; R.drain=true; R.sealT=S.t; S.lesion.tamp=0; toast('游离壁破裂已修补、心包积血已引流'); log('游离壁破裂修补完成 — 出血停止'); });
+    /* [新 2027-01-01 v53] 主动脉夹层演示(超声切到「主动脉长轴」可见内膜片) */
+    mk('主动脉夹层 — A 型(升主动脉·内膜片)',()=>{ aodStart('A',true); });
+    mk('主动脉夹层 — B 型(降主动脉·内膜片)',()=>{ aodStart('B',true); });
+    mk('主动脉夹层 — 立即破裂',()=>{ const A=aodEnsure(); if(!A.on){ aodStart('A',true); } aodRupture(A.type); });
+    mk('主动脉夹层 — 手术修复(直接成功)',()=>{ const A=aodEnsure(); if(A.on){ A.repaired=true; A.rupt=false; A.risk=0; A.ops=(A.ops||0)+1; if(A.type==='A') S.lesion.tamp=clamp((S.lesion.tamp||0)-0.45,0,1); A.pleural=0; toast('主动脉夹层已手术修复 — 破口封堵'); log('主动脉夹层手术修复完成 — 破口封堵'); } });
     mk('恢复正常窦性(重置整个病例)',()=>{
     revive();
     S.base.vol=100; S.base.svr=17.5; S.base.contract=1; S.base.hrBase=72; S.base.rr=14;
@@ -9437,6 +10546,10 @@ function updateInjBar(){
   b.textContent=Math.round(v)+'%'; b.style.color=col;
   let tx;
   if(S.dead) tx='循环停止 · 心肌已无存活可能';
+  else if(S.aod&&S.aod.on&&!S.aod.repaired&&S.aod.rupt) tx='⚠ 主动脉夹层('+S.aod.type+'型)已破裂 — 需紧急手术('+(S.aod.type==='A'?'升主动脉置换/心包穿刺':'TEVAR')+')';
+  else if(S.aod&&S.aod.on&&!S.aod.repaired) tx='主动脉夹层('+S.aod.type+'型) · 持续高血压随时可能破裂 — 控制心率血压 + 手术评估';
+  else if(S.rupture&&S.rupture.on&&!S.rupture.sealed) tx='⚠ 游离壁破裂 · 心包积血 — 需心包穿刺抽积液 / 手术修补(成功率看病情)';
+  else if(S.rupture&&S.rupture.sealed&&(S.lesion.tamp||0)>0.02) tx='游离壁破裂已修补 · 心包积血引流中';
   else if(J.pci&&v>floor+0.5) tx='PCI 再通 · 心肌修复中 → 可降至 '+Math.round(floor)+'%';
   else if(J.pci) tx='PCI 再通 · 梗死区瘢痕化(不可逆 '+Math.round(peak-floor)+'%)';
   else if((J._rate||0)>0.03) tx='缺血/低灌注 → 损伤积累中 +'+(J._rate||0).toFixed(2)+'%/s';
@@ -9544,6 +10657,445 @@ function openIabp(){
       '心肌损伤 '+Math.round((S.inj&&S.inj.v)||0)+'% · 峰值 '+Math.round((S.inj&&S.inj.peak)||0)+'% · 可挽回上限 '+Math.round((S.inj&&S.inj.recCap)||0)+'%'));
     b.appendChild(h('div','note','<b>对心肌损伤</b>:IABP 提高冠脉灌注 → 可挽回上限 +12%(没做支架时最多 +18%)并加快修复(τ≈20 s);'+
       '与 PCI 支架、ECMO、极化液(胰岛素+葡萄糖)叠加,最多能挽回峰值损伤的 85%,剩下的坏死/瘢痕不可逆。'));
+  });
+}
+/* ═══════════════════════════════════════════════════════════════════
+   [新 2027-01-01 v52] 心梗并发游离壁破裂(心包积血) + 外科处置
+   · 心梗(landEff 有 ST 抬高 / miLoad>0)时按风险累积:与梗死面积、年龄、血压、是否再灌注有关
+   · 破裂时:心包积血急速增多(lesion.tamp↑)、血压骤降、CVP↑、奇脉、心音遥远;填塞满 → PEA
+   · 手术:心包穿刺引流 / 心包开窗引流 / 游离壁破裂修补 / 胸腔闭式引流
+     成功率按当前病情实时估算(血压、有无脉搏、是否按压、积液量、破裂后拖延、年龄、心肌损伤、ECMO)
+   ═══════════════════════════════════════════════════════════════════ */
+function ruptureEnsure(){
+  if(!S.rupture) S.rupture={on:false,t:0,size:0,sealed:false,drain:false,leakMul:1,risk:0,puncT:-999,ops:0,sealT:-1};
+  return S.rupture;
+}
+function ruptureRiskRate(){
+  const R=ruptureEnsure();
+  if(R.on||R.sealed||S.dead||!S.prog||!S.prog.on) return 0;
+  const mi=miLoad();
+  if(mi<0.05) return 0;
+  const L=S.landEff||S.land||{};
+  const wall=Math.max(L.ant||0,L.inf||0,L.lat||0,L.post||0);
+  if(wall<0.08) return 0;
+  let r=0.0022*Math.pow(mi,1.4);
+  if((L.lat||0)>0.15||(L.ant||0)>0.20) r*=1.25;       /* 前壁/侧壁大面积梗死壁更易破 */
+  if(S.pci&&S.pci.done) r*=0.25;                       /* 已再灌注 → 风险大减 */
+  if((S.lesion&&S.lesion.tamp>0.12)) r*=0.25;          /* 已有积液/填塞时不再叠加新破口 */
+  r*=1+0.25*Math.max(0,((S.sbp||100)-130)/40);         /* 血压越高壁张力越大 */
+  const age=+S.age||60; if(age>72) r*=1.20;
+  return clamp(r,0,0.02);
+}
+function ruptureStart(force){
+  const R=ruptureEnsure();
+  if(S.dead) return;
+  R.on=true; R.sealed=false; R.t=0; R.size=rnd(0.75,1.15); R.leakMul=1; R.risk=0; R.drain=false;
+  S.lesion.tamp=Math.max(S.lesion.tamp||0,0.30);
+  /* 突发反应:心包积血 → 填塞。呼吸急促、CVP 飙升(由 tamp 自动)、奇脉、心音遥远、血压骤降 */
+  if(S.base) S.base.rr=Math.max(+S.base.rr||14,26);
+  if(S.inj){ S.inj.v=clamp((S.inj.v||0)+6,0,100); S.inj.peak=Math.max(S.inj.peak||0,S.inj.v); }
+  toast('💥 心梗并发游离壁破裂 — 心包积血、急性心脏压塞!');
+  log('💥 急性心梗并发游离壁破裂 — 血性心包积液(心脏压塞):血压骤降 / CVP↑ / 奇脉 / 心音遥远');
+  try{ beep(660,.4,.08); }catch(e){}
+  try{ trendEvent('游离壁破裂'); }catch(e){}
+}
+function ruptureStep(dt){
+  const R=ruptureEnsure();
+  if(S.dead) return;
+  if(!R.on&&!R.sealed){
+    const r=ruptureRiskRate();
+    R.risk=r;
+    if(r>0&&S.t>1.5&&Math.random()<r*dt) ruptureStart(false);
+  }
+  if(R.on&&!R.sealed){
+    R.t=(R.t||0)+dt;
+    const acc=0.0155*(0.75+0.45*(R.size||1))*(R.leakMul||1)*(R.drain?0.18:1);   /* 已置管引流时积血速度大减 */
+    S.lesion.tamp=clamp((S.lesion.tamp||0)+acc*dt,0,1);
+    if(S.base) S.base.vol=clamp((+S.base.vol||100)-dt*0.06,35,160);
+    const rk=(S.rhythmForce||S.rhythm||'sinus');
+    const rh=curRhythm();
+    if(S.lesion.tamp>=0.88&&S.pulsePresent&&!rh.wide&&!rh.vf&&!rh.asys&&!rh.flutterV&&!(S.cpr&&S.cpr.active)){
+      if(Math.random()<dt*0.5){
+        setRhythm('pea'); S.pulsePresent=false; S.arrestAt=S.t;
+        log('⚠ 心包积血填塞 → 无脉电活动(PEA) — 立即心包穿刺减压 / 游离壁修补');
+        toast('⚠ 心包填塞 → PEA!');
+        try{ trendEvent('PEA · 心包填塞'); }catch(e){}
+      }
+    }
+  }
+  /* 心包减压后(积液降低)可从 PEA 恢复组织化心律 */
+  if(R.on&&!R.sealed&&!S.dead){
+    const rk2=(S.rhythmForce||S.rhythm||'sinus');
+    if(rk2==='pea'&&(S.lesion.tamp||0)<0.50&&!(S.cpr&&S.cpr.active)&&Math.random()<dt*0.5){
+      setRhythm('sinus');
+      log('心包减压后 — 恢复窦性心律(PEA → 窦性)');
+      toast('心包减压有效 — 恢复窦性心律');
+    }
+  }
+}
+/* 手术成功率:按当前病情实时估算 */
+function surgProb(kind){
+  const R=ruptureEnsure();
+  const tamp=clamp(S.lesion.tamp||0,0,1);
+  const puls=!!S.pulsePresent, cpr=!!(S.cpr&&S.cpr.active), map=+S.map||0, age=+S.age||60;
+  if(kind==='punc'){
+    let p=0.94;
+    if(tamp<0.20) p-=0.30; else if(tamp<0.45) p-=0.10;
+    if(tamp>0.85) p-=0.10;
+    if(!puls) p-=0.28;
+    if(cpr) p-=0.15;
+    if(map<45) p-=0.12; else if(map<60) p-=0.05;
+    if(age>75) p-=0.06;
+    return clamp(p,0.08,0.97);
+  }
+  if(kind==='window'){
+    let p=0.88;
+    if(!puls) p-=0.35;
+    if(cpr) p-=0.25;
+    if(map<55) p-=0.18; else if(map<65) p-=0.08;
+    if(tamp<0.25) p-=0.15;
+    if(age>75) p-=0.10;
+    return clamp(p,0.08,0.97);
+  }
+  if(kind==='aodA'||kind==='aodB'){
+    const A=aodEnsure();
+    if(!A.on||A.repaired||A.type!==(kind==='aodA'?'A':'B')) return 0;
+    let p=(kind==='aodA')?0.78:0.90;
+    if(!puls) p-=0.26;
+    if(cpr) p-=0.18;
+    if(map<60) p-=0.12; else if(map<70) p-=0.05;
+    if(A.rupt) p-=0.14;
+    p-=0.12*clamp((A.t||0)/120,0,1);                 /* 确诊后拖延越久越难 */
+    if(kind==='aodA'){ if(tamp>0.5) p-=0.10; }
+    else { p-=0.10*clamp((A.pleural||0),0,1); if(((+S.base.vol)||100)<75) p-=0.10; }
+    if(S.ecmo&&S.ecmo.on) p+=0.06;
+    if(age>72) p-=0.08;
+    p*=clamp(1-0.12*clamp((S.inj&&S.inj.v||0)/100,0,1),0.75,1);
+    return clamp(p,0.05,0.95);
+  }
+  if(kind==='repair'){
+    if(!R.on||R.sealed) return 0;
+    let p=0.80;
+    if(!puls) p-=0.34;
+    if(cpr) p-=0.22;
+    if(map<50) p-=0.15; else if(map<65) p-=0.07;
+    p-=0.16*clamp((R.t||0)/45,0,1);   /* 破裂后拖延越久越难(用 R.t 计) */
+    if(tamp>0.85) p-=0.10;
+    if(S.ecmo&&S.ecmo.on) p+=0.08;
+    if(age>75) p-=0.08;
+    if(S.inj) p*=clamp(1-0.15*clamp((S.inj.v||0)/100,0,1),0.7,1);
+    return clamp(p,0.05,0.95);
+  }
+  if(kind==='chest'){
+    let p=0.95;
+    if(!puls) p-=0.25; if(cpr) p-=0.15; if(map<50) p-=0.10;
+    return clamp(p,0.15,0.98);
+  }
+  return 0.8;
+}
+function surgTampTxt(v){
+  v=clamp(v||0,0,1);
+  if(v<=0.02) return '未见心包积液';
+  if(v<0.30) return '少量心包积液(约 '+Math.round(v*100)+'%)';
+  if(v<0.68) return '中等量心包积液(约 '+Math.round(v*100)+'%)';
+  return '中–大量心包积液(约 '+Math.round(v*100)+'%)· 心脏压塞';
+}
+function doSurgery(kind){
+  const R=ruptureEnsure();
+  if(S.dead){ toast('患者已无生命迹象 — 无法手术'); return; }
+  const tamp=clamp(S.lesion.tamp||0,0,1);
+  const P=surgProb(kind);
+  R.ops=(R.ops||0)+1;
+  const ok=Math.random()<P;
+  if(kind==='aodA'||kind==='aodB'){
+    const A=aodEnsure();
+    if(!A.on||A.repaired||A.type!==(kind==='aodA'?'A':'B')){ toast('当前不是未修复的'+(kind==='aodA'?'A 型':'B 型')+'主动脉夹层'); return; }
+    A.ops=(A.ops||0)+1;
+    if(ok){
+      A.repaired=true; A.rupt=false; A.risk=0;
+      if(kind==='aodA'){
+        S.lesion.tamp=clamp((S.lesion.tamp||0)-0.45,0,1);
+        if(S.base) S.base.vol=clamp((+S.base.vol||100)-6,35,160);
+        if(S.inj){ S.inj.v=clamp((S.inj.v||0)+4,0,100); S.inj.peak=Math.max(S.inj.peak||0,S.inj.v); }
+        log('A 型主动脉夹层急诊手术成功 — 升主动脉人工血管置换,破口切除、心包积血引流');
+        toast('A 型夹层手术成功 — 破口已修复');
+        try{ trendEvent('A型夹层升主动脉置换'); }catch(e){}
+      }else{
+        A.pleural=clamp((A.pleural||0)*0.25,0,1);
+        if(S.base) S.base.vol=clamp((+S.base.vol||100)+12,20,160);
+        log('TEVAR 胸主动脉腔内修复成功 — 降主动脉破口封堵,血胸停止');
+        toast('TEVAR 成功 — 夹层破口已封堵');
+        try{ trendEvent('B型夹层 TEVAR'); }catch(e){}
+      }
+    }else{
+      if(kind==='aodA'){
+        A.rupt=true; A.ruptT=A.ruptT||0;
+        S.lesion.tamp=clamp((S.lesion.tamp||0)+0.16,0,1);
+        if(S.base) S.base.vol=clamp((+S.base.vol||100)-8,35,160);
+        log('A 型夹层手术失败 — 吻合口出血/夹层撕裂扩大,心包积血加重');
+        toast('A 型夹层手术失败 — 心包积血加重!');
+        try{ trendEvent('A型夹层手术失败'); }catch(e){}
+      }else{
+        A.pleural=clamp((A.pleural||0)+0.18,0,1);
+        if(S.base) S.base.vol=clamp((+S.base.vol||100)-10,20,160);
+        log('TEVAR 失败 — 内漏/破口未封住,血胸加重');
+        toast('TEVAR 失败 — 血胸加重!');
+        try{ trendEvent('TEVAR失败'); }catch(e){}
+      }
+    }
+    return;
+  }
+  if(kind==='punc'){
+    if(ok){
+      const drain=clamp(tamp*rnd(0.55,0.85)+(tamp>0.12?0.10:0),0,tamp);
+      S.lesion.tamp=clamp(tamp-drain,0,1);
+      R.puncT=S.t; if(R.on) R.drain=true;
+      log('心包穿刺引流成功 — 抽出心包积液'+(R.on?'(血性)':'')+',心包压下降');
+      toast('心包穿刺成功 — 抽出积液,填塞缓解');
+      try{ trendEvent('心包穿刺引流'); }catch(e){}
+    }else{
+      if(Math.random()<0.55){
+        S.lesion.tamp=clamp(tamp+0.12,0,1); if(S.base) S.base.vol=clamp((+S.base.vol||100)-4,35,160);
+        log('心包穿刺失败 — 针尖划伤心肌/冠脉,心包积血反而增多');
+        toast('心包穿刺失败 — 出血加重!');
+      }else{
+        log('心包穿刺失败 — 未抽到积液(干抽/位置不佳)');
+        toast('心包穿刺未抽到积液');
+      }
+      try{ trendEvent('心包穿刺失败'); }catch(e){}
+    }
+    return;
+  }
+  if(kind==='window'){
+    if(ok){
+      S.lesion.tamp=clamp(tamp*0.12,0,1); R.drain=true;
+      log('心包开窗引流术成功 — 心包积液持续引出,填塞解除');
+      toast('心包开窗成功 — 积液持续引流');
+      try{ trendEvent('心包开窗引流'); }catch(e){}
+    }else{
+      S.lesion.tamp=clamp(tamp+0.06,0,1); if(S.base) S.base.vol=clamp((+S.base.vol||100)-5,35,160);
+      log('心包开窗失败 — 术中出血,填塞加重');
+      toast('心包开窗失败 — 出血加重!');
+      try{ trendEvent('心包开窗失败'); }catch(e){}
+    }
+    return;
+  }
+  if(kind==='repair'){
+    if(!R.on||R.sealed){ toast(R.sealed?'游离壁破裂已经修补过了':'当前没有活动性游离壁破裂 — 不需要修补'); return; }
+    if(ok){
+      R.sealed=true; R.on=false; R.sealT=S.t; R.drain=true; R.leakMul=1;
+      S.lesion.tamp=clamp(tamp-0.55,0,1);
+      if(S.inj){ S.inj.v=clamp((S.inj.v||0)+4,0,100); S.inj.peak=Math.max(S.inj.peak||0,S.inj.v); }
+      if(S.base) S.base.vol=clamp((+S.base.vol||100)-5,35,160);
+      log('游离壁破裂修补术成功 — 出血口缝合,心包积血持续引流');
+      toast('破裂修补成功 — 出血已止住');
+      try{ trendEvent('游离壁破裂修补'); }catch(e){}
+    }else{
+      R.leakMul=Math.min(2.6,(R.leakMul||1)*1.6);
+      S.lesion.tamp=clamp(tamp+0.12,0,1); if(S.base) S.base.vol=clamp((+S.base.vol||100)-6,35,160);
+      log('游离壁破裂修补失败 — 心肌脆弱撕裂扩大,出血加剧');
+      toast('修补失败 — 出血加重!');
+      try{ trendEvent('破裂修补失败'); }catch(e){}
+    }
+    return;
+  }
+  if(kind==='chest'){
+    if(!(S.lesion.tension>0)){ toast('没有张力性气胸 — 不需要胸腔闭式引流'); return; }
+    if(ok){
+      S.lesion.tension=0;
+      log('胸腔闭式引流成功 — 张力性气胸解除');
+      toast('胸腔闭式引流成功 — 气胸解除');
+      try{ trendEvent('胸腔闭式引流'); }catch(e){}
+    }else{
+      S.lesion.tension=clamp((S.lesion.tension||1)*0.75,0,1);
+      log('胸腔置管失败 — 张力性气胸未解除');
+      toast('置管失败 — 张力性气胸未解除');
+      try{ trendEvent('胸腔置管失败'); }catch(e){}
+    }
+    return;
+  }
+}
+/* ══ [新 2027-01-01 v53] 主动脉夹层 A/B 型 + 长期高血压暴露 → 不定时破裂 ══
+   · 血压负荷: MAP/SBP 越高负荷越大; 长时间维持高血压 → expose 积分累积 → 新发夹层风险升高
+   · 即使没有高血压: 也有基础概率(高龄/男性略高)发生夹层或破裂(不定时,随时可能)
+   · 已发生夹层: A 型(升主动脉)破裂→破入心包→心包积血/填塞→PEA; B 型(降主动脉)破裂→左侧血胸→失血性休克 */
+function aodEnsure(){
+  if(!S.aod) S.aod={on:false,type:'',repaired:false,t:0,htnT:0,rupt:false,ruptT:0,pleural:0,expose:0,formRisk:0,risk:0,ops:0};
+  return S.aod;
+}
+function aodPress(){
+  const sbp=+S.sbp||0, hr=+S.hr||0, map=+S.map||0;
+  const p=clamp((map-75)/45,0,1.4)+(sbp>150?clamp((sbp-150)/50,0,1)*0.5:0);
+  const h=clamp((hr-70)/50,0,1.2);
+  return {p:p,h:h,sbp:sbp,hr:hr,map:map};
+}
+/* 未发生夹层者:新发夹层风险(每秒) */
+function aodFormRisk(){
+  const A=aodEnsure();
+  if(A.on||A.repaired||S.dead) return 0;
+  const x=aodPress();
+  const age=+S.age||60, male=(S.sex==='M');
+  const base=0.000016*(1+Math.max(0,age-50)*0.03)*(male?1.3:1);   /* 无高血压也有基础概率 */
+  const expo=clamp((A.expose||0)/60,0,1);
+  let r=base*(1+expo*6)+expo*clamp(x.p,0,1.5)*0.0009;            /* 长时间高血压 → 风险成倍升高 */
+  if(expo<0.05) r+=clamp(x.p,0,1.5)*0.00003;
+  return clamp(r,0,0.02);
+}
+/* 已发生夹层者:当前每秒破裂概率(血压控制良好可显著下降,但不会到 0) */
+function aodRuptureRisk(){
+  const A=aodEnsure();
+  if(!A.on||A.repaired||A.rupt||S.dead) return 0;
+  const x=aodPress();
+  const press=clamp(x.p,0,2), hrF=clamp(x.h,0,1.5);
+  const base=(A.type==='A')?0.00025:0.00020;                     /* 血压正常也有基础破裂概率(不定时) */
+  let r=base+(A.type==='A'?0.00125:0.00095)*press+0.00028*hrF;
+  if(A.type==='A') r*=1.25;
+  if(x.sbp>0&&x.sbp<125&&x.hr>0&&x.hr<68) r*=0.45;               /* β阻滞剂+降压达标 */
+  else if(x.sbp<140&&x.hr<78) r*=0.70;
+  return clamp(r,0,0.03);
+}
+function aodStart(type,force){
+  const A=aodEnsure();
+  if(S.dead) return;
+  A.on=true; A.type=(type==='B')?'B':'A'; A.repaired=false; A.t=0; A.rupt=false; A.ruptT=0;
+  A.pleural=0; A.risk=0; A.ops=A.ops||0; A.htnT=A.htnT||0;
+  if(A.type==='A'){
+    S.lesion.tamp=Math.max(S.lesion.tamp||0,0.10);
+    try{ toast('⚠ 急性主动脉夹层(A 型) — 撕裂样胸背痛、双上肢血压差!'); log('⚠ 急性主动脉夹层 Stanford A 型(累及升主动脉) — 可随时破入心包'); }catch(e){}
+  }else{
+    try{ toast('⚠ 急性主动脉夹层(B 型) — 撕裂样背痛、下肢脉搏减弱!'); log('⚠ 急性主动脉夹层 Stanford B 型(累及降主动脉) — 严格控制血压心率'); }catch(e){}
+  }
+  try{ beep(620,.3,.07); }catch(e){}
+  try{ trendEvent('主动脉夹层 '+A.type+'型'); }catch(e){}
+}
+function aodRupture(type){
+  const A=aodEnsure();
+  if(!A.on||A.repaired||A.rupt) return;
+  A.rupt=true; A.ruptT=0; A.risk=0;
+  if(type==='A'){
+    S.lesion.tamp=clamp((S.lesion.tamp||0)+0.38,0,1);
+    if(S.base) S.base.vol=clamp((+S.base.vol||100)-6,35,160);
+    try{ toast('💥 A 型主动脉夹层破裂 — 破入心包,急性心脏压塞!'); log('💥 Stanford A 型夹层破裂 → 心包积血/心脏压塞 — 需紧急手术(升主动脉置换)或心包穿刺减压'); }catch(e){}
+  }else{
+    A.pleural=Math.max(A.pleural||0,0.30);
+    if(S.base) S.base.vol=clamp((+S.base.vol||100)-18,20,160);
+    try{ toast('💥 B 型主动脉夹层破裂 — 左侧胸腔积血(血胸)、失血性休克!'); log('💥 Stanford B 型夹层破裂 → 左侧胸腔积血(血胸)、失血性休克 — 需紧急 TEVAR/引流'); }catch(e){}
+  }
+  try{ beep(520,.5,.09); }catch(e){}
+  try{ trendEvent('主动脉夹层破裂 '+A.type+'型'); }catch(e){}
+}
+function aodStep(dt){
+  const A=aodEnsure();
+  if(S.dead||!(dt>0)) return;
+  const x=aodPress();
+  const load=clamp(x.p,0,1.5);
+  if(load>0.25) A.htnT=(A.htnT||0)+dt*load;
+  if(A.htnT>0) A.htnT=Math.max(0,A.htnT-dt*0.08);
+  if(!A.on&&!A.repaired){
+    if(load>0.35) A.expose=(A.expose||0)+dt*load;
+    else A.expose=Math.max(0,(A.expose||0)-dt*0.04);
+    const fr=aodFormRisk(); A.formRisk=fr;
+    if(S.prog&&S.prog.on&&fr>0&&Math.random()<fr*dt){
+      aodStart(Math.random()<0.58?'A':'B',false);
+    }
+  }else if(A.on&&!A.repaired){
+    A.t=(A.t||0)+dt;
+    A.risk=aodRuptureRisk();
+    if(!A.rupt&&S.prog&&S.prog.on&&A.risk>0&&Math.random()<A.risk*dt){
+      aodRupture(A.type);
+    }
+    if(A.rupt){
+      A.ruptT=(A.ruptT||0)+dt;
+      const rh=curRhythm();
+      if(A.type==='A'){
+        S.lesion.tamp=clamp((S.lesion.tamp||0)+dt*0.010,0,1);
+        if(S.base) S.base.vol=clamp((+S.base.vol||100)-dt*0.05,35,160);
+        if(S.lesion.tamp>=0.88&&S.pulsePresent&&!rh.wide&&!rh.vf&&!rh.asys&&!rh.flutterV&&!(S.cpr&&S.cpr.active)){
+          if(Math.random()<dt*0.5){
+            setRhythm('pea'); S.pulsePresent=false; S.arrestAt=S.t;
+            try{ log('⚠ 主动脉夹层破入心包 → 心包填塞 → 无脉电活动(PEA)'); toast('⚠ 夹层破入心包 → PEA!'); trendEvent('A型夹层破裂·PEA'); }catch(e){}
+          }
+        }
+        const rk2=(S.rhythmForce||S.rhythm||'sinus');
+        if(rk2==='pea'&&(S.lesion.tamp||0)<0.50&&!(S.cpr&&S.cpr.active)&&Math.random()<dt*0.5){
+          setRhythm('sinus');
+          try{ log('心包减压后 — 恢复窦性心律(PEA → 窦性)'); }catch(e){}
+        }
+      }else if(A.type==='B'){
+        A.pleural=clamp((A.pleural||0)+dt*0.020,0,1);
+        if(S.base) S.base.vol=clamp((+S.base.vol||100)-dt*0.55,20,160);
+        if((+S.base.vol||100)<=24&&S.pulsePresent&&!rh.wide&&!rh.vf&&!rh.asys&&!rh.flutterV&&!(S.cpr&&S.cpr.active)){
+          if(Math.random()<dt*0.6){
+            setRhythm('pea'); S.pulsePresent=false; S.arrestAt=S.t;
+            try{ log('⚠ 主动脉夹层破裂大量血胸 → 失血性休克 → PEA'); toast('⚠ 夹层破裂·血胸 → PEA!'); trendEvent('B型夹层破裂·PEA'); }catch(e){}
+          }
+        }
+      }
+    }
+  }else{
+    A.risk=0;
+  }
+}
+/* ══ [新 2027-01-01 v52] 手术室 · 外科处置 面板 ══ */
+function openSurgery(){
+  const R=ruptureEnsure();
+  const A=aodEnsure();
+  const tamp=clamp(S.lesion.tamp||0,0,1), ten=clamp(S.lesion.tension||0,0,1);
+  openSheet('手术室 · 外科处置(心包穿刺 / 破裂修补 / 主动脉夹层)',(b)=>{
+    const g0=grp(b,'当前情况');
+    let rtxt;
+    if(S.dead) rtxt='患者已死亡 — 无法手术';
+    else if(R.sealed) rtxt='游离壁破裂已修补(出血口已缝闭,心包引流中)';
+    else if(R.on) rtxt='⚠ 活动性游离壁破裂 · 破裂后 '+Math.round(R.t||0)+' s · 出血口 '+Math.round((R.size||1)*100)+'%'+(R.drain?' · 已置管引流':'')+(R.leakMul>1.05?' · 出血加剧 ×'+(R.leakMul||1).toFixed(1):'');
+    else rtxt='未发生破裂 · 当前心梗 10 分钟破裂风险约 '+((ruptureRiskRate()*600).toFixed(0))+'%';
+    const info='<b style="color:#ff9d3d">'+rtxt+'</b><br>'+
+      '心包积液:'+surgTampTxt(tamp)+' · 心率 '+Math.round(S.hr||0)+' bpm · MAP '+Math.round(S.map||0)+' mmHg · CVP '+Math.round(S.cvp||0)+' mmHg<br>'+
+      (tamp>0.3?'填塞体征:奇脉 (+)、心音遥远、颈静脉怒张<br>':'')+
+      '张力性气胸:'+(ten>0?'有 · '+Math.round(ten*100)+'%':'无')+
+      (S.rhythmForce==='pea'||S.rhythm==='pea'?' · <b style="color:#ff5b63">当前无脉电活动(PEA)</b>':'')+
+      (S.cpr&&S.cpr.active?' · 正在胸外按压':'')+'<br>'+
+      (function(){
+        if(S.aod&&S.aod.on){
+          const A2=aodEnsure();
+          const st=A2.repaired?(A2.type+' 型 · 已手术修复(破口封堵)'):(A2.type+' 型 · '+(A2.rupt?'⚠ 已破裂':'未破裂')+' · 破裂风险 '+(aodRuptureRisk()*6000).toFixed(1)+'%/min'+(A2.type==='B'&&A2.pleural>0.02?' · 左侧血胸 '+Math.round(A2.pleural*100)+'%':''));
+          return '<b style="color:'+(A2.repaired?'#39ff88':'#ff6b63')+'">主动脉夹层:'+st+'</b>';
+        }
+        const fr=aodFormRisk();
+        return '主动脉夹层:未发生 · 高血压暴露积分 '+Math.round(A2.expose||0)+' · 新发风险 '+(fr*6000).toFixed(2)+'%/min(长时间高血压/即使血压正常也有概率)';
+      })();
+    const ni=h('div','note',info); ni.style.marginBottom='.5rem'; g0.appendChild(ni);
+    const g1=grp(b,'手术 / 穿刺(成功率按当前病情实时估算)');
+    const addOp=(kind,title,desc,inactiveMsg)=>{
+      const active=!inactiveMsg;
+      const p=active?surgProb(kind):0;
+      const col=p>=0.7?'#39ff88':(p>=0.45?'#ffd23f':'#ff8c5a');
+      const tx=h('div','note','<b style="color:'+col+'">'+title+'</b>'+(active?' · 成功率 <b style="color:'+col+'">'+Math.round(p*100)+'%</b>':' · 当前不适用')+'<br>'+desc);
+      tx.style.marginBottom='.25rem'; g1.appendChild(tx);
+      const btn=h('div','btn'+(p>=0.6?' pri':''),(active?('执行:'+title+'   (成功率 '+Math.round(p*100)+'%)'):('⚠ '+inactiveMsg)));
+      btn.style.cssText='margin-bottom:.7rem;'+(active?'':'opacity:.55;');
+      btn.onclick=()=>{ if(!active){ toast(inactiveMsg||'当前不适用'); return; } doSurgery(kind); openSurgery(); };
+      g1.appendChild(btn);
+    };
+    addOp('punc','① 心包穿刺引流(剑突下·抽心包积液)','抽心包积液快速减压;活动性破裂只能暂时缓解(会再积血),适合填塞/PEA 急诊减压。',
+      (tamp<=0.02&&!R.on)?'当前没有心包积液 — 无需穿刺':null);
+    addOp('window','② 心包开窗引流术(外科持续引流)','心包与胸腔/皮下造口持续引流,积液不再积起来;需相对稳定时做成功率高,不稳定/按压中骤降。',
+      (tamp>0.02)?null:'当前没有心包积液 — 无需开窗');
+    addOp('repair','③ 游离壁破裂修补术(开胸缝合止血)','唯一能止住破裂出血的手术:成功后出血口缝闭、心包积血引流;失败撕裂扩大出血加剧。',
+      (R.on&&!R.sealed)?null:'当前没有活动性游离壁破裂 — 无需修补');
+    addOp('chest','④ 胸腔闭式引流术(张力性气胸)','置管接水封瓶排气:张力性气胸立刻解除;失败只部分缓解。',
+      (ten>0)?null:'当前没有张力性气胸 — 无需胸腔引流');
+    addOp('aodA','⑤ 急诊升主动脉置换术(A 型主动脉夹层)','Bentall/升主动脉人工血管置换:修复升主动脉破口、解除破入心包风险;成功率看血压/脉搏/填塞/拖延时间/年龄。',
+      (aodEnsure().on&&!aodEnsure().repaired&&aodEnsure().type==='A')?null:'当前不是未修复的 A 型主动脉夹层 — 不需要此手术');
+    addOp('aodB','⑥ TEVAR 胸主动脉腔内修复(B 型主动脉夹层)','经股动脉置入覆膜支架封堵降主动脉破口:成功止血、血胸稳定;失败内漏/血胸加重。',
+      (aodEnsure().on&&!aodEnsure().repaired&&aodEnsure().type==='B')?null:'当前不是未修复的 B 型主动脉夹层 — 不需要此手术');
+    const g2=grp(b,'手术成功率怎么算(看病情)');
+    g2.appendChild(h('div','note',
+      '同一台手术,病情越好成功率越高:<br>'+
+      '· 有脉搏/血压稳 → 成功率高;无脉、正在按压、MAP 低 → 明显下降<br>'+
+      '· 心包积液量太少 → 穿刺容易干抽;积液极多/填塞 → 穿刺略降、开窗更难<br>'+
+      '· 破裂后拖延越久越难修补;高龄、心肌损伤重 → 成功率下降;ECMO 转流下修补 +8%<br>'+
+      '· 失败也有代价:穿刺失败可能划伤冠脉/心肌(积血 +12%)、开窗失败出血、修补失败撕裂扩大 ×1.6 出血、胸腔置管失败只缓解 25%<br>'+
+      '· 主动脉夹层手术:确诊后拖延越久/已破裂/失血多/无脉或按压中 → 成功率越低;A 型破入心包填塞越重越难;ECMO 转流 +6%'));
   });
 }
 /* ══ [新 2027-01-01] 心导管室 · 冠脉造影 / PCI 支架 面板 ══ */
@@ -10113,6 +11665,7 @@ function frameStep(nowArg){
   const nback=document.getElementById('nightBack'); if(nback) nback.onclick=nightCloseDesk;
   if(!NIGHT.timer) NIGHT.timer=setInterval(nightTick,250);
   try{ buildGdLegend(); }catch(e){}   /* [新 2027-01-01] 夜班总台「表情梯度」图例条 */
+  try{ nightBuildCfg(); }catch(e){}   /* [新 2027-01-01 v49] 夜班参数栏:当前病人难度 / 接诊间隔 */
   const hsw=document.getElementById('chHideSw');
   if(hsw) hsw.onclick=()=>{ chHideDx=!chHideDx; chHideDxSet(chHideDx); renderChallenge(); toast(chHideDx?'已开启:隐藏诊断(考试模式)':'已关闭:卡片显示诊断'); };
   const cdl=document.getElementById('chDaily');
